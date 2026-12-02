@@ -30,10 +30,11 @@ import { ease, fadeUp, staggerContainer } from '../lib/motion'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { useSire } from '../lib/useSire'
 import { track } from '../lib/analytics'
+import { formatMoney } from '../lib/format'
 import { useApp } from '../state/context'
 import { useAvisos } from '../state/useAvisos'
 import { saldoReal } from '../state/useConexiones'
-import { useResultados, useZen } from '../state/useZen'
+import { useResultados, useZen, useGananciaHoy } from '../state/useZen'
 import { fmtFecha } from '../domain/util'
 import { ChatPanel } from './Chat'
 import styles from './Home.module.css'
@@ -182,6 +183,19 @@ export function Home() {
   const name = businessName(business)
   // Saldo real: solo las cuentas (los canales de venta ya se abonaron en ellas)
   const saldoConexiones = saldoReal(connections)
+  // Primera cifra: lo que va ganando hoy; si hoy aún no hay ventas, lo que lleva ganado en el mes
+  const ganancia = useGananciaHoy()
+  const vendioHoy = !!ganancia && ganancia.ventas > 0 && ganancia.ganancia !== null
+  const gananciaMonto = ganancia ? (vendioHoy ? ganancia.ganancia! : ganancia.mes.utilidadBruta) : 0
+  const pct = (m: number | null) => (m === null ? '' : ` · margen bruto ${Math.round(m * 100)}%`)
+  const gananciaTitulo = vendioHoy
+    ? gananciaMonto >= 0 ? 'Hoy estás ganando' : 'Hoy estás perdiendo'
+    : gananciaMonto >= 0 ? `En ${month.toLowerCase()} llevas ganando` : `En ${month.toLowerCase()} vas perdiendo`
+  const gananciaDetalle = ganancia
+    ? vendioHoy
+      ? `Vendiste ${formatMoney(ganancia.ventas)} hoy${pct(ganancia.margen)} (estimado)`
+      : `Aún no registras ventas hoy · vendiste ${formatMoney(ganancia.mes.ventas)} este mes${pct(ganancia.mes.margen)}`
+    : ''
   // Insights del negocio: los del Figma para el negocio base; para el resto, generados de sus datos
   const insights =
     ledger.insights ??
@@ -303,10 +317,28 @@ export function Home() {
               <h1 className={styles.bandHello} data-tour="greeting">
                 {greeting.text}, {profile.firstName}
               </h1>
-              <span className={styles.bandLabel}>{saldoInicio ? 'Saldo actual · BCP cuenta corriente' : 'Saldo en tus cuentas'}</span>
-              <Money animated value={saldoInicio?.saldo ?? saldoConexiones} className={styles.bandAmount} />
+              {ganancia ? (
+                <>
+                  {/* Lo que el banco no te dice: cuánto estás ganando (ventas menos lo que te costó lo vendido) */}
+                  <span className={styles.bandLabel}>{gananciaTitulo}</span>
+                  <Money animated value={Math.abs(gananciaMonto)} className={styles.bandAmount} />
+                  <span className={styles.bandMeta}>{gananciaDetalle}</span>
+                </>
+              ) : (
+                <>
+                  <span className={styles.bandLabel}>{saldoInicio ? 'Saldo actual · BCP cuenta corriente' : 'Saldo en tus cuentas'}</span>
+                  <Money animated value={saldoInicio?.saldo ?? saldoConexiones} className={styles.bandAmount} />
+                </>
+              )}
               <div className={styles.bandPills}>
-                {saldoInicio && <OrigenSaldo className={styles.bandPill} fuente="BCP cuenta corriente" />}
+                {ganancia ? (
+                  <Link to="/conexiones" className={styles.bandPill} data-ripple="">
+                    <Icon name="account_balance" size={16} />
+                    {saldoInicio ? 'Saldo BCP' : 'Saldo'} <Money value={saldoInicio?.saldo ?? saldoConexiones} />
+                  </Link>
+                ) : (
+                  saldoInicio && <OrigenSaldo className={styles.bandPill} fuente="BCP cuenta corriente" />
+                )}
                 <button type="button" className={styles.bandPill} data-ripple="" onClick={toggleHideBalances} aria-pressed={hideBalances}>
                   <Icon name={hideBalances ? 'visibility' : 'visibility_off'} size={16} />
                   {hideBalances ? 'Mostrar saldos' : 'Ocultar saldos'}

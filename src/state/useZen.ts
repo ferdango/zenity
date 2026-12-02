@@ -11,7 +11,7 @@ import { evaluarLecciones } from '../domain/lessons'
 import { logros, puntosDisponibles, xpDeRecompensas } from '../domain/loyalty'
 import { personalesDelMes } from '../domain/personal'
 import { camino, progreso, siguientePaso } from '../domain/progreso'
-import { historicoResultados } from '../domain/resultados'
+import { gananciaDeHoy, historicoResultados } from '../domain/resultados'
 import { resumenSunat } from '../domain/sunat'
 import { avisoLimite, datosSimulador } from '../domain/taxSimulator'
 import type { CashEvent, PromesaPago } from '../domain/types'
@@ -228,3 +228,9 @@ export function useResultados() {
   return useMemo(() => (a ? historicoResultados(a, HOY) : []), [a])
 }
 
+
+/** Lo que el negocio va ganando hoy (o en el mes, si hoy aún no hay ventas): la primera cifra del Inicio. */
+export function useGananciaHoy() {
+  const { a } = useZen()
+  return useMemo(() => (a ? gananciaDeHoy(a, HOY) : null), [a])
+}
