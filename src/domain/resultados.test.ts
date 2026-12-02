@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 import { seedBodega } from '../data/seed/bodega.ts'
 import { seedFerreteria } from '../data/seed/ferreteria.ts'
 import { analyze } from './engine.ts'
-import { csvResultados, estadoResultados, historicoResultados, mesesConDatos } from './resultados.ts'
+import { csvResultados, estadoResultados, historicoResultados, mesesConDatos, gananciaDeHoy } from './resultados.ts'
 
 const HOY = '2026-11-18'
 const sinCambios = { corrections: [], rules: [], extraMovements: [], overrides: {} }
@@ -75,3 +75,21 @@ describe('descarga para el contador', () => {
   })
 })
 
+
+describe('ganancia de hoy (primera cifra del Inicio)', () => {
+  const a = analyze(seedFerreteria(), { corrections: [], rules: [], extraMovements: [] })
+
+  test('con ventas en el día: ventas sin IGV × margen bruto del último mes cerrado', () => {
+    const g = gananciaDeHoy(a, '2026-11-14')
+    assert.ok(g.ventas > 0)
+    assert.equal(g.mesMargen, '2026-10')
+    assert.equal(g.ganancia, Math.round(g.ventas * g.margen! * 100) / 100)
+  })
+
+  test('sin ventas hoy, igual dice cuánto va ganando en el mes (dato real)', () => {
+    const g = gananciaDeHoy(a, '2026-11-18')
+    assert.equal(g.ventas, 0)
+    assert.ok(g.mes.ventas > 0 && g.mes.utilidadBruta > 0)
+    assert.equal(g.mes.utilidadBruta, estadoResultados(a, '2026-11', '2026-11-18').utilidadBruta)
+  })
+})

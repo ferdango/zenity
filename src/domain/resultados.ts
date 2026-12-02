@@ -155,3 +155,63 @@ export function csvResultados(historico: EstadoResultados[]): string {
   return filas.map((f) => f.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(',')).join('\n')
 }
 
+
+/* ── Ganancia de hoy (la primera cifra del Inicio) ────────────────────────── */
+
+export interface GananciaHoy {
+  /** Ventas de hoy sin IGV (comprobantes del día + cobros de venta sin comprobante) */
+  ventas: number
+  /** Margen bruto con el que se estima: el del último mes cerrado con ventas */
+  margen: number | null
+  /** Mes del que sale el margen ("2026-10") */
+  mesMargen: string | null
+  /** Ganancia bruta estimada de hoy: ventas × margen bruto */
+  ganancia: number | null
+  /** Ganancia bruta de un día promedio de ese mes, para comparar */
+  promedioDia: number | null
+  /** Lo que va del mes en curso (real, del estado de resultados): ventas y utilidad bruta */
+  mes: { ventas: number; utilidadBruta: number; margen: number | null }
+}
+
+/**
+ * Lo que el banco no te dice: cuánto estás ganando hoy. Todavía no hay costo por venta, así que la
+ * ganancia bruta se estima con el margen bruto real del último mes cerrado.
+ */
+export function gananciaDeHoy(a: Analysis, hoy: string): GananciaHoy {
+  const factorIgv = a.business.regimenTributario === 'NRUS' ? 1 : 1 + TAX_2026.igv
+  const dia = hoy.slice(0, 10)
+  let ventas = 0
+  for (const c of a.data.comprobantes) {
+    if (c.fechaEmision.slice(0, 10) !== dia || c.direccion !== 'VENTA') continue
+    const base = c.moneda === 'USD' ? c.base * tipoCambio(c.fechaEmision) : c.base
+    if (c.tipo === 'FACTURA' || c.tipo === 'BOLETA') ventas += base
+    else if (c.tipo === 'NOTA_CREDITO') ventas -= base
+  }
+  for (const m of a.movements) {
+    if (m.fecha.slice(0, 10) !== dia || m.monto <= 0) continue
+    const match = a.matchByMovement.get(m.id)
+    if (match && match.comprobanteIds.length > 0) continue
+    if (a.classifications.get(m.id)?.categoriaId === 'ventas') ventas += m.monto / factorIgv
+  }
+  ventas = round2(ventas)
+
+  const mesActual = monthOf(hoy)
+  const enCurso = estadoResultados(a, mesActual, hoy)
+  const mes = { ventas: enCurso.ventas.total, utilidadBruta: enCurso.utilidadBruta, margen: enCurso.margenBruto }
+  const cerrado = historicoResultados(a, hoy).filter((e) => e.mes < mesActual && e.ventas.total > 0 && e.margenBruto !== null).at(-1)
+  if (!cerrado || cerrado.margenBruto === null) return { ventas, margen: null, mesMargen: null, ganancia: null, promedioDia: null, mes }
+  const diasMes = Number(lastDay(cerrado.mes).slice(8, 10))
+  return {
+    ventas,
+    margen: cerrado.margenBruto,
+    mesMargen: cerrado.mes,
+    ganancia: round2(ventas * cerrado.margenBruto),
+    promedioDia: round2(cerrado.utilidadBruta / diasMes),
+    mes,
+  }
+}
+
+function lastDay(mes: string): string {
+  const [y, m] = mes.split('-').map(Number)
+  return `${mes}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`
+}

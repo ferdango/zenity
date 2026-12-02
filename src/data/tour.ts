@@ -9,8 +9,8 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: 'saldo',
-    title: 'Tu saldo y tus alertas',
-    body: 'El saldo de tu cuenta BCP, la alerta de caja si se viene un mes apretado y lo que tienes pendiente.',
+    title: 'Lo que vas ganando',
+    body: 'Tu banco te dice cuánto tienes; Zenity te dice cuánto ganas: lo que vendiste menos lo que te costó. Tu saldo del banco queda al lado.',
   },
   {
     target: 'greeting',

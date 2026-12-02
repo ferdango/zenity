@@ -107,6 +107,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.bandMeta {
+  max-width: 34ch;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--z-on-hero-muted);
+  text-wrap: balance;
+}
+
 .bandPills {
   display: flex;
   flex-wrap: wrap;
