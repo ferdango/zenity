@@ -13,7 +13,6 @@ import { Spark } from '../components/Spark'
 import { Tour } from '../components/Tour'
 import { Money } from '../components/zen'
 import { Avance } from '../components/zen/Avance'
-import { DecisionSemana } from '../components/zen/DecisionSemana'
 import { AlertaCaja, ConfigurarZenity, LeccionInicio } from '../components/zen/Inicio'
 import { SunatMes } from '../components/zen/SunatMes'
 import { OrigenSaldo } from '../components/zen/OrigenSaldo'
@@ -407,10 +406,9 @@ export function Home() {
             )}
             {tiles}
 
-            {/* 4 · Tu avance, qué hacer con esos números y 5 · lo que hay que pagar a SUNAT */}
+            {/* 4 · Tu avance y 5 · lo que hay que pagar a SUNAT (la decisión de la semana vive en «Tareas») */}
             <div className={styles.bloque}>
               <Avance />
-              <DecisionSemana />
               <SunatMes />
             </div>
 
