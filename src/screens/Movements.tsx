@@ -6,7 +6,10 @@ import { Amount } from '../components/Amount'
 import { BusinessButton } from '../components/Business'
 import { Button } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
-import { ImpactList, InsightList, QuickInsights, SectionHeader } from '../components/Insights'
+import { ImpactList, InsightList, type QuickInsight, QuickInsights, SectionHeader } from '../components/Insights'
+import { Chip } from '../components/Chip'
+import { HOY } from '../config/demo'
+import { etiquetaRango, normalizar, PRESETS, type PresetRango, type Rango, rangoDe } from '../domain/rangos'
 import { MetricCard } from '../components/Metrics'
 import { SegmentedTabs } from '../components/SegmentedTabs'
 import { TopBar } from '../components/TopBar'
@@ -20,6 +23,7 @@ import {
   filterByAccount,
   getPeriod,
   getTransactions,
+  getTransactionsInRange,
   periodLabel,
   totals,
 } from '../data/selectors'
@@ -36,6 +40,8 @@ const TABS: Array<{ id: Tab; label: string }> = [
 ]
 const TITLES: Record<Tab, string> = { todo: 'Movimientos', ingresos: 'Ingresos', egresos: 'Egresos' }
 
+const cuantos = (n: number) => `${n} movimiento${n === 1 ? '' : 's'}`
+
 function isTab(value: string | undefined): value is Tab {
   return value === 'todo' || value === 'ingresos' || value === 'egresos'
 }
@@ -47,15 +53,23 @@ export function Movements() {
   const { connections, periodKey, ledger, business } = useApp()
   const [accountId, setAccountId] = useState<string | 'all'>('all')
   const [openCategory, setOpenCategory] = useState<string | null>('first')
+  // Ingresos y Egresos: hoy, ayer, esta semana, este mes o un rango de fechas (se comparte entre pestañas)
+  const [preset, setPreset] = useState<PresetRango>('mes')
+  const [manual, setManual] = useState<Rango>(() => rangoDe('mes', HOY))
 
   if (!isTab(tab)) return <Navigate to="/movimientos/todo" replace />
 
   const period = getPeriod(ledger, periodKey)
   const month = periodLabel(period)
-  const txs = filterByAccount(getTransactions(ledger, periodKey), accountId)
+  const porRango = tab !== 'todo'
+  const rango = preset === 'rango' ? normalizar(manual) : rangoDe(preset, HOY)
+  const etiqueta = porRango ? etiquetaRango(preset, rango) : month
+  const txs = filterByAccount(porRango ? getTransactionsInRange(ledger, rango) : getTransactions(ledger, periodKey), accountId)
   const t = totals(txs)
+  // «Vs. mes anterior» solo tiene sentido viendo el mes
+  const rapidos = (items: QuickInsight[]) => (preset === 'mes' ? items : items.filter((i) => i.id !== 'delta'))
   const focus = tab === 'ingresos' ? 'income' : tab === 'egresos' ? 'expense' : 'all'
-  const insights = movementInsights(txs, connections, accountId, month, focus)
+  const insights = movementInsights(txs, connections, accountId, etiqueta, focus)
   const incomeCats = categoryTotals(txs, 'income')
   const expenseCats = categoryTotals(txs, 'expense')
 
@@ -105,11 +119,34 @@ export function Movements() {
         <div className={styles.top}>
           <AccountSelector connections={connections} value={accountId} onChange={setAccountId} />
           <SegmentedTabs tabs={TABS} value={tab} onChange={changeTab} label="Tipo de movimiento" />
+          {porRango && (
+            <div className={styles.rango}>
+              <div className={`${styles.presets} no-scrollbar`} role="tablist" aria-label="Periodo">
+                {PRESETS.map((p) => (
+                  <Chip key={p.id} selected={preset === p.id} onClick={() => setPreset(p.id)} role="tab" aria-selected={preset === p.id}>
+                    {p.label}
+                  </Chip>
+                ))}
+              </div>
+              {preset === 'rango' && (
+                <div className={styles.fechas}>
+                  <label className={styles.fecha}>
+                    Desde
+                    <input type="date" value={manual.desde} max={HOY} onChange={(e) => e.target.value && setManual({ ...manual, desde: e.target.value })} />
+                  </label>
+                  <label className={styles.fecha}>
+                    Hasta
+                    <input type="date" value={manual.hasta} max={HOY} onChange={(e) => e.target.value && setManual({ ...manual, hasta: e.target.value })} />
+                  </label>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={`${tab}-${accountId}`}
+            key={`${tab}-${accountId}-${porRango ? `${rango.desde}-${rango.hasta}` : ''}`}
             className={styles.content}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: ease.decelerate } }}
@@ -178,10 +215,16 @@ export function Movements() {
             {tab === 'ingresos' && (
               <>
                 <div className={styles.metrics}>
-                  <MetricCard label="Ingresos" value={t.ingresos} icon="up" size="lg" caption={month} />
+                  <MetricCard label="Ingresos" value={t.ingresos} icon="up" size="lg" caption={`${etiqueta} · ${cuantos(txs.filter((x) => x.amount > 0).length)}`} />
                 </div>
-                <QuickInsights items={incomeQuickInsights(txs, connections, ledger, periodKey)} />
-                <InsightList insights={insights} title="Resumen de hoy" />
+                {t.ingresos > 0 ? (
+                  <>
+                    <QuickInsights items={rapidos(incomeQuickInsights(txs, connections, ledger, periodKey))} />
+                    <InsightList insights={insights} title="Resumen" />
+                  </>
+                ) : (
+                  <p className={styles.vacio}>No entró dinero en este periodo.</p>
+                )}
                 <SectionHeader title="Categorías con mayor impacto" />
                 {categoryList('income')}
               </>
@@ -190,10 +233,16 @@ export function Movements() {
             {tab === 'egresos' && (
               <>
                 <div className={styles.metrics}>
-                  <MetricCard label="Egresos" value={t.egresos} icon="down" size="lg" caption={month} />
+                  <MetricCard label="Egresos" value={t.egresos} icon="down" size="lg" caption={`${etiqueta} · ${cuantos(txs.filter((x) => x.amount < 0).length)}`} />
                 </div>
-                <QuickInsights items={expenseQuickInsights(txs, connections, ledger, periodKey)} />
-                <InsightList insights={insights} title="Resumen de hoy" />
+                {t.egresos > 0 ? (
+                  <>
+                    <QuickInsights items={rapidos(expenseQuickInsights(txs, connections, ledger, periodKey))} />
+                    <InsightList insights={insights} title="Resumen" />
+                  </>
+                ) : (
+                  <p className={styles.vacio}>No salió dinero en este periodo.</p>
+                )}
                 <SectionHeader title="Categorías con mayor impacto" />
                 {categoryList('expense')}
               </>
