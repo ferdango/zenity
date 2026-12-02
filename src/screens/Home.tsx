@@ -258,9 +258,9 @@ export function Home() {
         {utilidadMes ? (
           <SummaryTile
             kind="total"
-            label={utilidadMes.enCurso ? 'Utilidad bruta del mes' : `Utilidad bruta de ${MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase()}`}
+            label={utilidadMes.enCurso ? `Utilidad bruta del mes · al ${fmtDiaMes(HOY)}` : `Utilidad bruta de ${MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase()}`}
             value={utilidadMes.utilidadBruta}
-            caption={utilidadMes.enCurso ? `Ventas menos el costo de lo vendido · al ${fmtDiaMes(HOY)}` : 'Ventas menos el costo de lo vendido'}
+            caption="Solo utilidad bruta: lo que te queda de tus ventas después de restar lo que te costó la mercadería vendida. Aún no descuenta alquiler, sueldos, servicios ni impuestos."
             to="/resultados"
             status={utilidadMes.margenBruto === null ? undefined : { label: `Margen bruto ${Math.round(utilidadMes.margenBruto * 100)}%`, negative: utilidadMes.utilidadBruta < 0 }}
           />
