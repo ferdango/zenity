@@ -165,7 +165,7 @@ export function Home() {
   // Saldo de la banda violeta: el de la cuenta BCP (demo) o, si no hay, el de las conexiones
   const { a } = useZen()
   const saldoInicio = a ? { saldo: a.saldoActual, fecha: fmtFecha(HOY) } : null
-  // Utilidad del mes en curso (lo que va del mes, del estado de resultados); si aún no hay, el último cerrado
+  // Utilidad bruta del mes en curso (lo que va del mes, del estado de resultados); si aún no hay, el último cerrado
   const resultados = useResultados()
   const utilidadMes = resultados.find((e) => e.enCurso) ?? [...resultados].reverse().find((e) => !e.enCurso) ?? null
   // En escritorio, el chat «Pregúntale a Zenity» vive a la derecha del Inicio
@@ -258,11 +258,11 @@ export function Home() {
         {utilidadMes ? (
           <SummaryTile
             kind="total"
-            label={`Utilidad de ${MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase()}`}
-            value={utilidadMes.utilidadNeta}
-            caption={utilidadMes.enCurso ? `Lo que vas ganando en el mes · al ${fmtDiaMes(HOY)}` : 'Lo que ganaste de verdad · estado de resultados'}
+            label={utilidadMes.enCurso ? 'Utilidad bruta del mes' : `Utilidad bruta de ${MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase()}`}
+            value={utilidadMes.utilidadBruta}
+            caption={utilidadMes.enCurso ? `Ventas menos el costo de lo vendido · al ${fmtDiaMes(HOY)}` : 'Ventas menos el costo de lo vendido'}
             to="/resultados"
-            status={utilidadMes.margenNeto === null ? undefined : { label: `Margen ${Math.round(utilidadMes.margenNeto * 100)}%`, negative: utilidadMes.utilidadNeta < 0 }}
+            status={utilidadMes.margenBruto === null ? undefined : { label: `Margen bruto ${Math.round(utilidadMes.margenBruto * 100)}%`, negative: utilidadMes.utilidadBruta < 0 }}
           />
         ) : (
           <SummaryTile

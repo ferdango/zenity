@@ -22,19 +22,21 @@ function cuandoVence(dias: number): string {
 
 /**
  * Pago mensual a SUNAT, pequeño y resumido: total y fecha de vencimiento de un vistazo;
- * al tocarlo, el desglose (IGV, renta y EsSalud) y el último pago que salió del banco.
+ * al tocarlo, el desglose (IGV e Impuesto a la Renta) y el último pago que salió del banco.
+ * EsSalud no se muestra aquí: el total es solo IGV + IR.
  */
 export function SunatMes() {
   const { a } = useZen()
   const [abierto, setAbierto] = useState(false)
   const r = useMemo(() => (a ? resumenSunat(a, HOY) : null), [a])
-  if (!a || !r || r.total <= 0) return null
+  // Solo IGV e Impuesto a la Renta (sin EsSalud)
+  const total = r ? Math.round((r.igv + r.renta) * 100) / 100 : 0
+  if (!a || !r || total <= 0) return null
 
   const nrus = a.business.regimenTributario === 'NRUS'
   const partes = [
     { label: 'IGV', valor: r.igv },
     { label: nrus ? 'Cuota Nuevo RUS' : 'Impuesto a la Renta (IR)', valor: r.renta },
-    { label: 'EsSalud', valor: r.essalud },
   ].filter((p) => p.valor > 0)
   const tono = r.dias <= 3 ? 'baja' : r.dias <= 7 ? 'media' : 'neutral'
 
@@ -59,7 +61,7 @@ export function SunatMes() {
           <span className={styles.rowText}>
             <span className={styles.rowSub}>SUNAT · {mesDe(r.periodo)}</span>
             <span className={styles.todoValue}>
-              <Money value={r.total} />
+              <Money value={total} />
             </span>
             <span className={styles.sunatEstimado}>
               Vence el {fmtDiaMes(r.vence)}
