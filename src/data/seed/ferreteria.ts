@@ -55,6 +55,7 @@ const PROVEEDORES = {
   luz: { nombre: 'Luz del Sur S.A.A.', ruc: '20331898008' },
   movistar: { nombre: 'Telefónica del Perú S.A.A.', ruc: '20100017491' },
   contador: { nombre: 'Paredes & Asociados S.A.C.', ruc: '20511223344' },
+  mayorista: { nombre: 'Comercial Mayorista Lima Centro S.A.C.', ruc: '20510078901' },
 }
 
 const YAPEROS = [
@@ -77,6 +78,8 @@ const YAPEROS = [
 ]
 
 const MESES = ['2026-08', '2026-09', '2026-10', '2026-11'] as const
+/** «Hoy» en la demo (ver config/demo.ts) */
+const HOY_DEMO = '2026-11-18'
 const d = (mes: string, dia: number) => `${mes}-${String(dia).padStart(2, '0')}`
 const t = (fecha: string, hora: string) => `${fecha}T${hora}`
 
@@ -332,6 +335,61 @@ export function seedFerreteria(): BusinessData {
   for (const monto of efectivo) b.boleta('2026-11-13', 'Clientes varios', monto)
   b.mov('2026-11-14T09:20', round2(efectivo.reduce((a, x) => a + x, 0)), 'DEPOSITO EFECTIVO VENTANILLA', { canal: 'DEPOSITO_EFECTIVO' })
 
+  /* ── Ventas de mostrador: todos los días menos domingo, cobradas por Yape con su boleta ──
+     Hacen que las ventas del mes coincidan con su historial SUNAT (~S/ 30 mil) y que «hoy» (18/11,
+     antes de las 10:30) y «ayer» tengan ventas. Generador propio para no mover los montos de los casos. */
+  let semilla = 7349
+  const azar = () => ((semilla = (semilla * 48271) % 2147483647) / 2147483647)
+  const usadosMostrador = new Set<number>()
+  const montoUnico = (min: number, max: number) => {
+    for (;;) {
+      const m = Math.round((min + azar() * (max - min)) * 10) / 10
+      const c = Math.round(m * 100)
+      if (!usadosMostrador.has(c) && !b.usado(m)) {
+        usadosMostrador.add(c)
+        return m
+      }
+    }
+  }
+  for (let dia = '2026-08-01'; dia <= HOY_DEMO; dia = addDays(dia, 1)) {
+    const [y, m, dd] = dia.split('-').map(Number)
+    if (new Date(Date.UTC(y, m - 1, dd)).getUTCDay() === 0) continue // domingo cerrado
+    const ventas = dia === HOY_DEMO ? 2 : 2 + Math.floor(azar() * 2)
+    for (let k = 0; k < ventas; k++) {
+      const monto = montoUnico(60, 420)
+      const nombre = YAPEROS[Math.floor(azar() * YAPEROS.length)]
+      // Hoy solo hay ventas de la mañana (la demo está a las 10:30)
+      const hora = dia === HOY_DEMO ? `0${8 + k}:${String(10 + Math.floor(azar() * 40)).padStart(2, '0')}` : `${String(9 + k * 3 + Math.floor(azar() * 2)).padStart(2, '0')}:${String(Math.floor(azar() * 60)).padStart(2, '0')}`
+      b.boleta(dia, azar() < 0.5 ? nombre : 'Clientes varios', monto)
+      b.yape(t(dia, hora), monto, nombre)
+    }
+  }
+
+  /* ── Reposición semanal de mercadería (jueves), para un margen bruto estable de ~40% ──
+     Sin inventario, el costo de lo vendido es lo comprado en el mes: se completa hasta el 60% de las
+     ventas del mes (las compras de temporada de noviembre ya cuentan). */
+  const ventasMes = (mes: string) =>
+    b.comprobantes
+      .filter((c) => c.direccion === 'VENTA' && monthOf(c.fechaEmision) === mes && c.tipo !== 'RETENCION')
+      .reduce((acc, c) => acc + (c.tipo === 'NOTA_CREDITO' ? -1 : 1) * c.base * (c.moneda === 'USD' ? 3.78 : 1), 0)
+  const fijos = new Set([PROVEEDORES.local.ruc, PROVEEDORES.luz.ruc, PROVEEDORES.movistar.ruc, PROVEEDORES.contador.ruc])
+  const comprasMes = (mes: string) =>
+    b.comprobantes.filter((c) => c.direccion === 'COMPRA' && monthOf(c.fechaEmision) === mes && !fijos.has(c.rucContraparte ?? '')).reduce((acc, c) => acc + c.base, 0)
+  for (const mes of MESES) {
+    const jueves: string[] = []
+    for (let dia = `${mes}-01`; monthOf(dia) === mes && dia < HOY_DEMO; dia = addDays(dia, 1)) {
+      const [y, m, dd] = dia.split('-').map(Number)
+      if (new Date(Date.UTC(y, m - 1, dd)).getUTCDay() === 4) jueves.push(dia)
+    }
+    const falta = Math.max(0, ventasMes(mes) * 0.6 - comprasMes(mes)) * 1.18 // con IGV
+    if (falta < 200 || !jueves.length) continue
+    for (const dia of jueves) {
+      const total = montoUnico((falta / jueves.length) * 0.995, (falta / jueves.length) * 1.005)
+      b.compra(dia, PROVEEDORES.mayorista.nombre, PROVEEDORES.mayorista.ruc, total)
+      b.mov(t(dia, '15:20'), -total, `TRANSF. A ${PROVEEDORES.mayorista.nombre.toUpperCase()}`, PROVEEDORES.mayorista)
+    }
+  }
+
   /* ── Impuestos del mes (IGV + renta + EsSalud), pagados al vencimiento (último dígito 0 → día 16) ── */
   const essalud = BUSINESS.trabajadores * BUSINESS.sueldoPromedio * 0.09
   const julio = round2((HISTORIAL[11].ventas - HISTORIAL[11].compras) * 0.18 + HISTORIAL[11].ventas * 0.01 + essalud)
@@ -340,7 +398,8 @@ export function seedFerreteria(): BusinessData {
     b.mov(t(fecha, '10:00'), -impuestosDelPeriodo(b.comprobantes, mes, essalud), `PAGO SUNAT NPS 1062 PERIODO ${mes.slice(5)}/2026`, { nombre: 'SUNAT' })
   }
 
-  return b.build(14950, {
+  // Saldo inicial al 01/08: con las ventas de mostrador, deja el saldo de hoy en ~S/ 10.6 mil (y el bache de diciembre)
+  return b.build(6580, {
     contactos: {
       [CLIENTES.rimac.ruc]: '987650045',
       [CLIENTES.gardenias.ruc]: '986400118',

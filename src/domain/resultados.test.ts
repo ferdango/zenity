@@ -86,10 +86,15 @@ describe('ganancia de hoy (primera cifra del Inicio)', () => {
     assert.equal(g.ganancia, Math.round(g.ventas * g.margen! * 100) / 100)
   })
 
-  test('sin ventas hoy, igual dice cuánto va ganando en el mes (dato real)', () => {
+  test('el día de la demo ya hay ventas: «Hoy estás ganando»', () => {
     const g = gananciaDeHoy(a, '2026-11-18')
+    assert.ok(g.ventas > 0 && (g.ganancia ?? 0) > 0)
+  })
+
+  test('un día sin ventas registradas, igual dice cuánto va ganando en el mes (dato real)', () => {
+    const g = gananciaDeHoy(a, '2026-11-25')
     assert.equal(g.ventas, 0)
     assert.ok(g.mes.ventas > 0 && g.mes.utilidadBruta > 0)
-    assert.equal(g.mes.utilidadBruta, estadoResultados(a, '2026-11', '2026-11-18').utilidadBruta)
+    assert.equal(g.mes.utilidadBruta, estadoResultados(a, '2026-11', '2026-11-25').utilidadBruta)
   })
 })

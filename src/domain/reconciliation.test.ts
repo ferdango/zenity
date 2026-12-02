@@ -19,12 +19,12 @@ const estado = (id: string) => a.classifications.get(id)?.estado
 const match = (id: string) => a.matchByMovement.get(id)
 
 describe('seed de la Ferretería San Martín', () => {
-  test('tiene el volumen pedido (≈150 movimientos, ≈120 ventas, ≈40 compras)', () => {
-    assert.ok(data.movements.length >= 140 && data.movements.length <= 190)
+  test('tiene el volumen de una ferretería real (ventas de mostrador casi a diario, reposición semanal)', () => {
+    assert.ok(data.movements.length >= 380 && data.movements.length <= 460, `movimientos: ${data.movements.length}`)
     const ventas = data.comprobantes.filter((c) => c.direccion === 'VENTA' && (c.tipo === 'FACTURA' || c.tipo === 'BOLETA'))
     const compras = data.comprobantes.filter((c) => c.direccion === 'COMPRA')
-    assert.ok(ventas.length >= 100 && ventas.length <= 140, `ventas: ${ventas.length}`)
-    assert.ok(compras.length >= 30 && compras.length <= 45, `compras: ${compras.length}`)
+    assert.ok(ventas.length >= 320 && ventas.length <= 390, `ventas: ${ventas.length}`)
+    assert.ok(compras.length >= 42 && compras.length <= 56, `compras: ${compras.length}`)
   })
 
   test('es determinístico: misma semilla, mismos datos', () => {

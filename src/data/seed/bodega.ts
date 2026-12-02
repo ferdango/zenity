@@ -76,12 +76,30 @@ export function seedBodega(): BusinessData {
   b.yape('2026-11-06T19:10', 26.5, 'Wilmer Soto')
   b.yape('2026-11-14T12:30', 54, 'Lidia Ramos')
 
-  // Compras a distribuidores (sin registro de compras en el NRUS)
-  for (let i = 0; i < 30; i++) {
-    const dia = addDays('2026-08-04', i * 3 + (i % 2))
-    if (dia > '2026-11-17') break
-    const p = PROVEEDORES[i % PROVEEDORES.length]
-    b.mov(`${dia}T10:${String(10 + i).padStart(2, '0')}`, -b.amount(380, 760), p.glosa, { nombre: p.nombre })
+  // Ventas de hoy (18/11) por la mañana: la demo abre a las 10:30 con algo ya vendido
+  b.boleta('2026-11-18', 'Julia Carbajal', 18.5)
+  b.yape('2026-11-18T08:15', 18.5, 'Julia Carbajal')
+  b.boleta('2026-11-18', 'Mario Gonzales', 42.9)
+  b.yape('2026-11-18T09:40', 42.9, 'Mario Gonzales')
+
+  // Compras a distribuidores (sin registro de compras en el NRUS): martes y viernes, rotando proveedor.
+  // Lo comprado en el mes es ~74% de lo vendido (margen bruto de bodega ~26%, como su historial).
+  const ventasDelMes = (mes: string) => b.comprobantes.filter((c) => c.direccion === 'VENTA' && c.fechaEmision.startsWith(mes)).reduce((s, c) => s + c.total, 0)
+  let k = 0
+  for (const mes of ['2026-08', '2026-09', '2026-10', '2026-11']) {
+    const dias: string[] = []
+    for (let d = `${mes}-01`; d.startsWith(mes) && d <= '2026-11-17'; d = addDays(d, 1)) {
+      const dow = new Date(`${d}T12:00:00Z`).getUTCDay()
+      if (dow === 2 || dow === 5) dias.push(d)
+    }
+    const objetivo = ventasDelMes(mes) * 0.74
+    const porCompra = objetivo / dias.length
+    dias.forEach((dia, n) => {
+      const p = PROVEEDORES[k++ % PROVEEDORES.length]
+      let monto = Math.round(porCompra * (0.85 + ((n * 37) % 31) / 100) * 10) / 10
+      while (b.usado(monto)) monto = Math.round((monto + 0.1) * 10) / 10
+      b.mov(`${dia}T10:${String(10 + (n % 40)).padStart(2, '0')}`, -monto, p.glosa, { nombre: p.nombre })
+    })
   }
 
   // Cuota mensual del Nuevo RUS (categoría 2)

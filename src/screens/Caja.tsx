@@ -28,6 +28,7 @@ const FUENTE_LABEL: Record<FuenteCaja, string> = {
   POR_COBRAR: 'Por cobrar',
   PROMESA: 'Promesa de pago',
   VENTAS_ESTIMADAS: 'Ventas estimadas',
+  COMPRAS_ESTIMADAS: 'Compras de mercadería',
   POR_PAGAR: 'Por pagar',
   RECURRENTE: 'Pago recurrente',
   PLANILLA: 'Planilla',

@@ -237,6 +237,7 @@ export type FuenteCaja =
   | 'POR_COBRAR'
   | 'PROMESA'
   | 'VENTAS_ESTIMADAS'
+  | 'COMPRAS_ESTIMADAS'
   | 'POR_PAGAR'
   | 'RECURRENTE'
   | 'PLANILLA'

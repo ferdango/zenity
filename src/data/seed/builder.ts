@@ -100,6 +100,11 @@ export class SeedBuilder {
     return id
   }
 
+  /** true si el monto ya lo usa otro comprobante o movimiento (o está reservado para un caso). */
+  usado(monto: number): boolean {
+    return this.usados.has(cents(monto))
+  }
+
   /** Abono por Yape: el movimiento BCP y el registro de la billetera (columna «Cobro digital»). */
   yape(fecha: string, monto: number, nombre: string): string {
     const id = this.mov(fecha, monto, `YAPE DE ${nombre.toUpperCase()}`, { nombre, canal: 'YAPE' })
