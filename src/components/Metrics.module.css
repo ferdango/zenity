@@ -132,6 +132,41 @@
   color: var(--tile-muted, var(--z-on-surface-low));
 }
 
+/* Enlace que cubre la tarjeta cuando lleva una pregunta (botón) encima */
+.summaryCover {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+}
+
+.summaryHelp {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: var(--z-radius-full);
+  background: var(--tile-chip);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.summaryHelp:hover {
+  filter: brightness(1.15);
+}
+
+.summaryHelp:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 /* Variación vs. mes anterior: píldora verde si es buena, roja si es mala */
 .delta {
   display: inline-flex;

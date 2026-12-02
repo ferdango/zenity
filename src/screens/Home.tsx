@@ -35,6 +35,7 @@ import { useAvisos } from '../state/useAvisos'
 import { saldoReal } from '../state/useConexiones'
 import { useResultados, useZen, useGananciaHoy } from '../state/useZen'
 import { fmtDiaMes, fmtFecha } from '../domain/util'
+import { UtilidadBrutaSheet } from '../components/zen/UtilidadBrutaSheet'
 import { ChatPanel } from './Chat'
 import styles from './Home.module.css'
 
@@ -168,6 +169,7 @@ export function Home() {
   // Utilidad bruta del mes en curso (lo que va del mes, del estado de resultados); si aún no hay, el último cerrado
   const resultados = useResultados()
   const utilidadMes = resultados.find((e) => e.enCurso) ?? [...resultados].reverse().find((e) => !e.enCurso) ?? null
+  const [ayudaBruta, setAyudaBruta] = useState(false)
   // En escritorio, el chat «Pregúntale a Zenity» vive a la derecha del Inicio
   const chatPanel = useMediaQuery(CHAT_PANEL_QUERY)
   const bandRef = useRef<HTMLElement>(null)
@@ -260,9 +262,20 @@ export function Home() {
             kind="total"
             label={utilidadMes.enCurso ? `Utilidad bruta del mes · al ${fmtDiaMes(HOY)}` : `Utilidad bruta de ${MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase()}`}
             value={utilidadMes.utilidadBruta}
-            caption="Solo utilidad bruta: lo que te queda de tus ventas después de restar lo que te costó la mercadería vendida. Aún no descuenta alquiler, sueldos, servicios ni impuestos."
+            caption="Ventas menos el costo de la mercadería vendida"
+            help={{ label: '¿Qué es la utilidad bruta?', onClick: () => setAyudaBruta(true) }}
             to="/resultados"
             status={utilidadMes.margenBruto === null ? undefined : { label: `Margen bruto ${Math.round(utilidadMes.margenBruto * 100)}%`, negative: utilidadMes.utilidadBruta < 0 }}
+          />
+        ) : null}
+        {utilidadMes ? (
+          <UtilidadBrutaSheet
+            open={ayudaBruta}
+            onClose={() => setAyudaBruta(false)}
+            mes={MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase()}
+            ventas={utilidadMes.ventas.total}
+            costo={utilidadMes.costoVentas}
+            utilidadBruta={utilidadMes.utilidadBruta}
           />
         ) : (
           <SummaryTile

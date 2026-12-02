@@ -16,6 +16,8 @@ interface SummaryTileProps {
   delta?: number | null
   /** Píldora junto al monto: "Margen 53%" */
   status?: { label: string; icon?: string; negative?: boolean }
+  /** Pregunta en lugar del caption («¿Qué es la utilidad bruta?») que abre una explicación */
+  help?: { label: string; onClick: () => void }
 }
 
 const ICONS = { income: 'trending_up', expense: 'trending_down', total: 'savings', tax: 'account_balance' } as const
@@ -24,16 +26,27 @@ const ICONS = { income: 'trending_up', expense: 'trending_down', total: 'savings
  * Tiles principales del Inicio: ingresos, egresos y utilidad (e impuestos SUNAT),
  * al estilo de las tarjetas por categoría: etiqueta, círculo de color y monto grande.
  */
-export function SummaryTile({ kind, label, value, caption, to, delta, status }: SummaryTileProps) {
+export function SummaryTile({ kind, label, value, caption, to, delta, status, help }: SummaryTileProps) {
+  // Con pregunta, la tarjeta es un div y el enlace la cubre por detrás (un botón no puede ir dentro de un enlace)
+  const Root = help ? 'div' : Link
+  const rootProps = help ? {} : { to }
   return (
-    <Link to={to} className={cn(styles.summary, styles[kind])} data-ripple="">
+    <Root {...(rootProps as { to: string })} className={cn(styles.summary, styles[kind])} data-ripple="">
+      {help && <Link to={to} className={styles.summaryCover} aria-label={`${label}: ver estado de resultados`} />}
       <span className={styles.summaryLabel}>{label}</span>
       <span className={styles.summaryIcon} aria-hidden>
         <Icon name={ICONS[kind]} size={22} weight={500} />
       </span>
       <Amount value={value} className={styles.summaryValue} sign={kind === 'total' ? 'always' : 'never'} />
       <span className={styles.summaryFoot}>
-        <span className={styles.summaryCaption}>{caption}</span>
+        {help ? (
+          <button type="button" className={styles.summaryHelp} onClick={help.onClick} aria-haspopup="dialog">
+            <Icon name="help" size={16} weight={500} />
+            {help.label}
+          </button>
+        ) : (
+          <span className={styles.summaryCaption}>{caption}</span>
+        )}
         {delta !== undefined && delta !== null && (
           <span className={styles.delta} data-negative={kind === 'expense' ? delta > 0 : delta < 0}>
             <Icon name={delta >= 0 ? 'arrow_upward' : 'arrow_downward'} size={13} weight={600} />
@@ -47,7 +60,7 @@ export function SummaryTile({ kind, label, value, caption, to, delta, status }: 
           </span>
         )}
       </span>
-    </Link>
+    </Root>
   )
 }
 
