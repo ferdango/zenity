@@ -3,12 +3,13 @@ import { addDays } from './util.ts'
 
 export type PresetRango = 'hoy' | 'ayer' | 'semana' | 'mes' | 'rango'
 
-export const PRESETS: { id: PresetRango; label: string }[] = [
-  { id: 'hoy', label: 'Hoy' },
-  { id: 'ayer', label: 'Ayer' },
-  { id: 'semana', label: 'Esta semana' },
-  { id: 'mes', label: 'Este mes' },
-  { id: 'rango', label: 'Rango' },
+/** `corto`: etiqueta del control segmentado (los cinco caben en una fila del celular). */
+export const PRESETS: { id: PresetRango; label: string; corto: string }[] = [
+  { id: 'hoy', label: 'Hoy', corto: 'Hoy' },
+  { id: 'ayer', label: 'Ayer', corto: 'Ayer' },
+  { id: 'semana', label: 'Esta semana', corto: 'Semana' },
+  { id: 'mes', label: 'Este mes', corto: 'Mes' },
+  { id: 'rango', label: 'Rango de fechas', corto: 'Rango' },
 ]
 
 export interface Rango {
