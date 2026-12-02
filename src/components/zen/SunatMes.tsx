@@ -33,7 +33,7 @@ export function SunatMes() {
   const nrus = a.business.regimenTributario === 'NRUS'
   const partes = [
     { label: 'IGV', valor: r.igv },
-    { label: nrus ? 'Cuota Nuevo RUS' : 'Renta (pago a cuenta)', valor: r.renta },
+    { label: nrus ? 'Cuota Nuevo RUS' : 'Impuesto a la Renta (IR)', valor: r.renta },
     { label: 'EsSalud', valor: r.essalud },
   ].filter((p) => p.valor > 0)
   const tono = r.dias <= 3 ? 'baja' : r.dias <= 7 ? 'media' : 'neutral'
