@@ -167,7 +167,7 @@ export function decisionDeLaSemana(e: EntradaDecision): Decision | null {
           efectoBueno: true,
           mejor: true,
           porque: `Empieza por el más atrasado: esperar ya te costó cerca de ${fmtSolesCorto(costoCliente)}. Un recordatorio amable y a tiempo es la forma más barata de cobrar.`,
-          accion: { label: 'Recordarle el pago', to: '/cobrar' },
+          accion: { label: 'Ver quién te debe', to: '/cobrar' },
         },
         {
           id: 'descuento',

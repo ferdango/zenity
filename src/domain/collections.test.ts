@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { seedFerreteria } from '../data/seed/ferreteria.ts'
-import { linkWhatsApp, mensajeCobro, porCobrar, tonoDe } from './collections.ts'
+import { CONFIANZA_AUTO, cobrosDetectados, linkWhatsApp, mensajeCobro, porCobrar, tonoDe } from './collections.ts'
 import { analyze } from './engine.ts'
 
 const data = seedFerreteria()
@@ -49,5 +49,26 @@ describe('cobranza asistida', () => {
     })
     assert.equal(b.comprobanteEstado.get(vencida.comprobante.id), 'CONCILIADO')
     assert.equal(porCobrar(b, [], '2026-11-18').reduce((s, c) => s + c.monto, 0), 8120)
+  })
+})
+
+describe('cobros que Zenity detecta en la cuenta', () => {
+  test('con 90% o más se dan por cobrados solos; con menos, se pregunta', () => {
+    const { automaticos, porConfirmar } = cobrosDetectados(a, '2026-11-18')
+    assert.ok(automaticos.length > 0)
+    assert.ok(automaticos.every((c) => c.confianza >= CONFIANZA_AUTO))
+    assert.ok(automaticos.some((c) => c.comprobantes.some((f) => `${f.serie}-${f.numero}` === 'F001-446')))
+    // Corporación Andina paga 3 facturas en una transferencia (85%) y Hidrotech en dólares (80%)
+    assert.deepEqual(porConfirmar.map((c) => c.regla).sort(), ['AGRUPADO', 'MONEDA'])
+    assert.ok(porConfirmar.every((c) => c.confianza < CONFIANZA_AUTO))
+  })
+
+  test('lo que el dueño confirma pasa a cobrado; lo que no, sale de la lista', () => {
+    const antes = cobrosDetectados(a, '2026-11-18')
+    const [agrupado, moneda] = [...antes.porConfirmar].sort((x, y) => x.regla.localeCompare(y.regla))
+    const despues = cobrosDetectados(a, '2026-11-18', { [agrupado.matchId]: 'OK', [moneda.matchId]: 'CONSULTA' })
+    assert.equal(despues.porConfirmar.length, 0)
+    assert.ok(despues.automaticos.some((c) => c.matchId === agrupado.matchId))
+    assert.ok(!despues.automaticos.some((c) => c.matchId === moneda.matchId))
   })
 })
