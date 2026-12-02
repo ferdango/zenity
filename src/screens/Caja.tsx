@@ -271,18 +271,6 @@ export function Caja() {
             <input className={styles.input} inputMode="decimal" value={colchon} onChange={(e) => setColchon(e.target.value)} />
           </label>
           <p className={styles.muted}>Por defecto es una semana de tus egresos promedio.</p>
-          <Link to="/bienvenida?paso=planilla" className={styles.row} data-ripple="">
-            <span className={`${styles.rowIcon} ${styles.toneInfo}`}>
-              <Icon name="groups" size={20} />
-            </span>
-            <span className={styles.rowText}>
-              <span className={styles.rowTitle}>Tu planilla</span>
-              <span className={styles.rowSub}>
-                {a.business.trabajadores} trabajador{a.business.trabajadores === 1 ? '' : 'es'} · {REGIMEN_LABORAL_LABEL[a.business.regimenLaboral]}
-              </span>
-            </span>
-            <Icon name="chevron_right" size={20} />
-          </Link>
           <Button
             size="lg"
             icon="check"
