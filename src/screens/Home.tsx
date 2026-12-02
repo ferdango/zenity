@@ -34,7 +34,7 @@ import { useApp } from '../state/context'
 import { useAvisos } from '../state/useAvisos'
 import { saldoReal } from '../state/useConexiones'
 import { useResultados, useZen, useGananciaHoy } from '../state/useZen'
-import { fmtFecha } from '../domain/util'
+import { fmtDiaMes, fmtFecha } from '../domain/util'
 import { ChatPanel } from './Chat'
 import styles from './Home.module.css'
 
@@ -165,9 +165,9 @@ export function Home() {
   // Saldo de la banda violeta: el de la cuenta BCP (demo) o, si no hay, el de las conexiones
   const { a } = useZen()
   const saldoInicio = a ? { saldo: a.saldoActual, fecha: fmtFecha(HOY) } : null
-  // Último mes cerrado del estado de resultados (el mes en curso aún no tiene todos sus pagos)
+  // Utilidad del mes en curso (lo que va del mes, del estado de resultados); si aún no hay, el último cerrado
   const resultados = useResultados()
-  const cerrado = [...resultados].reverse().find((e) => !e.enCurso) ?? null
+  const utilidadMes = resultados.find((e) => e.enCurso) ?? [...resultados].reverse().find((e) => !e.enCurso) ?? null
   // En escritorio, el chat «Pregúntale a Zenity» vive a la derecha del Inicio
   const chatPanel = useMediaQuery(CHAT_PANEL_QUERY)
   const bandRef = useRef<HTMLElement>(null)
@@ -255,14 +255,14 @@ export function Home() {
       </motion.div>
       <motion.div variants={fadeUp} className={styles.tileWide}>
         {/* La utilidad real sale del estado de resultados (sin IGV ni retiros); entró menos salió es solo el flujo */}
-        {cerrado ? (
+        {utilidadMes ? (
           <SummaryTile
             kind="total"
-            label={`Utilidad de ${MONTHS[Number(cerrado.mes.slice(5, 7)) - 1].toLowerCase()}`}
-            value={cerrado.utilidadNeta}
-            caption="Lo que ganaste de verdad · estado de resultados"
+            label={`Utilidad de ${MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase()}`}
+            value={utilidadMes.utilidadNeta}
+            caption={utilidadMes.enCurso ? `Lo que vas ganando en el mes · al ${fmtDiaMes(HOY)}` : 'Lo que ganaste de verdad · estado de resultados'}
             to="/resultados"
-            status={cerrado.margenNeto === null ? undefined : { label: `Margen ${Math.round(cerrado.margenNeto * 100)}%`, negative: cerrado.utilidadNeta < 0 }}
+            status={utilidadMes.margenNeto === null ? undefined : { label: `Margen ${Math.round(utilidadMes.margenNeto * 100)}%`, negative: utilidadMes.utilidadNeta < 0 }}
           />
         ) : (
           <SummaryTile
