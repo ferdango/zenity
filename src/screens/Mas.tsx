@@ -6,7 +6,6 @@ import { Dialog } from '../components/Dialog'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
 import { LinkRow, Pill, SectionHead } from '../components/zen'
-import { ThemeSwitch } from '../components/zen/ThemeSwitch'
 import styles from '../components/zen/zen.module.css'
 import { businessName } from '../data/businesses'
 import { resumenMes } from '../domain/engine'
@@ -17,10 +16,10 @@ import { resetDemo } from '../lib/resetDemo'
 import { useApp } from '../state/context'
 import { useProgreso, useZen } from '../state/useZen'
 
-/** «Más»: las herramientas del día a día, los ajustes y reiniciar la demo. */
+/** «Más»: las herramientas del día a día y reiniciar la demo. */
 export function Mas() {
   const { business, connections } = useApp()
-  const { a, demo } = useZen()
+  const { a } = useZen()
   const progreso = useProgreso()
   const [confirmar, setConfirmar] = useState(false)
   const pct = a ? Math.round(resumenMes(a, HOY.slice(0, 7)).conciliado * 100) : null
@@ -83,15 +82,6 @@ export function Mas() {
             </div>
           </motion.section>
         )}
-
-        <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Ajustes" />
-          <div className={styles.list}>
-            <LinkRow tone="positive" to="/permisos" icon="verified_user" title="Permisos de datos" sub="Qué lee Zenity de tus cuentas" end={!demo.datos[business.id] ? <Pill tone="media">Pendiente</Pill> : undefined} />
-            <LinkRow tone="info" to="/bienvenida?paso=planilla" icon="groups" title="Tu planilla" sub="Trabajadores y sueldos" />
-          </div>
-          <ThemeSwitch />
-        </motion.section>
 
         <motion.section className={styles.section} variants={fadeUp}>
           <SectionHead title="Demo" />
