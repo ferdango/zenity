@@ -7,7 +7,7 @@ import { BusinessButton } from '../components/Business'
 import { Button } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
 import { ImpactList, InsightList, type QuickInsight, QuickInsights, SectionHeader } from '../components/Insights'
-import { Chip } from '../components/Chip'
+import { Icon } from '../components/Icon'
 import { HOY } from '../config/demo'
 import { etiquetaRango, normalizar, PRESETS, type PresetRango, type Rango, rangoDe } from '../domain/rangos'
 import { MetricCard } from '../components/Metrics'
@@ -28,7 +28,7 @@ import {
   totals,
 } from '../data/selectors'
 import { formatDateTime } from '../lib/format'
-import { ease } from '../lib/motion'
+import { ease, spring } from '../lib/motion'
 import { useApp } from '../state/context'
 import styles from './Movements.module.css'
 
@@ -121,12 +121,26 @@ export function Movements() {
           <SegmentedTabs tabs={TABS} value={tab} onChange={changeTab} label="Tipo de movimiento" />
           {porRango && (
             <div className={styles.rango}>
-              <div className={`${styles.presets} no-scrollbar`} role="tablist" aria-label="Periodo">
-                {PRESETS.map((p) => (
-                  <Chip key={p.id} selected={preset === p.id} onClick={() => setPreset(p.id)} role="tab" aria-selected={preset === p.id}>
-                    {p.label}
-                  </Chip>
-                ))}
+              <div className={styles.presets} role="radiogroup" aria-label="Periodo">
+                {PRESETS.map((p) => {
+                  const activo = preset === p.id
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={activo}
+                      aria-label={p.label}
+                      className={styles.preset}
+                      data-activo={activo || undefined}
+                      onClick={() => setPreset(p.id)}
+                    >
+                      {activo && <motion.span layoutId="periodo-activo" className={styles.presetFondo} transition={spring.snappy} />}
+                      {p.id === 'rango' && <Icon name="calendar_month" size={16} />}
+                      {p.corto}
+                    </button>
+                  )
+                })}
               </div>
               {preset === 'rango' && (
                 <div className={styles.fechas}>

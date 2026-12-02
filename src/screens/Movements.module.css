@@ -66,15 +66,56 @@
 }
 
 .presets {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  margin-inline: calc(-1 * var(--z-gutter));
-  padding-inline: var(--z-gutter);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--z-radius-full);
+  background: var(--z-surface-high);
+  box-shadow: inset 0 0 0 1px var(--z-divider);
 }
 
-.presets > * {
-  flex-shrink: 0;
+.preset {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: var(--z-radius-full);
+  color: var(--z-on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--z-dur-medium) var(--z-ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.preset[data-activo] {
+  color: var(--z-on-primary);
+}
+
+.presetFondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--z-primary);
+  box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--z-primary) 80%, transparent);
+}
+
+@media (hover: hover) {
+  .preset:not([data-activo]):hover {
+    color: var(--z-on-surface);
+  }
+}
+
+.preset:focus-visible {
+  outline: 2px solid var(--z-primary);
+  outline-offset: 2px;
 }
 
 .fechas {
