@@ -64,6 +64,25 @@ export interface EstimacionVentas {
   factorPesimista: number
 }
 
+/**
+ * Compras de mercadería (insumos) de las últimas 8 semanas por día de la semana: si la proyección suma
+ * las ventas que vienen, también tiene que restar lo que se compra para venderlas. No cuenta los pagos
+ * que ya salen como recurrentes ni los de facturas a crédito (esas van en «por pagar»).
+ */
+export function estimarCompras(a: Analysis, hoy: string, excluir: Set<string> = new Set()): number[] {
+  const desde = addDays(hoy, -SEMANAS_HISTORIA * 7)
+  const porDia = Array.from({ length: 7 }, () => 0)
+  for (const m of a.movements) {
+    const dia = dayOf(m.fecha)
+    if (m.monto >= 0 || dia < desde || dia >= hoy || excluir.has(m.id)) continue
+    if (a.classifications.get(m.id)?.categoriaId !== 'insumos') continue
+    const match = a.matchByMovement.get(m.id)
+    if (match?.comprobanteIds.some((id) => a.comprobantesById.get(id)?.formaPago === 'CREDITO')) continue
+    porDia[weekday(dia)] -= m.monto
+  }
+  return porDia.map((t) => round2(t / SEMANAS_HISTORIA))
+}
+
 /** Abonos de ventas de las últimas 8 semanas por día de la semana, sin contar cobros de facturas a crédito. */
 export function estimarVentas(a: Analysis, hoy: string): EstimacionVentas {
   const desde = addDays(hoy, -SEMANAS_HISTORIA * 7)
@@ -205,7 +224,9 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
   }
 
   /* Recurrentes detectados (alquiler, servicios, proveedores, cuota del préstamo…) */
-  for (const r of recurrentes(a, hoy)) {
+  const recs = recurrentes(a, hoy)
+  const yaRecurrentes = new Set(a.movements.filter((m) => recs.some((r) => partyKey(m) === partyKey(r.ultimo))).map((m) => m.id))
+  for (const r of recs) {
     for (let k = 0; k <= Math.ceil(dias / 28) + 1; k++) {
       const mes = addMonths(mesActual, k)
       const ultimoDia = Number(lastDayOfMonth(mes).slice(8, 10))
@@ -250,10 +271,12 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
 
   /* Ventas estimadas por día de la semana */
   const ventas = estimarVentas(a, hoy)
+  const compras = estimarCompras(a, hoy, yaRecurrentes)
   const ventasDia = (f: string) => {
     const media = ventas.porDia[weekday(f)]
     return { media, pesimista: media * ventas.factorPesimista }
   }
+  const comprasDia = (f: string) => compras[weekday(f)]
 
   /* Serie diaria */
   const saldoInicial = a.saldoActual
@@ -265,8 +288,9 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
   for (let i = 1; i <= dias; i++) {
     const f = addDays(hoy, i)
     const v = ventasDia(f)
-    base += v.media
-    pes += v.pesimista
+    base += v.media - comprasDia(f)
+    // Si se vende menos, también se repone menos: las compras bajan en la misma proporción
+    pes += v.pesimista - comprasDia(f) * ventas.factorPesimista
     for (const e of porFecha.get(f) ?? []) {
       if (e.monto < 0 || e.certeza === 'ALTA') {
         base += e.monto
@@ -286,6 +310,11 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
       totalPes += v.pesimista
     }
     eventos.push({ fecha: addDays(hoy, i), concepto: `Ventas estimadas (semana del ${fmtDiaMes(addDays(hoy, i))})`, monto: round2(total), certeza: 'MEDIA', fuente: 'VENTAS_ESTIMADAS', montoPesimista: round2(totalPes) })
+    let comprasSemana = 0
+    for (let j = i; j < i + 7 && j <= dias; j++) comprasSemana += comprasDia(addDays(hoy, j))
+    if (comprasSemana > 0) {
+      eventos.push({ fecha: addDays(hoy, i), concepto: `Compras de mercadería (semana del ${fmtDiaMes(addDays(hoy, i))})`, monto: -round2(comprasSemana), certeza: 'MEDIA', fuente: 'COMPRAS_ESTIMADAS' })
+    }
   }
   eventos.sort((x, y) => x.fecha.localeCompare(y.fecha) || x.monto - y.monto)
 
@@ -303,7 +332,7 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
     // Los picos peruanos (gratificación, impuestos, CTS, planilla) se nombran primero
     const pico = (e: CashEvent) => (['GRATIFICACION', 'IMPUESTOS', 'CTS', 'PLANILLA'].includes(e.fuente) ? 0 : 1)
     const cercanos = eventos
-      .filter((e) => e.monto < 0 && e.fuente !== 'VENTAS_ESTIMADAS' && diffDays(e.fecha, bajo.fecha) >= 0 && diffDays(e.fecha, bajo.fecha) <= 7)
+      .filter((e) => e.monto < 0 && e.fuente !== 'VENTAS_ESTIMADAS' && e.fuente !== 'COMPRAS_ESTIMADAS' && diffDays(e.fecha, bajo.fecha) >= 0 && diffDays(e.fecha, bajo.fecha) <= 7)
       .sort((x, y) => pico(x) - pico(y) || x.monto - y.monto)
       .slice(0, 2)
     const nombre = (e: CashEvent) =>
