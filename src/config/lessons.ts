@@ -93,7 +93,7 @@ export const LESSONS: Record<LessonId, Builder> = {
     comoTeAfecta: c.vencida
       ? `${c.vencida.cliente} te debe ${c.vencida.monto} hace ${c.vencida.dias} días. Si pidieras esa plata prestada al 2.5% mensual, te costaría unos ${c.vencida.costo}.`
       : 'No tienes facturas con más de 30 días de atraso.',
-    accion: { label: 'Recordarle el pago', to: '/cobrar' },
+    accion: { label: 'Ver quién te debe', to: '/cobrar' },
   }),
   L08: (c) => ({
     titulo: 'Provisiona la gratificación desde hoy',

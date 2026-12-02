@@ -1,8 +1,8 @@
 /** F-05 · Cobranza asistida: quién te debe, cuánto, desde cuándo y cómo recordárselo. */
 import { comprobantesEn, saldoPendiente, type Analysis } from './engine.ts'
 import { docLabel, tipoLabel, vencimientoDe } from './reconciliation.ts'
-import type { Comprobante, DemoBusiness, PromesaPago } from './types.ts'
-import { diffDays, fmtFecha, fmtSoles, monthOf, round2 } from './util.ts'
+import type { BankMovement, Comprobante, DemoBusiness, Match, PromesaPago } from './types.ts'
+import { addDays, diffDays, fmtFecha, fmtSoles, monthOf, round2 } from './util.ts'
 
 export type Tramo = 'POR_VENCER' | 'VENCIDA_1_30' | 'VENCIDA_31_60' | 'VENCIDA_60'
 
@@ -129,4 +129,60 @@ export function diasPromedioCobro(a: Analysis, mes: string): number | null {
   }
   if (dias.length === 0) return null
   return Math.round(dias.reduce((x, y) => x + y, 0) / dias.length)
+}
+
+/** Umbral desde el que Zenity da por cobrada una factura sin preguntar. */
+export const CONFIANZA_AUTO = 0.9
+
+export interface CobroDetectado {
+  matchId: string
+  movimiento: BankMovement
+  comprobantes: Comprobante[]
+  /** Lo que llegó a la cuenta */
+  monto: number
+  confianza: number
+  motivo: string
+  regla: Match['regla']
+  /** Días entre la emisión de la (primera) factura y el abono */
+  diasEnPagar: number
+}
+
+/**
+ * Pagos de facturas a crédito que Zenity encontró en la cuenta conectada en los últimos `dias`.
+ * `automaticos`: confianza ≥ 90%, ya marcados como cobrados. `porConfirmar`: menos de 90%, el dueño
+ * dice si es ese pago (los ya respondidos salen de la lista).
+ */
+export function cobrosDetectados(
+  a: Analysis,
+  hoy: string,
+  respondidos: Record<string, string> = {},
+  dias = 45,
+): { automaticos: CobroDetectado[]; porConfirmar: CobroDetectado[] } {
+  const desde = addDays(hoy, -dias)
+  const todos: CobroDetectado[] = []
+  for (const match of a.matches) {
+    const mov = a.movementsById.get(match.movementIds[0])
+    if (!mov || mov.monto <= 0) continue
+    const dia = mov.fecha.slice(0, 10)
+    if (dia < desde || dia > hoy) continue
+    const comps = match.comprobanteIds
+      .map((id) => a.comprobantesById.get(id))
+      .filter((c): c is Comprobante => !!c && c.direccion === 'VENTA' && c.formaPago === 'CREDITO' && (c.tipo === 'FACTURA' || c.tipo === 'BOLETA'))
+    if (!comps.length) continue
+    todos.push({
+      matchId: match.id,
+      movimiento: mov,
+      comprobantes: comps,
+      monto: mov.monto,
+      confianza: match.confianza,
+      motivo: match.motivo,
+      regla: match.regla,
+      diasEnPagar: diffDays(comps[0].fechaEmision, mov.fecha),
+    })
+  }
+  todos.sort((x, y) => y.movimiento.fecha.localeCompare(x.movimiento.fecha))
+  return {
+    automaticos: todos.filter((c) => c.confianza >= CONFIANZA_AUTO || respondidos[c.matchId] === 'OK'),
+    porConfirmar: todos.filter((c) => c.confianza < CONFIANZA_AUTO && !respondidos[c.matchId]),
+  }
 }

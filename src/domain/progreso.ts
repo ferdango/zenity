@@ -173,8 +173,10 @@ export function camino(a: Analysis, e: EntradaProgreso, conexiones: number): Uni
   })
   const revisados = e.corrections.filter((c) => c.businessId === id && c.origen !== 'CONTADOR').length
   const totalRevisar = revisados + a.porRevisar.length
-  const recordados = Object.keys(e.recordatorios).filter((c) => a.comprobantesById.has(c)).length
-  const promesas = e.promesas.filter((p) => a.comprobantesById.has(p.comprobanteId)).length
+  // Pagos de facturas que Zenity encontró sin estar 90% segura y el dueño ya respondió
+  const cobrosConfirmados = a.matches.filter(
+    (m) => m.id in e.confirmados && m.comprobanteIds.some((c) => a.comprobantesById.get(c)?.direccion === 'VENTA' && a.comprobantesById.get(c)?.formaPago === 'CREDITO'),
+  ).length
 
   const base: Omit<Unidad, 'estado' | 'hechos'>[] = [
     {
@@ -216,8 +218,8 @@ export function camino(a: Analysis, e: EntradaProgreso, conexiones: number): Uni
       meta: 'Que tu plata no se quede en manos de otros',
       icon: 'payments',
       pasos: [
-        { id: 'recordar', tipo: 'tarea', titulo: 'Recuérdale a un cliente', detalle: 'Un WhatsApp listo para enviar', hecho: recordados > 0, xp: XP.recordatorio, to: '/cobrar' },
-        { id: 'promesa', tipo: 'tarea', titulo: 'Anota una promesa de pago', detalle: 'Entra a tu caja con su fecha', hecho: promesas > 0, xp: XP.promesa, to: '/cobrar' },
+        { id: 'cobrados', tipo: 'tarea', titulo: 'Mira quién ya te pagó', detalle: 'Zenity marca sola las facturas que llegan a tu cuenta', hecho: `${id}:cobrar` in e.hitos, xp: XP.hito, to: '/cobrar' },
+        { id: 'confirmar-cobro', tipo: 'tarea', titulo: 'Confirma un pago que Zenity encontró', detalle: 'Si no está 90% segura, te pregunta', hecho: cobrosConfirmados > 0, xp: XP.confirmado, to: '/cobrar' },
         leccion('L07', 'Vender al crédito también cuesta', 'Cobrar a tiempo es tan importante como vender'),
       ],
     },
