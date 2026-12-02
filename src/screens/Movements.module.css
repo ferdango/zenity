@@ -58,3 +58,60 @@
     display: contents;
   }
 }
+
+/* Periodo de Ingresos y Egresos: hoy, ayer, semana, mes o rango */
+.rango {
+  display: grid;
+  gap: 10px;
+}
+
+.presets {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--z-gutter));
+  padding-inline: var(--z-gutter);
+}
+
+.presets > * {
+  flex-shrink: 0;
+}
+
+.fechas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fecha {
+  display: grid;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--z-on-surface-variant);
+}
+
+.fecha input {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: var(--z-radius-md);
+  border: 1px solid var(--z-outline);
+  background: var(--z-surface);
+  color: var(--z-on-surface);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color-scheme: inherit;
+}
+
+.fecha input:focus-visible {
+  outline: 2px solid var(--z-primary);
+  outline-offset: 1px;
+}
+
+.vacio {
+  padding: 24px var(--z-gutter);
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--z-on-surface-variant);
+}

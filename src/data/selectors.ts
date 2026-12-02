@@ -1,6 +1,7 @@
 import { MONTHS, MONTHS_SHORT, percent } from '../lib/format'
 import type { Ledger } from './ledger'
 import { type AvatarKind, CATEGORIES, type CategoryId, type Connection, PERIODS, type Period, type Transaction, type TxType } from './mock'
+import { enRango, type Rango } from '../domain/rangos'
 
 /** Mes y año de un periodo (calendario común a todos los negocios). */
 export function calendarPeriod(key: string): Period {
@@ -134,4 +135,16 @@ export function avatarFor(accountId: string, connections: Connection[]): AvatarK
 
 export function connectionName(accountId: string, connections: Connection[]): string {
   return connections.find((c) => c.id === accountId)?.shortName ?? 'Cuenta'
+}
+
+/**
+ * Movimientos de un rango de fechas (de todos los periodos), del más reciente al más antiguo. Solo los
+ * ledgers con movimientos por periodo tienen fechas reales; los demás usan los del último periodo.
+ */
+export function getTransactionsInRange(ledger: Ledger, rango: Rango): Transaction[] {
+  const todas = ledger.byPeriod ? Object.values(ledger.byPeriod).flat() : ledger.base
+  const vistos = new Set<string>()
+  return todas
+    .filter((t) => enRango(t.date, rango) && !vistos.has(t.id) && vistos.add(t.id))
+    .sort((x, y) => y.date.localeCompare(x.date))
 }
