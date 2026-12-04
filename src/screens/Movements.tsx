@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { AccountSelector } from '../components/AccountSelector'
 import { Amount } from '../components/Amount'
+import { BottomSheet } from '../components/BottomSheet'
 import { BusinessButton } from '../components/Business'
 import { Button } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
@@ -28,7 +29,7 @@ import {
   totals,
 } from '../data/selectors'
 import { formatDateTime } from '../lib/format'
-import { ease, spring } from '../lib/motion'
+import { ease } from '../lib/motion'
 import { useApp } from '../state/context'
 import styles from './Movements.module.css'
 
@@ -56,6 +57,13 @@ export function Movements() {
   // Ingresos y Egresos: hoy, ayer, esta semana, este mes o un rango de fechas (se comparte entre pestañas)
   const [preset, setPreset] = useState<PresetRango>('mes')
   const [manual, setManual] = useState<Rango>(() => rangoDe('mes', HOY))
+  const [hoja, setHoja] = useState<'periodo' | 'cuenta' | null>(null)
+  // Lo elegido dentro de la hoja de periodo (el rango se aplica con «Ver este rango»)
+  const [borrador, setBorrador] = useState<PresetRango>('mes')
+  const abrirPeriodo = () => {
+    setBorrador(preset)
+    setHoja('periodo')
+  }
 
   if (!isTab(tab)) return <Navigate to="/movimientos/todo" replace />
 
@@ -70,6 +78,7 @@ export function Movements() {
   const rapidos = (items: QuickInsight[]) => (preset === 'mes' ? items : items.filter((i) => i.id !== 'delta'))
   const focus = tab === 'ingresos' ? 'income' : tab === 'egresos' ? 'expense' : 'all'
   const insights = movementInsights(txs, connections, accountId, etiqueta, focus)
+  const cuentaActual = connections.find((c) => c.id === accountId) ?? null
   const incomeCats = categoryTotals(txs, 'income')
   const expenseCats = categoryTotals(txs, 'expense')
 
@@ -116,47 +125,112 @@ export function Movements() {
         </div>
       ) : (
       <div className="z-container">
-        <div className={styles.top}>
-          <AccountSelector connections={connections} value={accountId} onChange={setAccountId} />
-          <SegmentedTabs tabs={TABS} value={tab} onChange={changeTab} label="Tipo de movimiento" />
-          {porRango && (
+        {porRango ? (
+          // Ingresos y Egresos: el título ya dice qué ves; arriba solo dos filtros (periodo y cuenta)
+          <div className={styles.filtros}>
+            <button type="button" className={styles.filtro} data-ripple="" aria-haspopup="dialog" onClick={() => abrirPeriodo()} aria-label={`Periodo: ${etiqueta}`}>
+              <Icon name="calendar_month" size={18} />
+              <span className={styles.filtroTexto}>{etiqueta}</span>
+              <Icon name="expand_more" size={18} />
+            </button>
+            <button type="button" className={styles.filtro} data-ripple="" aria-haspopup="dialog" onClick={() => setHoja('cuenta')} aria-label={`Cuenta: ${cuentaActual ? cuentaActual.name : 'todas las cuentas'}`}>
+              <Icon name="account_balance_wallet" size={18} />
+              <span className={styles.filtroTexto}>{cuentaActual ? cuentaActual.name : 'Todas'}</span>
+              <Icon name="expand_more" size={18} />
+            </button>
+          </div>
+        ) : (
+          <div className={styles.top}>
+            <AccountSelector connections={connections} value={accountId} onChange={setAccountId} />
+            <SegmentedTabs tabs={TABS} value={tab} onChange={changeTab} label="Tipo de movimiento" />
+          </div>
+        )}
+
+        <BottomSheet open={hoja === 'periodo'} onClose={() => setHoja(null)} title="¿Qué periodo quieres ver?">
+          <div className={styles.opciones} role="radiogroup" aria-label="Periodo">
+            {PRESETS.map((p) => {
+              const activo = borrador === p.id
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={activo}
+                  className={styles.opcion}
+                  data-activo={activo || undefined}
+                  data-ripple=""
+                  onClick={() => {
+                    setBorrador(p.id)
+                    if (p.id !== 'rango') {
+                      setPreset(p.id)
+                      setHoja(null)
+                    }
+                  }}
+                >
+                  <span>
+                    <strong>{p.label}</strong>
+                    {p.id !== 'rango' && <span>{etiquetaRango('rango', rangoDe(p.id, HOY))}</span>}
+                  </span>
+                  {activo && <Icon name="check" size={20} />}
+                </button>
+              )
+            })}
+          </div>
+          {borrador === 'rango' && (
             <div className={styles.rango}>
-              <div className={styles.presets} role="radiogroup" aria-label="Periodo">
-                {PRESETS.map((p) => {
-                  const activo = preset === p.id
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={activo}
-                      aria-label={p.label}
-                      className={styles.preset}
-                      data-activo={activo || undefined}
-                      onClick={() => setPreset(p.id)}
-                    >
-                      {activo && <motion.span layoutId="periodo-activo" className={styles.presetFondo} transition={spring.snappy} />}
-                      {p.id === 'rango' && <Icon name="calendar_month" size={16} />}
-                      {p.corto}
-                    </button>
-                  )
-                })}
+              <div className={styles.fechas}>
+                <label className={styles.fecha}>
+                  Desde
+                  <input type="date" value={manual.desde} max={HOY} onChange={(e) => e.target.value && setManual({ ...manual, desde: e.target.value })} />
+                </label>
+                <label className={styles.fecha}>
+                  Hasta
+                  <input type="date" value={manual.hasta} max={HOY} onChange={(e) => e.target.value && setManual({ ...manual, hasta: e.target.value })} />
+                </label>
               </div>
-              {preset === 'rango' && (
-                <div className={styles.fechas}>
-                  <label className={styles.fecha}>
-                    Desde
-                    <input type="date" value={manual.desde} max={HOY} onChange={(e) => e.target.value && setManual({ ...manual, desde: e.target.value })} />
-                  </label>
-                  <label className={styles.fecha}>
-                    Hasta
-                    <input type="date" value={manual.hasta} max={HOY} onChange={(e) => e.target.value && setManual({ ...manual, hasta: e.target.value })} />
-                  </label>
-                </div>
-              )}
+              <Button
+                size="lg"
+                icon="check"
+                onClick={() => {
+                  setPreset('rango')
+                  setHoja(null)
+                }}
+              >
+                Ver este rango
+              </Button>
             </div>
           )}
-        </div>
+        </BottomSheet>
+
+        <BottomSheet open={hoja === 'cuenta'} onClose={() => setHoja(null)} title="¿De qué cuenta?">
+          <div className={styles.opciones} role="radiogroup" aria-label="Cuenta">
+            {[null, ...connections].map((c) => {
+              const id = c ? c.id : 'all'
+              const activo = accountId === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={activo}
+                  className={styles.opcion}
+                  data-activo={activo || undefined}
+                  data-ripple=""
+                  onClick={() => {
+                    setAccountId(id)
+                    setHoja(null)
+                  }}
+                >
+                  <span>
+                    <strong>{c ? c.name : 'Todas las cuentas'}</strong>
+                    <span>{c ? (c.last4 ? `•••• ${c.last4}` : c.label) : 'Consolidado'}</span>
+                  </span>
+                  {activo && <Icon name="check" size={20} />}
+                </button>
+              )
+            })}
+          </div>
+        </BottomSheet>
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
