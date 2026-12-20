@@ -22,7 +22,10 @@ import { useApp } from '../state/context'
 import { guardarProyeccion, marcarHito, setOverride } from '../state/demoStore'
 import { useCaja, useZen } from '../state/useZen'
 
-type Dias = '30' | '60' | '90'
+type Horizonte = 'hoy' | 'semana' | 'mes'
+/** Días proyectados por filtro: «Hoy» mira también mañana (lo que viene). */
+const DIAS: Record<Horizonte, number> = { hoy: 1, semana: 7, mes: 30 }
+const EN_TEXTO: Record<Horizonte, string> = { hoy: 'hoy ni mañana', semana: 'la próxima semana', mes: 'el próximo mes' }
 
 const FUENTE_LABEL: Record<FuenteCaja, string> = {
   POR_COBRAR: 'Por cobrar',
@@ -44,31 +47,34 @@ const CERTEZA_LABEL: Record<Certeza, string> = { ALTA: 'Seguro', MEDIA: 'Probabl
 /** Eventos que se muestran sin abrir «Ver todos»: los de mayor monto. */
 const EVENTOS_VISIBLES = 6
 
-/** F-06 · Proyección de caja 30/60/90. */
+/** F-06 · Caja: hoy, la próxima semana y el próximo mes. */
 export function Caja() {
   const { business } = useApp()
   const { a } = useZen()
-  const [dias, setDias] = useState<Dias>('60')
+  const [horizonte, setHorizonte] = useState<Horizonte>('semana')
+  const dias = DIAS[horizonte]
   const [ajustes, setAjustes] = useState(false)
   const [colchon, setColchon] = useState('')
   const [verTodo, setVerTodo] = useState(false)
-  const caja = useCaja(Number(dias))
+  const caja = useCaja(dias)
+  // El aviso y las acciones miran siempre 60 días (el mismo aviso del Inicio), aunque veas una semana
+  const aviso = useCaja(60)
   const businessId = a?.business.id
 
   // Camino de aprendizaje: «Mira tu caja de los próximos meses»
   useEffect(() => {
     if (businessId) marcarHito(businessId, 'caja')
   }, [businessId])
-  const alerta = caja?.alerta
+  const alerta = aviso?.alerta
   // Métricas: la vista de caja (sin montos) y la proyección a 7 días para medir su error después
   useEffect(() => {
     if (!businessId || !caja) return
-    track('caja_vista', { horizonte: Number(dias), alerta: !!alerta, dias_a_alerta: alerta ? diffDays(HOY, alerta.fecha) : -1 })
+    track('caja_vista', { horizonte: dias, alerta: !!alerta, dias_a_alerta: alerta ? diffDays(HOY, alerta.fecha) : -1 })
     const punto = caja.serie.find((p) => p.fecha === addDays(HOY, 7))
     if (punto) guardarProyeccion(businessId, punto.base)
   }, [businessId, dias]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!a || !caja) {
+  if (!a || !caja || !aviso) {
     return (
       <div className="z-page">
         <TopBar title="Caja" subtitle={businessName(business)} />
@@ -90,6 +96,10 @@ export function Caja() {
     grupos.set(mes, [...(grupos.get(mes) ?? []), e])
   }
   const meses = [...grupos.entries()]
+  // Hoy: lo que ya entró y salió de tus cuentas
+  const deHoy = a.movements.filter((m) => m.fecha.startsWith(HOY))
+  const entroHoy = deHoy.filter((m) => m.monto > 0).reduce((t, m) => t + m.monto, 0)
+  const salioHoy = deHoy.filter((m) => m.monto < 0).reduce((t, m) => t - m.monto, 0)
 
   return (
     <div className="z-page">
@@ -115,26 +125,29 @@ export function Caja() {
       />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
         <motion.div variants={fadeUp}>
-          <SegmentedTabs<Dias>
-            label="Horizonte"
+          <SegmentedTabs<Horizonte>
+            label="Periodo"
             stretch
-            value={dias}
-            onChange={setDias}
+            value={horizonte}
+            onChange={(h) => {
+              setHorizonte(h)
+              setVerTodo(false)
+            }}
             tabs={[
-              { id: '30', label: '30 días' },
-              { id: '60', label: '60 días' },
-              { id: '90', label: '90 días' },
+              { id: 'hoy', label: 'Hoy' },
+              { id: 'semana', label: '1 semana' },
+              { id: 'mes', label: '1 mes' },
             ]}
           />
         </motion.div>
 
-        {caja.alerta ? (
-          <motion.div className={caja.alerta.cruza === 'CERO' ? styles.bannerDanger : styles.bannerWarn} variants={fadeUp} role="alert">
+        {aviso.alerta ? (
+          <motion.div className={aviso.alerta.cruza === 'CERO' ? styles.bannerDanger : styles.bannerWarn} variants={fadeUp} role="alert">
             <Icon name="warning" size={22} />
             <span style={{ display: 'grid', gap: 4 }}>
-              <strong className={styles.bannerTitle}>{textoAlerta(caja.alerta)}</strong>
+              <strong className={styles.bannerTitle}>{textoAlerta(aviso.alerta)}</strong>
               <span>
-                {caja.alerta.cruza === 'CERO'
+                {aviso.alerta.cruza === 'CERO'
                   ? 'Te quedarías sin plata para pagar a tiempo.'
                   : `Queda por debajo de tu colchón mínimo de ${fmtSolesCorto(Math.round(caja.colchon))} (una semana de egresos).`}
               </span>
@@ -144,17 +157,17 @@ export function Caja() {
           <motion.p className={styles.banner} variants={fadeUp}>
             <Icon name="verified" size={20} />
             <span>
-              <strong className={styles.bannerTitle}>Tu caja no baja del colchón en los próximos {dias} días</strong>
+              <strong className={styles.bannerTitle}>Tu caja no baja del colchón en los próximos 2 meses</strong>
               Mira abajo los pagos grandes que vienen.
             </span>
           </motion.p>
         )}
 
-        {caja.alerta && (
+        {aviso.alerta && (
           <motion.section className={styles.section} variants={fadeUp}>
             <SectionHead title="Qué puedes hacer" />
             <div className={styles.list}>
-              {caja.acciones.filter((ac) => !ac.disabled).map((ac) =>
+              {aviso.acciones.filter((ac) => !ac.disabled).map((ac) =>
                 ac.to ? (
                   <Link key={ac.id} to={ac.to} className={`${styles.row} ${styles.rowWrap}`} data-ripple="">
                     <span className={styles.rowIcon}>
@@ -184,7 +197,40 @@ export function Caja() {
           </motion.section>
         )}
 
-        {/* El gráfico se lee en 5 segundos: primero la respuesta en una frase, luego la línea */}
+        {horizonte === 'hoy' ? (
+          <motion.div className={`${styles.card} ${styles.chartHero}`} variants={fadeUp}>
+            <p className={styles.chartVeredicto}>
+              <Icon name="account_balance_wallet" size={22} />
+              <span>
+                Hoy tienes <strong>{fmtSolesCorto(Math.round(a.saldoActual))}</strong> en tu cuenta.
+              </span>
+            </p>
+            <dl className={styles.hoyCaja}>
+              <div>
+                <dt>Empezaste el día con</dt>
+                <dd>
+                  <Money value={a.saldoActual - entroHoy + salioHoy} />
+                </dd>
+              </div>
+              <div>
+                <dt>Entró hoy</dt>
+                <dd>
+                  <Money value={entroHoy} sign="always" />
+                </dd>
+              </div>
+              <div>
+                <dt>Salió hoy</dt>
+                <dd>
+                  <Money value={-salioHoy} sign="always" />
+                </dd>
+              </div>
+            </dl>
+            <p className={styles.chartNota}>
+              {deHoy.length === 0 ? 'Todavía no hay movimientos hoy.' : `${deHoy.length} movimiento${deHoy.length === 1 ? '' : 's'} hoy.`} Abajo, lo que viene mañana.
+            </p>
+          </motion.div>
+        ) : (
+        /* El gráfico se lee en 5 segundos: primero la respuesta en una frase, luego la línea */
         <motion.div className={`${styles.card} ${styles.chartHero}`} variants={fadeUp}>
           {(() => {
             const tramo = tramoBajoColchon(caja.serie, caja.colchon)
@@ -199,7 +245,7 @@ export function Caja() {
                         Del <strong>{fmtDiaMes(tramo.desde)}</strong> al <strong>{fmtDiaMes(tramo.hasta)}</strong> tu caja queda por debajo de tu colchón.
                       </>
                     ) : (
-                      <>Tu caja se mantiene sobre tu colchón los próximos {dias} días.</>
+                      <>Tu caja se mantiene sobre tu colchón {EN_TEXTO[horizonte]}.</>
                     )}
                   </span>
                 </p>
@@ -211,12 +257,13 @@ export function Caja() {
             )
           })()}
         </motion.div>
+        )}
 
         <LessonCard id="L08" />
 
         <motion.section className={styles.section} variants={fadeUp}>
           <SectionHead
-            title="Lo que viene"
+            title={horizonte === 'hoy' ? 'Lo que viene mañana' : 'Lo que viene'}
             action={
               eventos.length > EVENTOS_VISIBLES ? (
                 <Button size="sm" variant="text" onClick={() => setVerTodo(!verTodo)}>

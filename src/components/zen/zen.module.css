@@ -1610,3 +1610,29 @@ textarea.input {
   flex-shrink: 0;
   margin-top: 1px;
 }
+
+/* Caja · Hoy: cómo empezó el día, qué entró y qué salió */
+.hoyCaja {
+  display: grid;
+  margin: 12px 0 4px;
+}
+
+.hoyCaja > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.hoyCaja dt {
+  font-size: 0.9375rem;
+  color: var(--z-on-hero-muted);
+}
+
+.hoyCaja dd {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
