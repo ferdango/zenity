@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { BusinessButton } from '../components/Business'
 import { Button } from '../components/Button'
 import { AccountCard } from '../components/Cards'
@@ -8,13 +8,12 @@ import { TopBar } from '../components/TopBar'
 import { LinkRow, Money, Pill, SectionHead } from '../components/zen'
 import { DondeGanasResumen } from '../components/zen/Consejos'
 import { SunatMes } from '../components/zen/SunatMes'
-import { UtilidadBrutaSheet } from '../components/zen/UtilidadBrutaSheet'
 import styles from '../components/zen/zen.module.css'
-import { HOY } from '../config/demo'
 import { businessName } from '../data/businesses'
 import { getPeriod, periodLabel, variation } from '../data/selectors'
 import { totalCobranzas } from '../domain/collections'
-import { fmtDiaMes } from '../domain/util'
+import { semanasDeCaja } from '../domain/cashflow'
+import { fmtDiaTexto } from '../domain/util'
 import { MONTHS } from '../lib/format'
 import { ease, fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
@@ -53,8 +52,9 @@ function Cuentas() {
 }
 
 /**
- * «Mi negocio»: los números del negocio en un solo lugar. Cómo te va en el mes, dónde ganas y dónde
- * pierdes, tu dinero (caja, cobros y cuentas) y los reportes.
+ * «Mi dinero»: las cuatro preguntas del dueño, en orden y en palabras simples. ¿Cuánto tengo?
+ * ¿Cuánto estoy ganando? ¿Cuánto me deben? ¿Dónde gano y dónde pierdo? Debajo, impuestos, cuentas
+ * y el detalle para quien lo quiera.
  */
 export function Negocio() {
   const { business, ledger, periodKey, connections } = useApp()
@@ -62,107 +62,119 @@ export function Negocio() {
   const caja = useCaja(60)
   const cobranzas = useCobranzas()
   const resultados = useResultados()
-  const [ayudaBruta, setAyudaBruta] = useState(false)
   const period = getPeriod(ledger, periodKey)
   const month = periodLabel(period).toLowerCase()
-  const utilidadMes = resultados.find((e) => e.enCurso) ?? [...resultados].reverse().find((e) => !e.enCurso) ?? null
+  // La ganancia de un mes cerrado: el mes en curso todavía no tiene todos sus pagos
+  const cerrado = [...resultados].reverse().find((e) => !e.enCurso && e.ventas.total > 0) ?? null
+  const mesCerrado = cerrado ? MONTHS[Number(cerrado.mes.slice(5, 7)) - 1].toLowerCase() : month
   const vencidas = cobranzas.filter((c) => c.diasVencidos > 0)
-  const mesUtilidad = utilidadMes ? MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase() : month
+  // Lo mismo que dice el semáforo de Caja: la primera semana en que queda justa
+  const justa = caja ? semanasDeCaja(caja.serie).find((s) => s.minimo.base < caja.colchon) : undefined
 
   return (
     <div className="z-page">
-      <TopBar title="Mi negocio" subtitle={businessName(business)} hideBack end={<BusinessButton />} />
+      <TopBar title="Mi dinero" subtitle={businessName(business)} hideBack end={<BusinessButton />} />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
-        {/* 1 · Cómo te va: cuánto entró, cuánto salió y cuánto queda */}
-        {!ledger.empty && (
+        {ledger.empty && (
           <motion.section className={styles.section} variants={fadeUp}>
-            <SectionHead title={`Cómo te va en ${month}`} />
-            <div className={home.tiles} data-tour="summary" role="group" aria-label={`${businessName(business)} de un vistazo`}>
-              <SummaryTile kind="income" label="Ingresos" value={period.ingresos} caption={`Entró en ${month}`} to="/movimientos/ingresos" delta={variation(ledger, periodKey, 'ingresos')} />
-              <SummaryTile kind="expense" label="Egresos" value={period.egresos} caption={`Salió en ${month}`} to="/movimientos/egresos" delta={variation(ledger, periodKey, 'egresos')} />
-              <div className={home.tileWide}>
-                {utilidadMes ? (
-                  <>
-                    <SummaryTile
-                      kind="total"
-                      label={utilidadMes.enCurso ? `Utilidad bruta del mes · al ${fmtDiaMes(HOY)}` : `Utilidad bruta de ${mesUtilidad}`}
-                      value={utilidadMes.utilidadBruta}
-                      caption="Ventas menos el costo de la mercadería vendida"
-                      help={{ label: '¿Qué es la utilidad bruta?', onClick: () => setAyudaBruta(true) }}
-                      to="/resultados"
-                      status={utilidadMes.margenBruto === null ? undefined : { label: `Margen bruto ${Math.round(utilidadMes.margenBruto * 100)}%`, negative: utilidadMes.utilidadBruta < 0 }}
-                    />
-                    <UtilidadBrutaSheet
-                      open={ayudaBruta}
-                      onClose={() => setAyudaBruta(false)}
-                      mes={mesUtilidad}
-                      ventas={utilidadMes.ventas.total}
-                      costo={utilidadMes.costoVentas}
-                      utilidadBruta={utilidadMes.utilidadBruta}
-                    />
-                  </>
-                ) : (
-                  <SummaryTile kind="total" label="Flujo del mes" value={Math.round((period.ingresos - period.egresos) * 100) / 100} caption={`Entró menos salió en ${month}`} to="/movimientos/todo" />
-                )}
-              </div>
+            <SectionHead title="Conecta tu primera cuenta" />
+            <Button size="lg" icon="add" to="/conexiones/nueva">
+              Conectar la primera cuenta
+            </Button>
+          </motion.section>
+        )}
+
+        {/* 1 · ¿Cuánto tengo? */}
+        {caja && (
+          <motion.section className={styles.section} variants={fadeUp}>
+            <SectionHead title="¿Cuánto tengo?" />
+            <div className={styles.list}>
+              <LinkRow
+                tone={justa ? 'warning' : 'positive'}
+                to="/caja"
+                icon="account_balance_wallet"
+                title="En caja hoy"
+                sub={justa ? `Justa desde el ${fmtDiaTexto(justa.desde)}` : 'Te alcanza'}
+                end={<Money value={caja.saldoInicial} />}
+              />
             </div>
           </motion.section>
         )}
 
-        {/* 2 · Dónde ganas y dónde pierdes */}
+        {/* 2 · ¿Cuánto estoy ganando? */}
+        {!ledger.empty && (
+          <motion.section className={styles.section} variants={fadeUp}>
+            <SectionHead title="¿Cuánto estoy ganando?" />
+            <div className={styles.list}>
+              {cerrado && (
+                <LinkRow
+                  tone={cerrado.utilidadNeta >= 0 ? 'positive' : 'negative'}
+                  to="/resultados"
+                  icon="receipt_long"
+                  title={cerrado.utilidadNeta >= 0 ? `Ganaste en ${mesCerrado}` : `Perdiste en ${mesCerrado}`}
+                  sub={
+                    cerrado.margenNeto !== null && cerrado.utilidadNeta >= 0
+                      ? `S/ ${Math.round(cerrado.margenNeto * 100)} de cada S/ 100 vendidos`
+                      : 'Después de pagar todo'
+                  }
+                  end={<Money value={Math.abs(cerrado.utilidadNeta)} />}
+                />
+              )}
+            </div>
+            <div className={home.tiles} data-tour="summary" role="group" aria-label={`Lo que entró y salió en ${month}`}>
+              <SummaryTile kind="income" label="Entró" value={period.ingresos} caption={`En ${month}`} to="/movimientos/ingresos" delta={variation(ledger, periodKey, 'ingresos')} />
+              <SummaryTile kind="expense" label="Salió" value={period.egresos} caption={`En ${month}`} to="/movimientos/egresos" delta={variation(ledger, periodKey, 'egresos')} />
+            </div>
+          </motion.section>
+        )}
+
+        {/* 3 · ¿Cuánto me deben? */}
         {a && (
           <motion.section className={styles.section} variants={fadeUp}>
-            <SectionHead title="Dónde ganas y dónde pierdes" />
+            <SectionHead title="¿Cuánto me deben?" />
+            <div className={styles.list}>
+              <LinkRow
+                tone={vencidas.length ? 'warning' : 'info'}
+                to="/cobrar"
+                icon="request_quote"
+                title="Por cobrar"
+                sub={vencidas.length ? `${vencidas.length} ${vencidas.length === 1 ? 'vencida' : 'vencidas'}` : 'Nada vencido'}
+                end={<Money value={totalCobranzas(cobranzas)} />}
+              />
+            </div>
+          </motion.section>
+        )}
+
+        {/* 4 · ¿Dónde gano y dónde pierdo? */}
+        {a && (
+          <motion.section className={styles.section} variants={fadeUp}>
+            <SectionHead title="¿Dónde gano y dónde pierdo?" />
             <DondeGanasResumen />
           </motion.section>
         )}
 
-        {/* 3 · Tu dinero */}
+        {/* Impuestos del mes */}
+        <SunatMes />
+
+        {/* Tus cuentas */}
         <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Tu dinero" />
+          <SectionHead title="Tus cuentas" />
           <div className={styles.list}>
-            {caja && (
-              <LinkRow
-                tone={caja.alerta ? 'warning' : 'positive'}
-                to="/caja"
-                icon="monitoring"
-                title="Caja"
-                sub={caja.alerta ? `Baja de tu colchón el ${fmtDiaMes(caja.alerta.fecha)}` : 'Sana los próximos 60 días'}
-                end={<Money value={caja.saldoInicial} />}
-              />
-            )}
-            {a && (
-              <LinkRow
-                tone={vencidas.length ? 'warning' : 'info'}
-                to="/cobrar"
-                icon="payments"
-                title="Cobros"
-                sub={vencidas.length ? `${vencidas.length} vencido${vencidas.length === 1 ? '' : 's'}` : 'Nada vencido'}
-                end={<Money value={totalCobranzas(cobranzas)} />}
-              />
-            )}
             <LinkRow tone="info" to="/conexiones" icon="link" title="Cuentas y conexiones" sub="Bancos, Yape, Plin, POS y archivos" end={<Pill tone="neutral">{connections.length}</Pill>} />
           </div>
           {!ledger.empty && <Cuentas />}
-          {ledger.empty && (
-            <Button size="lg" icon="add" to="/conexiones/nueva">
-              Conectar la primera cuenta
-            </Button>
-          )}
         </motion.section>
 
-        <SunatMes />
-
-        {/* 4 · Reportes */}
-        <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Reportes" />
-          <div className={styles.list}>
-            <LinkRow tone="positive" to="/resultados" icon="receipt_long" title="Estado de resultados" sub="Cuánto ganas de verdad, mes a mes" />
-            <LinkRow tone="positive" to="/movimientos/ingresos" icon="trending_up" title="Ingresos" sub="Lo que entró, por periodo y cuenta" />
-            <LinkRow tone="negative" to="/movimientos/egresos" icon="trending_down" title="Egresos" sub="Lo que salió, por periodo y cuenta" />
-            <LinkRow tone="violet" to="/personal" icon="person" title="Gasto personal" sub="Lo que sacaste del negocio para ti" />
-          </div>
-        </motion.section>
+        {/* Más detalle */}
+        {!ledger.empty && (
+          <motion.section className={styles.section} variants={fadeUp}>
+            <SectionHead title="Más detalle" />
+            <div className={styles.list}>
+              <LinkRow tone="info" to="/movimientos/todo" icon="list" title="Todos tus movimientos" sub="Lo que entró y salió, por día y cuenta" />
+              <LinkRow tone="violet" to="/personal" icon="person" title="Gasto personal" sub="Lo que sacaste del negocio para ti" />
+            </div>
+          </motion.section>
+        )}
       </motion.div>
     </div>
   )

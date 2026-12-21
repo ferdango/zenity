@@ -19,8 +19,8 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: 'consejos',
-    title: 'Tus consejos',
-    body: 'Zenity mira tus números todo el día y te dice qué atender hoy, qué prevenir antes de que pase y dónde puedes ganar más. Cada consejo trae el dato y qué hacer.',
+    title: 'Lo que va pasando',
+    body: 'Zenity mira tus números todo el día y te avisa en una frase lo que va pasando. Toca «¿Por qué?» para ver de dónde sale.',
   },
   {
     target: 'avance',
@@ -49,18 +49,18 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: 'nav-inicio',
-    title: 'Consejos',
-    body: 'Lo que Zenity te aconseja hoy. El número rojo son las cosas para atender ahora.',
+    title: 'Hoy',
+    body: 'Tu asesor: lo que va pasando y lo que necesita tu respuesta. El número rojo son las cosas para atender ahora.',
   },
   {
     target: 'nav-negocio',
-    title: 'Mi negocio',
-    body: 'Tus números: cómo te va en el mes, qué operación te deja más utilidad, qué gasto te hace perder más, tu caja, tus cobros y tus reportes.',
+    title: 'Mi dinero',
+    body: 'Cuánto tienes, cuánto ganas, cuánto te deben y dónde ganas o pierdes. Toca cada uno para ver el detalle.',
   },
   {
     target: 'nav-chat',
-    title: 'Zenity',
-    body: 'Pregúntale lo que quieras sobre tu negocio: responde con tus propios números.',
+    title: 'Pregúntale',
+    body: 'Pregúntale a Zenity lo que quieras sobre tu negocio: responde con tus propios números.',
   },
   {
     target: 'nav-aprende',
@@ -70,6 +70,6 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: 'nav-mas',
     title: 'Más',
-    body: 'Subir tu extracto, ajustes y la demo.',
+    body: 'Tus datos, ayuda, el recorrido otra vez y la demo.',
   },
 ]

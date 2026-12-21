@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { BusinessButton } from '../components/Business'
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
@@ -16,9 +17,10 @@ import { resetDemo } from '../lib/resetDemo'
 import { useApp } from '../state/context'
 import { useProgreso, useZen } from '../state/useZen'
 
-/** «Más»: los datos que alimentan los consejos, aprender y la demo. */
+/** «Más»: tus datos (lo que alimenta los avisos), aprender, ayuda y la demo. */
 export function Mas() {
-  const { business, connections } = useApp()
+  const { business, connections, startTour } = useApp()
+  const navigate = useNavigate()
   const { a } = useZen()
   const progreso = useProgreso()
   const [confirmar, setConfirmar] = useState(false)
@@ -29,8 +31,18 @@ export function Mas() {
       <TopBar title="Más" subtitle={businessName(business)} hideBack end={<BusinessButton />} />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.04)} initial="hidden" animate="show">
         <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Tus datos" hint="Más datos, mejores consejos" />
+          <SectionHead title="Tus datos" hint="Más datos, mejores avisos" />
           <div className={styles.list}>
+            {a && a.porRevisar.length > 0 && (
+              <LinkRow
+                tone="warning"
+                to="/revisar"
+                icon="fact_check"
+                title="Movimientos por revisar"
+                sub="Dudas que solo tú puedes responder"
+                end={<Pill tone="media">{a.porRevisar.length}</Pill>}
+              />
+            )}
             <LinkRow
               tone="info"
               to="/conexiones"
@@ -67,6 +79,31 @@ export function Mas() {
               sub="Logros que te dan XP extra"
               end={progreso.porReclamar ? <Pill tone="alta">{progreso.porReclamar} por reclamar</Pill> : undefined}
             />
+          </div>
+        </motion.section>
+
+        <motion.section className={styles.section} variants={fadeUp}>
+          <SectionHead title="Ayuda" />
+          <div className={styles.list}>
+            <LinkRow tone="info" to="/chat" icon="forum" title="Pregúntale a Zenity" sub="Responde con tus propios números" />
+            <button
+              type="button"
+              className={styles.row}
+              data-ripple=""
+              onClick={() => {
+                navigate('/inicio')
+                window.setTimeout(startTour, 900)
+              }}
+            >
+              <span className={`${styles.rowIcon} ${styles.toneViolet}`}>
+                <Icon name="tour" size={20} />
+              </span>
+              <span className={styles.rowText}>
+                <span className={styles.rowTitle}>Ver el recorrido otra vez</span>
+                <span className={styles.rowSub}>Te muestro dónde está cada cosa</span>
+              </span>
+              <Icon name="chevron_right" size={20} />
+            </button>
           </div>
         </motion.section>
 

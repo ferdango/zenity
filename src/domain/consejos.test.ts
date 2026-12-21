@@ -34,7 +34,7 @@ describe('consejos', () => {
     assert.match(op.dato, /vender por Yape o Plin te deja S\/ 40/)
     const gasto = lista.find((c) => c.id === 'gasto-pierde')!
     assert.match(gasto.titulo, /compras de mercadería/)
-    assert.match(gasto.dato, /Pide factura/)
+    assert.match(gasto.indicacion, /Pide factura/)
     assert.ok(gasto.opciones.every((o) => o.to === '/rentabilidad'))
   })
 
@@ -43,6 +43,9 @@ describe('consejos', () => {
     assert.ok(lista.length >= 3)
     for (const c of lista) {
       assert.ok(c.titulo.length > 0 && c.dato.length > 0, c.id)
+      // Avisos cortos: título e indicación se leen de un vistazo
+      assert.ok(c.titulo.length <= 60, `${c.id}: título largo`)
+      assert.ok(c.indicacion.length > 0 && c.indicacion.length <= 60, `${c.id}: indicación larga`)
       assert.ok(c.opciones.length > 0, `${c.id} sin opciones`)
       assert.ok(c.opciones.every((o) => o.to.startsWith('/')), c.id)
     }
@@ -54,7 +57,9 @@ describe('consejos', () => {
     const caja = lista.find((c) => c.tema === 'caja')!
     assert.equal(caja.id, 'caja')
     assert.notEqual(caja.tono, 'bien')
-    assert.equal(caja.cuando, 'En 32 días')
+    // El día en que empieza a quedar justa (16/12), no el punto más bajo (20/12)
+    assert.equal(caja.cuando, 'En 28 días')
+    assert.match(caja.indicacion, /antes del 16 dic/)
   })
 
   test('sin bache, la caja sana también es un consejo (tranquilidad)', () => {
@@ -77,7 +82,7 @@ describe('consejos', () => {
     const lista = consejos(base)
     const g = porMomento(lista)
     assert.equal(g.ahora.length + g.prevenir.length + g.oportunidad.length, lista.length)
-    assert.match(resumenConsejero(lista), /^Revisé tus números: \d+ cosas merecen tu atención/)
+    assert.match(resumenConsejero(lista), /^\d+ cosas? para atender/)
     assert.equal(resumenConsejero([]), 'Todo en orden. Te aviso apenas vea algo.')
   })
 })

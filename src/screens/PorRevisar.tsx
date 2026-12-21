@@ -308,7 +308,7 @@ function PorRevisarView({
                 Sigue tu camino
               </Button>
               <Button variant="tonal" icon="home" to="/inicio">
-                Volver al inicio
+                Volver a Hoy
               </Button>
             </div>
           </motion.div>
