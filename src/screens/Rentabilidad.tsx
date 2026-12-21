@@ -42,7 +42,7 @@ export function Rentabilidad() {
 
         {/* 1 · Qué operación te deja más utilidad */}
         <motion.section className={styles.section} variants={fadeUp} aria-labelledby="ops-titulo">
-          <SectionHead title="¿Qué operación te deja más utilidad?" hint="Últimos 90 días" />
+          <SectionHead title="¿Qué te deja más utilidad?" />
           <div className={c.barras}>
             {r.operaciones.map((o) => (
               <div key={o.id} className={c.barra}>
@@ -87,7 +87,7 @@ export function Rentabilidad() {
 
         {/* 2 · Qué gasto te hace perder más */}
         <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="¿Qué gasto te hace perder más?" hint={r.perdidaTotal > 0 ? <>Pierdes <Money value={r.perdidaTotal} /></> : 'Últimos 90 días'} />
+          <SectionHead title="¿Qué gasto te hace perder más?" />
           {pierde ? (
             <div className={styles.bannerWarn} role="note">
               <span className={styles.bannerIcon}>

@@ -18,4 +18,6 @@ export const FEATURES = {
   cierreCaja: false,
   /** «Por revisar»: vista previa en WhatsApp y conciliados con confianza media */
   revisarExtras: false,
+  /** «Decisión de la semana» arriba de los consejos (oculta por ahora: sus temas salen como consejos) */
+  decisionSemana: false,
 }

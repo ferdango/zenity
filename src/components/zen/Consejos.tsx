@@ -2,70 +2,112 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { type Consejo, MOMENTO_LABEL, type Momento, porMomento, resumenConsejero } from '../../domain/consejos'
+import { fmtSolesCorto } from '../../domain/util'
+import { FEATURES } from '../../lib/features'
 import { fadeUp } from '../../lib/motion'
 import { readStorage, writeStorage } from '../../lib/storage'
 import { useApp } from '../../state/context'
 import { useConsejos, useRentabilidad } from '../../state/useZen'
 import { Button } from '../Button'
 import { Icon } from '../Icon'
+import { SegmentedTabs } from '../SegmentedTabs'
 import { DecisionSemana } from './DecisionSemana'
 import { Money } from './index'
 import styles from './Consejos.module.css'
 
 const ORDEN: Momento[] = ['ahora', 'prevenir', 'oportunidad']
 const CLAVE_POSPUESTOS = 'zenity.consejosPospuestos'
+type Filtro = 'todos' | Momento
+const FILTRO_CORTO: Record<Momento, string> = { ahora: 'Hoy', prevenir: 'Prevenir', oportunidad: 'Ganar' }
+/** Con más texto que esto, el porqué se muestra en dos líneas con «Ver por qué». */
+const DATO_LARGO = 120
 
-/** Consejos que el dueño pospuso («Ahora no»), por negocio. Vuelven al reiniciar la demo. */
+/** Consejos que el dueño pospuso («Ahora no»), por negocio. Vuelven con «Mostrar» o al reiniciar la demo. */
 function usePospuestos(businessId: string) {
   const [todos, setTodos] = useState<Record<string, string[]>>(() => readStorage(CLAVE_POSPUESTOS, {}))
   const lista = todos[businessId] ?? []
-  const posponer = (id: string) => {
-    const next = { ...todos, [businessId]: [...lista, id] }
+  const guardar = (ids: string[]) => {
+    const next = { ...todos, [businessId]: ids }
     setTodos(next)
     writeStorage(CLAVE_POSPUESTOS, next)
   }
-  return { pospuestos: new Set(lista), posponer }
+  return { pospuestos: new Set(lista), posponer: (id: string) => guardar([...lista, id]), restaurar: () => guardar([]) }
 }
 
-/** Un consejo: lo que pasa, el dato que lo respalda y qué puedes hacer. */
-export function ConsejoCard({ consejo, onPosponer }: { consejo: Consejo; onPosponer?: () => void }) {
+/** La cifra que resume el consejo, en grande. */
+function Cifra({ consejo, grande }: { consejo: Consejo; grande?: boolean }) {
+  const { hideBalances } = useApp()
+  const c = consejo.cifra
+  if (!c) return null
+  // Soles redondos: en un consejo importa el orden de magnitud, no los céntimos
+  const valor = c.monto === undefined ? c.texto : hideBalances ? 'S/ ••••' : fmtSolesCorto(c.monto)
+  return (
+    <p className={grande ? styles.cifraGrande : styles.cifra}>
+      <strong className={styles.cifraValor}>{valor}</strong>
+      <span className={styles.cifraEtiqueta}>{c.etiqueta}</span>
+    </p>
+  )
+}
+
+/**
+ * Un consejo: cuándo, lo que pasa, la cifra que lo resume, el porqué y qué puedes hacer. `destacado`
+ * es la tarjeta de arriba: lo más importante ahora.
+ */
+export function ConsejoCard({ consejo, onPosponer, destacado = false }: { consejo: Consejo; onPosponer?: () => void; destacado?: boolean }) {
+  const [abierto, setAbierto] = useState(false)
   const efecto = consejo.opciones.find((o) => o.efecto)?.efecto
+  const largo = !destacado && consejo.dato.length > DATO_LARGO
+  const puedePosponer = onPosponer && !consejo.tuRespuesta && consejo.tono !== 'riesgo'
   return (
     <motion.article
       layout
-      className={styles.card}
+      className={destacado ? styles.destacado : styles.card}
       data-tono={consejo.tono}
       variants={fadeUp}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.18 } }}
       aria-label={consejo.titulo}
     >
-      <span className={styles.icon} aria-hidden>
-        <Icon name={consejo.icon} size={22} fill />
-      </span>
-      <span className={styles.meta}>
-        <span className={styles.cuando}>{consejo.cuando}</span>
-        {consejo.tuRespuesta && (
-          <span className={styles.respuesta}>
-            <Icon name="help" size={14} />
-            Necesito tu respuesta
-          </span>
-        )}
-      </span>
+      <div className={styles.cabeza}>
+        <span className={styles.icon} aria-hidden>
+          <Icon name={consejo.icon} size={destacado ? 24 : 20} fill />
+        </span>
+        <span className={styles.meta}>
+          {destacado && <span className={styles.kicker}>Lo más importante ahora</span>}
+          <span className={styles.cuando}>{consejo.cuando}</span>
+          {consejo.tuRespuesta && (
+            <span className={styles.respuesta}>
+              <Icon name="help" size={14} />
+              Necesito tu respuesta
+            </span>
+          )}
+        </span>
+      </div>
+
       <h3 className={styles.titulo}>{consejo.titulo}</h3>
-      <p className={styles.dato}>{consejo.dato}</p>
+      <Cifra consejo={consejo} grande={destacado} />
+      <p className={styles.dato} data-recortado={(largo && !abierto) || undefined}>
+        {consejo.dato}
+      </p>
+      {largo && (
+        <button type="button" className={styles.verMas} onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
+          {abierto ? 'Ver menos' : 'Ver por qué'}
+          <Icon name={abierto ? 'expand_less' : 'expand_more'} size={18} />
+        </button>
+      )}
+
+      {efecto && (
+        <span className={styles.efecto}>
+          <Icon name="trending_up" size={16} />
+          {efecto}
+        </span>
+      )}
       <div className={styles.opciones}>
-        {efecto && (
-          <span className={styles.efecto}>
-            <Icon name="trending_up" size={16} />
-            {efecto}
-          </span>
-        )}
         {consejo.opciones.map((o, i) => (
-          <Button key={o.to + o.label} size="sm" variant={i === 0 ? 'filled' : 'tonal'} to={o.to}>
+          <Button key={o.to + o.label} size={destacado && i === 0 ? 'md' : 'sm'} variant={i === 0 ? 'filled' : 'tonal'} to={o.to} className={destacado && i === 0 ? styles.principal : undefined}>
             {o.label}
           </Button>
         ))}
-        {onPosponer && !consejo.tuRespuesta && consejo.tono !== 'riesgo' && (
+        {puedePosponer && (
           <Button size="sm" variant="text" className={styles.cerrar} onClick={onPosponer}>
             Ahora no
           </Button>
@@ -76,44 +118,54 @@ export function ConsejoCard({ consejo, onPosponer }: { consejo: Consejo; onPospo
 }
 
 /**
- * Zenity consejero (Inicio): la decisión de la semana y los consejos agrupados en «Atiende ahora»,
- * «Prevén lo que viene» y «Para ganar más». Cada uno con su dato y qué hacer.
+ * Zenity consejero (Inicio): arriba lo más importante ahora; abajo el resto, que se filtra por momento
+ * (Ahora · Prevenir · Ganar más). Cada consejo trae su cifra, su porqué y qué hacer.
  */
 export function Consejero() {
   const { business } = useApp()
   const lista = useConsejos()
-  const { pospuestos, posponer } = usePospuestos(business.id)
+  const { pospuestos, posponer, restaurar } = usePospuestos(business.id)
+  const [filtro, setFiltro] = useState<Filtro>('todos')
   if (!lista) return null
   const visibles = lista.filter((c) => !pospuestos.has(c.id))
-  const grupos = porMomento(visibles)
-
-  const irA = (m: Momento) => document.getElementById(`consejos-${m}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // Lo más importante: el consejo de mayor prioridad que no es una buena noticia
+  const principal = visibles.find((c) => c.tono !== 'bien') ?? null
+  const resto = visibles.filter((c) => c !== principal)
+  const grupos = porMomento(resto)
+  const tabs = [
+    { id: 'todos' as Filtro, label: `Todo ${resto.length}` },
+    ...ORDEN.filter((m) => grupos[m].length).map((m) => ({ id: m as Filtro, label: `${FILTRO_CORTO[m]} ${grupos[m].length}` })),
+  ]
+  const activo: Filtro = filtro !== 'todos' && !grupos[filtro].length ? 'todos' : filtro
+  const momentos = activo === 'todos' ? ORDEN : [activo]
+  const ocultos = lista.length - visibles.length
 
   return (
     <section className={styles.consejero} aria-label="Tus consejos" data-tour="consejos">
+      {FEATURES.decisionSemana && <DecisionSemana />}
+
       <motion.div className={styles.intro} variants={fadeUp}>
         <h2 className={styles.introTitle}>Tus consejos de hoy</h2>
         <p className={styles.introText}>{resumenConsejero(visibles)}</p>
       </motion.div>
 
-      <motion.div className={styles.momentos} variants={fadeUp} role="group" aria-label="Consejos por momento">
-        {ORDEN.map((m) => (
-          <button key={m} type="button" className={styles.momento} data-m={m} data-ripple="" onClick={() => irA(m)} disabled={!grupos[m].length}>
-            <strong>{grupos[m].length}</strong>
-            <span>{MOMENTO_LABEL[m].titulo}</span>
-          </button>
-        ))}
-      </motion.div>
+      <AnimatePresence initial={false}>{principal && <ConsejoCard key={principal.id} consejo={principal} destacado onPosponer={() => posponer(principal.id)} />}</AnimatePresence>
 
-      <DecisionSemana />
+      {resto.length > 0 && (
+        <motion.div variants={fadeUp} className={styles.filtros}>
+          <SegmentedTabs tabs={tabs} value={activo} onChange={setFiltro} label="Filtrar consejos" stretch tone="primary" />
+        </motion.div>
+      )}
 
-      {ORDEN.map((m) =>
+      {momentos.map((m) =>
         grupos[m].length ? (
-          <div key={m} id={`consejos-${m}`} className={styles.grupo}>
-            <motion.div className={styles.grupoHead} variants={fadeUp}>
-              <h2 className={styles.grupoTitle}>{MOMENTO_LABEL[m].titulo}</h2>
+          <div key={m} className={styles.grupo}>
+            <div className={styles.grupoHead}>
+              <h2 className={styles.grupoTitle} data-m={m}>
+                {MOMENTO_LABEL[m].titulo}
+              </h2>
               <span className={styles.grupoHint}>{MOMENTO_LABEL[m].detalle}</span>
-            </motion.div>
+            </div>
             <AnimatePresence initial={false}>
               {grupos[m].map((c) => (
                 <ConsejoCard key={c.id} consejo={c} onPosponer={() => posponer(c.id)} />
@@ -128,6 +180,13 @@ export function Consejero() {
           <Icon name="verified" size={32} fill />
           Todo en orden. Te aviso apenas vea algo.
         </div>
+      )}
+
+      {ocultos > 0 && (
+        <button type="button" className={styles.pospuestos} onClick={restaurar}>
+          <Icon name="visibility" size={18} />
+          Pospusiste {ocultos} consejo{ocultos === 1 ? '' : 's'} · Mostrar
+        </button>
       )}
     </section>
   )

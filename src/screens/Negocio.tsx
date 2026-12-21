@@ -54,7 +54,7 @@ function Cuentas() {
 
 /**
  * «Mi negocio»: los números del negocio en un solo lugar. Cómo te va en el mes, dónde ganas y dónde
- * pierdes, tu plata (caja, cobros y cuentas) y los reportes.
+ * pierdes, tu dinero (caja, cobros y cuentas) y los reportes.
  */
 export function Negocio() {
   const { business, ledger, periodKey, connections } = useApp()
@@ -112,14 +112,14 @@ export function Negocio() {
         {/* 2 · Dónde ganas y dónde pierdes */}
         {a && (
           <motion.section className={styles.section} variants={fadeUp}>
-            <SectionHead title="Dónde ganas y dónde pierdes" hint="Últimos 90 días" />
+            <SectionHead title="Dónde ganas y dónde pierdes" />
             <DondeGanasResumen />
           </motion.section>
         )}
 
-        {/* 3 · Tu plata */}
+        {/* 3 · Tu dinero */}
         <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Tu plata" />
+          <SectionHead title="Tu dinero" />
           <div className={styles.list}>
             {caja && (
               <LinkRow

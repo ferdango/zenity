@@ -17,6 +17,7 @@ import { gananciaDeHoy, historicoResultados } from '../domain/resultados'
 import { resumenSunat } from '../domain/sunat'
 import { avisoLimite, datosSimulador } from '../domain/taxSimulator'
 import type { CashEvent, PromesaPago } from '../domain/types'
+import { FEATURES } from '../lib/features'
 import { useApp } from './context'
 import { analysisFor, type DemoState, ESTADO_INICIAL, inicioCompleto, useDemoState } from './demoStore'
 
@@ -271,7 +272,7 @@ export function useConsejos() {
       configPendiente: !inicioCompleto(demo, a.business.id),
       rentabilidad: r,
     })
-    const temaDecision = d && !d.tomada ? d.decision.tipo : null
+    const temaDecision = FEATURES.decisionSemana && d && !d.tomada ? d.decision.tipo : null
     return temaDecision ? lista.filter((c) => c.tema !== temaDecision) : lista
   }, [a, demo, caja, cobranzas, resultados, ganancia, r, d])
 }

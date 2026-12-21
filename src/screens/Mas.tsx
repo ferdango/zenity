@@ -29,7 +29,7 @@ export function Mas() {
       <TopBar title="Más" subtitle={businessName(business)} hideBack end={<BusinessButton />} />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.04)} initial="hidden" animate="show">
         <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Datos para tus consejos" hint="Más datos, mejores consejos" />
+          <SectionHead title="Tus datos" hint="Más datos, mejores consejos" />
           <div className={styles.list}>
             <LinkRow
               tone="info"
