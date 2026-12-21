@@ -469,6 +469,7 @@ function SwipeCard({
     <motion.article
       ref={ref}
       className={styles.reviewCard}
+      data-no-drag-scroll
       drag="x"
       style={{ x, rotate }}
       dragConstraints={{ left: 0, right: 0 }}

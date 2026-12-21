@@ -139,13 +139,6 @@
   outline-offset: 2px;
 }
 
-/* Arrastrando con el mouse: sin imán ni selección de texto */
-.quick[data-dragging] {
-  scroll-snap-type: none;
-  cursor: grabbing;
-  user-select: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .quick {
     cursor: grab;

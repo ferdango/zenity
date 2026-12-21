@@ -7,6 +7,7 @@ import './styles/effects.css'
 import './styles/layout.css'
 import { App } from './App'
 import { POSTHOG_OPTIONS, POSTHOG_TOKEN } from './lib/analytics'
+import { installMouseDragScroll } from './lib/mouseDragScroll'
 import { installRipple } from './lib/ripple'
 import './lib/theme'
 
@@ -14,6 +15,7 @@ import './lib/theme'
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 
 installRipple()
+installMouseDragScroll()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

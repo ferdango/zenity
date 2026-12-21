@@ -48,6 +48,7 @@ export function Drawer() {
             initial={{ x: '-100%' }}
             animate={{ x: 0, transition: spring.soft }}
             exit={{ x: '-100%', transition: { duration: 0.25, ease: ease.accelerate } }}
+            data-no-drag-scroll
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={{ left: 0.6, right: 0.04 }}
