@@ -26,49 +26,6 @@
   color: var(--z-on-surface-variant);
 }
 
-/* Contadores por momento: un toque baja al grupo */
-.momentos {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.momento {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--z-divider);
-  border-radius: var(--z-radius-lg, 16px);
-  background: var(--z-surface);
-  color: var(--z-on-surface);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.momento strong {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.momento span {
-  font-size: 12px;
-  color: var(--z-on-surface-variant);
-}
-
-.momento[data-m='ahora'] strong {
-  color: var(--z-negative);
-}
-
-.momento[data-m='prevenir'] strong {
-  color: var(--z-warning);
-}
-
-.momento[data-m='oportunidad'] strong {
-  color: var(--z-positive);
-}
-
 .grupo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -85,6 +42,11 @@
 }
 
 .grupoTitle {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   margin: 0;
   font-size: 16px;
   font-weight: 600;
@@ -92,17 +54,23 @@
 }
 
 .grupoHint {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 12px;
   color: var(--z-on-surface-variant);
 }
 
 /* Tarjeta de consejo */
-.card {
+.card,
+.destacado {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px 12px;
-  padding: 14px 14px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 14px 14px 12px 18px;
   border-radius: var(--z-radius-xl, 20px);
   background: var(--z-surface);
   border: 1px solid var(--z-divider);
@@ -110,7 +78,8 @@
   overflow: hidden;
 }
 
-.card::before {
+.card::before,
+.destacado::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
@@ -118,28 +87,38 @@
   background: var(--tono);
 }
 
-.card[data-tono='riesgo'] {
+.card[data-tono='riesgo'],
+.destacado[data-tono='riesgo'] {
   --tono: var(--z-negative);
   --tono-bg: var(--z-negative-container);
 }
 
-.card[data-tono='atencion'] {
+.card[data-tono='atencion'],
+.destacado[data-tono='atencion'] {
   --tono: var(--z-warning);
   --tono-bg: var(--z-warning-container);
 }
 
-.card[data-tono='bien'] {
+.card[data-tono='bien'],
+.destacado[data-tono='bien'] {
   --tono: var(--z-positive);
   --tono-bg: var(--z-positive-container);
 }
 
-.card[data-tono='info'] {
+.card[data-tono='info'],
+.destacado[data-tono='info'] {
   --tono: var(--z-primary);
   --tono-bg: var(--z-primary-container);
 }
 
+.cabeza {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .icon {
-  grid-row: span 2;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   width: 40px;
@@ -150,6 +129,7 @@
 }
 
 .meta {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -182,15 +162,13 @@
 }
 
 .dato {
-  grid-column: 2;
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 14px;
   line-height: 1.45;
   color: var(--z-on-surface-variant);
 }
 
 .opciones {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -199,7 +177,6 @@
 }
 
 .efecto {
-  flex-basis: 100%;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -371,4 +348,126 @@
   font-size: 13px;
   line-height: 1.4;
   color: var(--z-on-surface-variant);
+}
+
+/* El porqué largo: dos líneas y «Ver por qué» */
+.dato[data-recortado] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.verMas {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: -2px 0 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--z-primary);
+  cursor: pointer;
+}
+
+/* La cifra que resume el consejo */
+.cifra,
+.cifraGrande {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.cifra .cifraValor {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tono);
+}
+
+.cifraGrande .cifraValor {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--tono);
+}
+
+.cifraEtiqueta {
+  font-size: 13px;
+  color: var(--z-on-surface-variant);
+}
+
+/* Lo más importante ahora: más grande y con el color del tono de fondo */
+.destacado {
+  gap: 8px;
+  padding: 18px 18px 16px 22px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tono-bg) 70%, var(--z-surface)) 0%, var(--z-surface) 70%);
+  border-color: color-mix(in srgb, var(--tono) 30%, var(--z-divider));
+}
+
+.destacado .titulo {
+  font-size: 19px;
+}
+
+.destacado .icon {
+  width: 44px;
+  height: 44px;
+}
+
+.kicker {
+  flex-basis: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tono);
+}
+
+.principal {
+  flex: 1 1 auto;
+}
+
+.filtros {
+  display: grid;
+  overflow-x: auto;
+}
+
+.grupoTitle[data-m='ahora'] {
+  color: var(--z-negative);
+}
+
+.grupoTitle[data-m='prevenir'] {
+  color: var(--z-warning);
+}
+
+.grupoTitle[data-m='oportunidad'] {
+  color: var(--z-positive);
+}
+
+.pospuestos {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--z-divider);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--z-on-surface-variant);
+  cursor: pointer;
+}
+
+/* Los filtros reparten el ancho según su texto: «Prevenir 2» no se corta */
+.filtros [role='tablist'] [role='tab'] {
+  flex: 1 1 auto;
+  padding-inline: 10px;
 }

@@ -28,6 +28,15 @@ export interface OpcionConsejo {
   efecto?: string
 }
 
+/** La cifra que resume el consejo («S/ 4,130 vencido»). */
+export interface CifraConsejo {
+  /** Monto en soles (se oculta con «Ocultar saldos») */
+  monto?: number
+  /** Texto cuando no es un monto («40%») */
+  texto?: string
+  etiqueta: string
+}
+
 export interface Consejo {
   id: string
   momento: Momento
@@ -40,6 +49,7 @@ export interface Consejo {
   dato: string
   /** «Hoy», «En 5 días», «Vence el 20/12» */
   cuando: string
+  cifra?: CifraConsejo
   opciones: OpcionConsejo[]
   /** Zenity necesita una respuesta del dueño para seguir */
   tuRespuesta?: boolean
@@ -94,6 +104,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       titulo: cero ? 'Te vas a quedar sin caja' : 'Tu caja va a bajar de tu colchón',
       dato: `${textoAlerta(caja.alerta)} Tu colchón es de ${fmtSolesCorto(Math.round(caja.colchon))}.`,
       cuando: enDias(dias),
+      cifra: { monto: Math.round(caja.alerta.saldo), etiqueta: `de caja el ${fmtDiaMes(caja.alerta.fecha)}` },
       opciones: [
         ...caja.acciones.filter((a) => a.to && !a.disabled).map((a) => ({ label: a.texto, to: a.to! })),
         { label: 'Ver mi caja', to: '/caja' },
@@ -110,6 +121,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       titulo: 'Tu caja está sana los próximos 60 días',
       dato: `Lo más bajo que llega es ${fmtSolesCorto(Math.round(caja.minimo.base))} el ${fmtDiaMes(caja.minimo.fecha)}, por encima de tu colchón.`,
       cuando: '60 días',
+      cifra: { monto: Math.round(caja.minimo.base), etiqueta: 'lo más bajo de tu caja' },
       opciones: [{ label: 'Ver mi caja', to: '/caja' }],
       prioridad: 5,
     })
@@ -126,9 +138,10 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tema: 'cobrar',
       tono: peor.diasVencidos > 30 ? 'riesgo' : 'atencion',
       icon: 'payments',
-      titulo: `Te deben ${fmtSolesCorto(total)} que ya vencieron`,
+      titulo: vencidas.length === 1 ? 'Tienes un cobro vencido' : 'Tienes cobros vencidos',
       dato: `${plural(vencidas.length, 'factura vencida', 'facturas vencidas')}. La más atrasada es de ${peor.comprobante.nombreContraparte}: ${plural(peor.diasVencidos, 'día', 'días')}. Cuanto más esperas, más difícil es cobrar.`,
       cuando: 'Hoy',
+      cifra: { monto: total, etiqueta: vencidas.length === 1 ? 'vencido' : `vencido en ${vencidas.length} facturas` },
       opciones: [{ label: 'Cobrar por WhatsApp', to: '/cobrar', efecto: `Entra ${fmtSolesCorto(total)} a tu caja` }],
       prioridad: 80 + Math.min(peor.diasVencidos, 15),
     })
@@ -142,9 +155,10 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tema: 'cobrar',
       tono: 'info',
       icon: 'event',
-      titulo: `Esta semana vencen ${fmtSolesCorto(total)} por cobrar`,
+      titulo: 'Esta semana vencen cobros: avisa antes',
       dato: `${plural(porVencer.length, 'factura', 'facturas')}. Un recordatorio amable antes del vencimiento evita atrasos.`,
       cuando: 'Esta semana',
+      cifra: { monto: total, etiqueta: 'por cobrar esta semana' },
       opciones: [{ label: 'Avisar a mis clientes', to: '/cobrar' }],
       prioridad: 40,
     })
@@ -159,9 +173,10 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tema: 'sunat',
       tono: e.sunat.dias <= 3 ? 'atencion' : 'info',
       icon: 'account_balance',
-      titulo: `Separa ${fmtSolesCorto(Math.round(e.sunat.total))} para SUNAT`,
+      titulo: 'Separa el pago de SUNAT',
       dato: `IGV y renta${e.sunat.estimado ? ' estimados' : ''} vencen el ${fmtDiaMes(e.sunat.vence)}. ${alcanza ? 'Hoy te alcanza sin tocar tu colchón.' : 'Hoy no te alcanza sin tocar tu colchón: cobra o mueve un pago antes.'}`,
       cuando: enDias(e.sunat.dias),
+      cifra: { monto: Math.round(e.sunat.total), etiqueta: `vence el ${fmtDiaMes(e.sunat.vence)}` },
       opciones: [{ label: 'Ver mi caja', to: '/caja' }],
       prioridad: e.sunat.dias <= 3 ? 75 : 45 - e.sunat.dias,
     })
@@ -181,6 +196,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
         titulo: 'Hoy vas vendiendo menos que un día normal',
         dato: `Llevas ${fmtSolesCorto(Math.round(g.ganancia))} de ganancia; un día normal deja ${fmtSolesCorto(Math.round(g.promedioDia))}. Aún hay tiempo: una oferta a tus clientes frecuentes o un mensaje por WhatsApp puede mover lo que queda del día.`,
         cuando: 'Hoy',
+        cifra: { monto: Math.round(g.ganancia), etiqueta: `ganados hoy · un día normal ${fmtSolesCorto(Math.round(g.promedioDia))}` },
         opciones: [{ label: 'Pregúntale a Zenity qué hacer', to: '/chat' }],
         prioridad: 60,
       })
@@ -194,6 +210,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
         titulo: 'Hoy es un buen día de ventas',
         dato: `Llevas ${fmtSolesCorto(Math.round(g.ganancia))} de ganancia, ${pct(ratio - 1)} más que un día normal. Revisa que no te falte stock de lo que más sale.`,
         cuando: 'Hoy',
+        cifra: { monto: Math.round(g.ganancia), etiqueta: 'ganados hoy' },
         opciones: [{ label: 'Ver mis ingresos', to: '/movimientos/ingresos' }],
         prioridad: 30,
       })
@@ -215,6 +232,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
         titulo: 'Estás ganando menos por cada venta',
         dato: `Tu margen bruto bajó de ${pct(previo.margenBruto)} a ${pct(ultimo.margenBruto)}. De cada S/ 100 que vendes te quedan S/ ${Math.round(ultimo.margenBruto * 100)}. Revisa si subió el costo de tus compras o si toca ajustar precios.`,
         cuando: 'Este mes',
+        cifra: { texto: pct(ultimo.margenBruto), etiqueta: `margen bruto (antes ${pct(previo.margenBruto)})` },
         opciones: [{ label: 'Ver estado de resultados', to: '/resultados' }],
         prioridad: 35,
       })
@@ -235,6 +253,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
         titulo: `Tu gasto en ${subida.l.label.toLowerCase()} subió`,
         dato: `Pasó de ${fmtSolesCorto(Math.round(subida.antes))} a ${fmtSolesCorto(Math.round(subida.l.monto))} (${pct(subida.l.monto / subida.antes - 1)} más). Si no fue a propósito, es plata que puedes recuperar.`,
         cuando: 'Este mes',
+        cifra: { monto: Math.round(subida.l.monto - subida.antes), etiqueta: 'más que el mes anterior' },
         opciones: [{ label: 'Ver mis egresos', to: '/movimientos/egresos' }],
         prioridad: 32,
       })
@@ -259,6 +278,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       titulo: `Lo que más utilidad te deja: ${m.frase}`,
       dato: `En los últimos 90 días te dejaron ${fmtSolesCorto(Math.round(m.utilidad))} de utilidad (${pct(m.participacion)} de tus ventas).${comparar} Empuja más lo que más te deja.`,
       cuando: '90 días',
+      cifra: { monto: Math.round(m.utilidad), etiqueta: 'de utilidad en 90 días' },
       opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad' }],
       prioridad: 38,
     })
@@ -275,6 +295,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       titulo: `Lo que más te hace perder: ${g.label.toLowerCase()}`,
       dato: `${g.motivoPerdida}. En 90 días perdiste ${fmtSolesCorto(Math.round(g.perdida))}. ${comoEvitar}`,
       cuando: '90 días',
+      cifra: { monto: Math.round(g.perdida), etiqueta: 'perdidos en 90 días' },
       opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad', efecto: `Recuperas hasta ${fmtSolesCorto(Math.round(g.perdida))} cada 3 meses` }],
       prioridad: 42,
     })
@@ -289,6 +310,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       titulo: `Tu gasto más grande: ${g.label.toLowerCase()}`,
       dato: `Se lleva S/ ${Math.round(g.por100)} de cada S/ 100 que vendes (${fmtSolesCorto(Math.round(g.total))} en 90 días). Si baja aunque sea un poco, tu utilidad sube igual.`,
       cuando: '90 días',
+      cifra: { texto: `S/ ${Math.round(g.por100)}`, etiqueta: 'de cada S/ 100 vendidos' },
       opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad' }],
       prioridad: 22,
     })
@@ -305,6 +327,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       titulo: 'Ponte un sueldo de dueño',
       dato: `Este mes sacaste ${fmtSolesCorto(Math.round(e.gastoPersonalMes))} del negocio para gastos personales. Con un sueldo fijo sabes cuánto gana de verdad tu negocio.`,
       cuando: 'Este mes',
+      cifra: { monto: Math.round(e.gastoPersonalMes), etiqueta: 'sacaste para ti este mes' },
       opciones: [{ label: 'Definir mi sueldo', to: '/personal' }],
       prioridad: 25,
     })
@@ -318,6 +341,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       titulo: 'Sacaste más de tu sueldo de dueño',
       dato: `Tu sueldo es ${fmtSolesCorto(Math.round(e.sueldoDueno))} y este mes van ${fmtSolesCorto(Math.round(e.gastoPersonalMes))}. Esa diferencia sale de la caja del negocio.`,
       cuando: 'Este mes',
+      cifra: { monto: Math.round(e.gastoPersonalMes - e.sueldoDueno), etiqueta: 'por encima de tu sueldo' },
       opciones: [{ label: 'Ver gasto personal', to: '/personal' }],
       prioridad: 28,
     })
