@@ -11,7 +11,6 @@ const ctx: LessonContext = {
   detraccion: null,
   retencion: null,
   personalMes: { monto: 'S/ 850', count: 4 },
-  sueldoDueno: null,
   vencida: { cliente: 'Multiservicios Rímac E.I.R.L.', monto: 'S/ 2,950', dias: 45, costo: 'S/ 110.63' },
   caja: { grati: 'S/ 4,800', porSemana: 'S/ 1,200', fecha: '15/12' },
   limite: null,
@@ -28,7 +27,6 @@ describe('práctica con tus números', () => {
   })
 
   test('sin el dato, vuelve a la pregunta general', () => {
-    assert.equal(preguntaDe('L06', ctx), QUIZ.L06)
     assert.equal(preguntaDe('L07', { ...ctx, vencida: null }), QUIZ.L07)
     assert.equal(preguntaDe('L05', null), QUIZ.L05)
   })

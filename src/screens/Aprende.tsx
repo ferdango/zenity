@@ -47,7 +47,6 @@ export function Aprende() {
   const reto = progresoReto(a, demo.retoInicio[id] ?? `${HOY.slice(0, 7)}-01`, HOY)
   const pasos = [
     { label: 'Separé mis cuentas 30 días', hecho: reto.dias >= RETO_DIAS, detalle: `${reto.dias} de ${RETO_DIAS} días` },
-    { label: 'Me pago un sueldo fijo de dueño', hecho: !!a.business.sueldoDueno },
     { label: 'Cobré mis facturas vencidas', hecho: !cobranzas.some((c) => c.diasVencidos > 30 && !c.promesa) },
     { label: 'Revisé mi régimen tributario', hecho: !!demo.regimenRevisado[id] },
     { label: 'Dejé «Por revisar» en cero', hecho: a.porRevisar.length === 0 },

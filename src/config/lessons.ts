@@ -11,7 +11,6 @@ export interface LessonContext {
   detraccion: { monto: string; doc: string } | null
   retencion: { monto: string; cliente: string } | null
   personalMes: { monto: string; count: number }
-  sueldoDueno: string | null
   vencida: { cliente: string; monto: string; dias: number; costo: string } | null
   caja: { grati: string; porSemana: string; fecha: string } | null
   limite: { pct: string; tope: string; regimen: string } | null
@@ -73,17 +72,7 @@ export const LESSONS: Record<LessonId, Builder> = {
     cuerpo:
       'Si pagas gastos de tu casa con la cuenta del negocio, ya no sabes cuánto gana tu negocio de verdad. Separarlos te deja ver tu utilidad real, pedir crédito con números claros y no gastar la plata de tus proveedores.',
     comoTeAfecta: `Este mes salieron ${c.personalMes.monto} del negocio para gastos personales (${c.personalMes.count} movimientos).`,
-    accion: { label: 'Definir mi sueldo de dueño', to: '/personal' },
-  }),
-  L06: (c) => ({
-    titulo: 'Págate un sueldo fijo',
-    disparador: 'Cuando defines tu sueldo de dueño',
-    cuerpo:
-      'Un sueldo fijo pone orden: lo que pasa de ese monto se queda en el negocio para crecer, pagar deudas o armar un colchón. Elige un monto que el negocio pueda pagar todos los meses, incluso los flojos.',
-    comoTeAfecta: c.sueldoDueno
-      ? `Definiste ${c.sueldoDueno} al mes. Zenity te avisa cuando te pases y lleva tu reto de 30 días.`
-      : 'Todavía no defines tu sueldo de dueño.',
-    accion: { label: 'Ver mi reto de 30 días', to: '/personal' },
+    accion: { label: 'Ver mis gastos personales', to: '/personal' },
   }),
   L07: (c) => ({
     titulo: 'Vender al crédito también cuesta',

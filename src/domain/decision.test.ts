@@ -47,12 +47,10 @@ describe('decisión de la semana', () => {
     assert.match(d.opciones[0].titulo, /^Recordarle a /)
   })
 
-  test('sin bache ni vencidas, ordena el sueldo de dueño; con sueldo, prepara el pago a SUNAT', () => {
+  test('sin bache ni vencidas, prepara el pago a SUNAT', () => {
     const colchonExtra = [{ fecha: '2026-11-19', concepto: 'Ingreso de prueba', monto: 50_000, certeza: 'ALTA' as const, fuente: 'POR_COBRAR' as const }]
     const sinVencidas = { ...base, extras: colchonExtra, cobranzas: base.cobranzas.filter((c) => c.diasVencidos <= 0) }
-    assert.equal(decisionDeLaSemana(sinVencidas)!.tipo, 'sueldo')
-    const conSueldo = analyze(seedFerreteria(), { corrections: [], rules: [], extraMovements: [], overrides: { sueldoDueno: 2500 } })
-    const d = decisionDeLaSemana({ ...sinVencidas, a: conSueldo })!
+    const d = decisionDeLaSemana(sinVencidas)!
     assert.equal(d.tipo, 'sunat')
     assert.ok(d.opciones[0].mejor)
   })

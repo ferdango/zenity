@@ -83,7 +83,6 @@ export interface DatosLogros {
   cobrosRecibidos?: number
   /** Conciliado del mes, de 0 a 100 */
   conciliadoPct?: number
-  sueldoDefinido?: boolean
   /** La caja de los próximos 60 días no baja del colchón */
   cajaConColchon?: boolean
   /** Decisiones de la semana tomadas */
@@ -114,7 +113,6 @@ export const LOGROS: DefLogro[] = [
   // Resultados en el negocio: lo que el dueño gana de verdad al aprender
   { id: 'plata-vuelve', tipo: 'resultado', titulo: 'La plata vuelve', detalle: 'Recibe el pago de un cliente que te debía', icon: 'savings', xp: 40, meta: 1, actual: (d) => d.cobrosRecibidos ?? 0 },
   { id: 'caja-colchon', tipo: 'resultado', titulo: 'Caja con colchón', detalle: 'Que tu caja de los próximos 60 días no baje de tu colchón', icon: 'shield', xp: 50, meta: 1, actual: (d) => (d.cajaConColchon ? 1 : 0) },
-  { id: 'sueldo-dueno', tipo: 'resultado', titulo: 'Te pagas un sueldo', detalle: 'Define un sueldo fijo de dueño: tu casa y tu negocio, separados', icon: 'person', xp: 30, meta: 1, actual: (d) => (d.sueldoDefinido ? 1 : 0) },
   { id: 'mes-en-orden', tipo: 'resultado', titulo: 'Mes en orden', detalle: 'Llega a 90% conciliado este mes', icon: 'task_alt', xp: 50, meta: 90, formato: 'pct', actual: (d) => d.conciliadoPct ?? 0 },
   // Hábitos: la constancia que hace que los resultados lleguen
   { id: 'primer-paso', tipo: 'habito', titulo: 'Primer paso del día', detalle: 'Haz tu primera tarea de hoy', icon: 'flag', xp: 10, meta: 1, actual: (d) => (d.xpHoy > 0 ? 1 : 0) },

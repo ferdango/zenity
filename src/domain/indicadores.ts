@@ -22,7 +22,6 @@ export interface EntradaIndicadores {
   conciliado: number
   /** Gastos personales pagados con la cuenta del negocio este mes (positivo) */
   gastoPersonalMes: number
-  sueldoDueno: number | null
   /** Total por cobrar y lo que ya está vencido */
   porCobrar: number
   vencido: number
@@ -38,18 +37,12 @@ export const META_CONCILIADO = 0.9
 const entre0y1 = (n: number) => Math.min(1, Math.max(0, n))
 
 export function indicadores(e: EntradaIndicadores): Record<UnidadId, Indicador> {
-  const separa: Indicador = e.sueldoDueno
-    ? {
-        texto: `${fmtSolesCorto(e.gastoPersonalMes)} de gasto personal`,
-        meta: `tu sueldo: ${fmtSolesCorto(e.sueldoDueno)}`,
-        progreso: e.gastoPersonalMes <= e.sueldoDueno ? 1 : entre0y1(e.sueldoDueno / e.gastoPersonalMes),
-        logrado: e.gastoPersonalMes <= e.sueldoDueno,
-      }
-    : {
-        texto: `${fmtSolesCorto(e.gastoPersonalMes)} de gasto personal este mes`,
-        meta: 'sin sueldo de dueño',
-        progreso: null,
-        logrado: false,
+  // Separar lo tuyo del negocio: la meta es que no salgan gastos personales de la cuenta del negocio
+  const separa: Indicador = {
+    texto: e.gastoPersonalMes > 0 ? `${fmtSolesCorto(e.gastoPersonalMes)} de gasto personal este mes` : 'sin gastos personales este mes',
+    meta: 'meta S/ 0 desde el negocio',
+    progreso: null,
+    logrado: e.gastoPersonalMes === 0,
       }
 
   const anticipa: Indicador = e.caja
@@ -115,9 +108,6 @@ export function cambiosDelNegocio(antes: EntradaIndicadores, ahora: EntradaIndic
       ahora: fmtSolesCorto(Math.round(ahora.caja.minimo)),
       mejoro: ahora.caja.minimo > antes.caja.minimo,
     })
-  }
-  if (!antes.sueldoDueno && ahora.sueldoDueno) {
-    cambios.push({ etiqueta: 'Sueldo de dueño', antes: 'sin definir', ahora: fmtSolesCorto(ahora.sueldoDueno), mejoro: true })
   }
   return cambios
 }

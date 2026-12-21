@@ -70,7 +70,6 @@ export interface EntradaConsejos {
   /** Estado de resultados, del mes más antiguo al actual */
   resultados: EstadoResultados[]
   gastoPersonalMes: number
-  sueldoDueno: number | null
   /** Faltan pasos de configuración (permisos de datos, planilla) */
   configPendiente: boolean
   /** Qué operación deja más utilidad y qué gasto hace perder más (últimos 90 días) */
@@ -313,37 +312,6 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       cifra: { texto: `S/ ${Math.round(g.por100)}`, etiqueta: 'de cada S/ 100 vendidos' },
       opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad' }],
       prioridad: 22,
-    })
-  }
-
-  /* Sueldo de dueño: separar lo personal del negocio */
-  if (!e.sueldoDueno && e.gastoPersonalMes > 0) {
-    lista.push({
-      id: 'sueldo',
-      momento: 'oportunidad',
-      tema: 'sueldo',
-      tono: 'info',
-      icon: 'person',
-      titulo: 'Ponte un sueldo de dueño',
-      dato: `Este mes sacaste ${fmtSolesCorto(Math.round(e.gastoPersonalMes))} del negocio para gastos personales. Con un sueldo fijo sabes cuánto gana de verdad tu negocio.`,
-      cuando: 'Este mes',
-      cifra: { monto: Math.round(e.gastoPersonalMes), etiqueta: 'sacaste para ti este mes' },
-      opciones: [{ label: 'Definir mi sueldo', to: '/personal' }],
-      prioridad: 25,
-    })
-  } else if (e.sueldoDueno && e.gastoPersonalMes > e.sueldoDueno * 1.1) {
-    lista.push({
-      id: 'sueldo-pasado',
-      momento: 'oportunidad',
-      tema: 'sueldo',
-      tono: 'atencion',
-      icon: 'person',
-      titulo: 'Sacaste más de tu sueldo de dueño',
-      dato: `Tu sueldo es ${fmtSolesCorto(Math.round(e.sueldoDueno))} y este mes van ${fmtSolesCorto(Math.round(e.gastoPersonalMes))}. Esa diferencia sale de la caja del negocio.`,
-      cuando: 'Este mes',
-      cifra: { monto: Math.round(e.gastoPersonalMes - e.sueldoDueno), etiqueta: 'por encima de tu sueldo' },
-      opciones: [{ label: 'Ver gasto personal', to: '/personal' }],
-      prioridad: 28,
     })
   }
 

@@ -252,7 +252,7 @@ function FueraDelResultado({ e }: { e: EstadoResultados }) {
           <span>{redondo(prestamos)}</span>
         </span>
       )}
-      <p>Salen de tu caja, pero no restan de tu utilidad: se pagan con ella. Por eso conviene un sueldo fijo de dueño.</p>
+      <p>Salen de tu caja, pero no restan de tu utilidad: se pagan con ella.</p>
     </section>
   )
 }

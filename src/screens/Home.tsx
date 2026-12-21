@@ -21,7 +21,6 @@ import { GREETING, getDayPart } from '../lib/greeting'
 import { ease, fadeUp, staggerContainer } from '../lib/motion'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { track } from '../lib/analytics'
-import { formatMoney } from '../lib/format'
 import { useApp } from '../state/context'
 import { useAvisos } from '../state/useAvisos'
 import { saldoReal } from '../state/useConexiones'
@@ -113,15 +112,9 @@ export function Home() {
   const ganancia = useGananciaHoy()
   const vendioHoy = !!ganancia && ganancia.ventas > 0 && ganancia.ganancia !== null
   const gananciaMonto = ganancia ? (vendioHoy ? ganancia.ganancia! : ganancia.mes.utilidadBruta) : 0
-  const pct = (m: number | null) => (m === null ? '' : ` · margen bruto ${Math.round(m * 100)}%`)
   const gananciaTitulo = vendioHoy
     ? gananciaMonto >= 0 ? 'Hoy estás ganando' : 'Hoy estás perdiendo'
     : gananciaMonto >= 0 ? `En ${month.toLowerCase()} llevas ganando` : `En ${month.toLowerCase()} vas perdiendo`
-  const gananciaDetalle = ganancia
-    ? vendioHoy
-      ? `Vendiste ${formatMoney(ganancia.ventas)} hoy${pct(ganancia.margen)} (estimado)`
-      : `Aún no registras ventas hoy · vendiste ${formatMoney(ganancia.mes.ventas)} este mes${pct(ganancia.mes.margen)}`
-    : ''
   // Insights del negocio: los del Figma para el negocio base; para el resto, generados de sus datos
   const insights =
     ledger.insights ??
@@ -184,7 +177,6 @@ export function Home() {
                   {/* Lo que el banco no te dice: cuánto estás ganando (ventas menos lo que te costó lo vendido) */}
                   <span className={styles.bandLabel}>{gananciaTitulo}</span>
                   <Money animated value={Math.abs(gananciaMonto)} className={styles.bandAmount} />
-                  <span className={styles.bandMeta}>{gananciaDetalle}</span>
                 </>
               ) : (
                 <>

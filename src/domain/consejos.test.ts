@@ -22,7 +22,6 @@ const base: EntradaConsejos = {
   ganancia: gananciaDeHoy(a, HOY),
   resultados: historicoResultados(a, HOY),
   gastoPersonalMes: 820,
-  sueldoDueno: null,
   configPendiente: true,
   rentabilidad: rentabilidad(a, HOY),
 }
@@ -72,12 +71,6 @@ describe('consejos', () => {
     const revisar = consejos({ ...base, porRevisar: 3 }).find((c) => c.id === 'revisar')!
     assert.equal(revisar.tuRespuesta, true)
     assert.match(revisar.titulo, /3 movimientos/)
-  })
-
-  test('sueldo de dueño: sugerir definirlo o avisar si se pasó', () => {
-    assert.ok(consejos(base).some((c) => c.id === 'sueldo'))
-    assert.ok(consejos({ ...base, sueldoDueno: 500 }).some((c) => c.id === 'sueldo-pasado'))
-    assert.ok(!consejos({ ...base, sueldoDueno: 2000 }).some((c) => c.tema === 'sueldo'))
   })
 
   test('agrupa por momento y resume en una frase', () => {

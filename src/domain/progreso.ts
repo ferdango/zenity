@@ -14,7 +14,6 @@ export interface EntradaProgreso {
   lessonEvents: LessonEvent[]
   datos: Record<string, unknown>
   inicio: Record<string, { permisos?: string; planilla?: string }>
-  overrides: Record<string, { sueldoDueno?: number }>
   importaciones: { businessId: string }[]
   confirmados: Record<string, string>
   regimenRevisado: Record<string, boolean>
@@ -34,7 +33,6 @@ export const XP = {
   leccion: 20,
   permisos: 20,
   planilla: 20,
-  sueldo: 20,
   extracto: 20,
   confirmado: 5,
   regimen: 15,
@@ -97,7 +95,6 @@ export function xpDeHoy(e: EntradaProgreso): number {
     leidas(e).size * XP.leccion +
     Object.keys(e.datos).length * XP.permisos +
     Object.values(e.inicio).filter((i) => i.planilla).length * XP.planilla +
-    Object.values(e.overrides).filter((o) => o.sueldoDueno).length * XP.sueldo +
     e.importaciones.length * XP.extracto +
     Object.keys(e.confirmados).length * XP.confirmado +
     Object.values(e.regimenRevisado).filter(Boolean).length * XP.regimen +
@@ -208,8 +205,6 @@ export function camino(a: Analysis, e: EntradaProgreso, conexiones: number): Uni
       pasos: [
         leccion('L05', 'Tu bolsillo y el del negocio', 'Por qué no mezclarlos'),
         { id: 'resultados', tipo: 'tarea', titulo: 'Mira tu estado de resultados', detalle: 'Cuánto ganas de verdad, sin IGV ni retiros', hecho: `${id}:resultados` in e.hitos, xp: XP.hito, to: '/resultados' },
-        { id: 'sueldo', tipo: 'tarea', titulo: 'Define tu sueldo de dueño', detalle: 'Un monto fijo que el negocio pueda pagarte', hecho: !!a.business.sueldoDueno, xp: XP.sueldo, to: '/personal' },
-        leccion('L06', 'Págate un sueldo fijo', 'Lo que sobra se queda para crecer'),
       ],
     },
     {

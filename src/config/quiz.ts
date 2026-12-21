@@ -27,19 +27,9 @@ export const QUIZ: Partial<Record<LessonId, Pregunta>> = {
   },
   L05: {
     pregunta: 'Pagas el almuerzo de tu familia con la cuenta del negocio. ¿Qué es?',
-    opciones: ['Un gasto del negocio', 'Un gasto personal que sale de tu sueldo de dueño', 'Una inversión'],
+    opciones: ['Un gasto del negocio', 'Un gasto personal', 'Una inversión'],
     correcta: 1,
     explicacion: 'Es un gasto personal. Si lo mezclas con el negocio, ya no sabes cuánto gana tu negocio de verdad.',
-  },
-  L06: {
-    pregunta: '¿Qué monto conviene ponerte como sueldo de dueño?',
-    opciones: [
-      'Lo que haya en la cuenta ese día',
-      'Lo más alto posible',
-      'Uno fijo que el negocio pueda pagar incluso en los meses flojos',
-    ],
-    correcta: 2,
-    explicacion: 'Un sueldo fijo y pagable pone orden: lo que pasa de ese monto se queda en el negocio para crecer.',
   },
   L07: {
     pregunta: 'Vendiste al crédito y tu cliente te paga 45 días tarde. ¿Qué pasa mientras tanto?',
@@ -95,22 +85,9 @@ const CON_TUS_NUMEROS: Partial<Record<LessonId, (c: LessonContext) => Pregunta |
     c.personalMes.count > 0
       ? {
           pregunta: `Este mes salieron ${c.personalMes.monto} del negocio para gastos de tu casa. ¿Cómo los cuentas?`,
-          opciones: ['Como gastos del negocio', 'Como parte de tu sueldo de dueño', 'Como una inversión del negocio'],
+          opciones: ['Como gastos del negocio', 'Como gastos personales tuyos', 'Como una inversión del negocio'],
           correcta: 1,
           explicacion: `Son tuyos, no del negocio. Si los mezclas, tu utilidad parece ${c.personalMes.monto} más baja de lo que es.`,
-        }
-      : null,
-  L06: (c) =>
-    c.sueldoDueno
-      ? {
-          pregunta: `Tu sueldo de dueño es ${c.sueldoDueno}. Este mes vendiste menos. ¿Qué haces?`,
-          opciones: [
-            'Saco lo que necesite de la cuenta del negocio',
-            `Me pago los ${c.sueldoDueno} y el resto se queda en el negocio`,
-            'No me pago nada este mes',
-          ],
-          correcta: 1,
-          explicacion: 'Un sueldo fijo y pagable pone orden: tu casa sabe cuánto tiene y el negocio guarda lo que sobra para los meses flojos.',
         }
       : null,
   L07: (c) =>

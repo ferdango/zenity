@@ -58,7 +58,6 @@ export type AnalyticsEvent =
   | 'cobro_promesa'
   | 'cobro_recibido'
   | 'caja_vista'
-  | 'sueldo_dueno_definido'
   | 'reto_iniciado'
   | 'regimen_simulado'
   | 'regimen_revisado'
