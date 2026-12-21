@@ -326,3 +326,11 @@ ol {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Carrusel arrastrado con el mouse (ver lib/mouseDragScroll.ts): sin imán ni selección */
+[data-dragging] {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+  cursor: grabbing;
+  user-select: none;
+}
