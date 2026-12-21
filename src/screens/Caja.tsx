@@ -10,7 +10,7 @@ import { CashChart } from '../components/zen/CashChart'
 import { LessonCard, Money, NoDemoData, Pill, SectionHead } from '../components/zen'
 import styles from '../components/zen/zen.module.css'
 import { REGIMEN_LABORAL_LABEL } from '../domain/calendar'
-import { tramoBajoColchon } from '../domain/cashflow'
+import { semanasDeCaja, tramoBajoColchon } from '../domain/cashflow'
 import type { CashEvent, Certeza, FuenteCaja, RegimenLaboral } from '../domain/types'
 import { addDays, diffDays, fmtDiaMes, fmtSolesCorto } from '../domain/util'
 import { HOY } from '../config/demo'
@@ -248,26 +248,25 @@ export function Caja() {
         /* El gráfico se lee en 5 segundos: primero la respuesta en una frase, luego la línea */
         <motion.div className={`${styles.card} ${styles.chartHero}`} variants={fadeUp}>
           {(() => {
-            const tramo = tramoBajoColchon(caja.serie, caja.colchon)
-            // Si al final del periodo sigue bajo el colchón, no se inventa una fecha de salida
-            const sigue = tramo && tramo.hasta === caja.serie.at(-1)?.fecha
+            // El veredicto cuenta lo mismo que el semáforo: cuántas semanas quedan justas y cuál es la primera
+            const semanas = semanasDeCaja(caja.serie)
+            const justas = semanas.filter((s) => s.minimo.base < caja.colchon)
+            const sinPlata = semanas.some((s) => s.minimo.base < 0)
             const pesimista = Math.min(...caja.serie.map((p) => p.pesimista))
             return (
               <>
-                <p className={styles.chartVeredicto} data-riesgo={tramo ? '' : undefined}>
-                  <Icon name={tramo ? 'warning' : 'check_circle'} size={22} fill />
+                <p className={styles.chartVeredicto} data-riesgo={justas.length ? '' : undefined}>
+                  <Icon name={justas.length ? 'warning' : 'check_circle'} size={22} fill />
                   <span>
-                    {tramo ? (
+                    {justas.length ? (
                       <>
-                        {sigue ? (
+                        {justas.length === semanas.length ? 'En todas tus semanas' : `En ${justas.length} de ${semanas.length} semanas`} {sinPlata ? 'te falta plata o quedas' : 'quedas'} ajustado
+                        {justas.length < semanas.length && (
                           <>
-                            Desde el <strong>{fmtDiaMes(tramo.desde)}</strong> tu caja queda por debajo de tu colchón y sigue así {EN_TEXTO[horizonte].replace('en los', 'al cierre de los')}.
-                          </>
-                        ) : (
-                          <>
-                            Del <strong>{fmtDiaMes(tramo.desde)}</strong> al <strong>{fmtDiaMes(tramo.hasta)}</strong> tu caja queda por debajo de tu colchón.
+                            ; la primera es la del <strong>{Number(justas[0].desde.slice(8, 10))} {MONTHS_SHORT[Number(justas[0].desde.slice(5, 7)) - 1].toLowerCase()}</strong>
                           </>
                         )}
+                        .
                       </>
                     ) : (
                       <>Tu caja se mantiene sobre tu colchón {EN_TEXTO[horizonte]}.</>
