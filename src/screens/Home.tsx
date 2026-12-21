@@ -9,7 +9,7 @@ import { InsightList, SectionHeader } from '../components/Insights'
 import { Spark } from '../components/Spark'
 import { Tour } from '../components/Tour'
 import { Money, ProgressBar } from '../components/zen'
-import { Consejero } from '../components/zen/Consejos'
+import { Consejero, TusRespuestas } from '../components/zen/Consejos'
 import { OrigenSaldo } from '../components/zen/OrigenSaldo'
 import { HOY } from '../config/demo'
 import { businessName } from '../data/businesses'
@@ -33,12 +33,12 @@ import styles from './Home.module.css'
 /** Desde este ancho el Inicio muestra el chat a la derecha (en móvil no cambia nada). */
 const CHAT_PANEL_QUERY = '(min-width: 1180px)'
 
-/** Acciones rápidas del dueño: preguntar, ver dónde gana y darle más datos a Zenity. */
+/** Atajos del dueño: preguntar, ver su mes, dónde gana y cobrar. */
 const ACCIONES = [
   { to: '/chat', icon: 'spark', label: 'Pregúntale', tone: 'qMagenta' },
+  { to: '/resultados', icon: 'receipt_long', label: 'Mi mes', tone: 'qBlue' },
   { to: '/rentabilidad', icon: 'emoji_events', label: 'Dónde gano', tone: 'qViolet' },
-  { to: '/conciliacion?subir=1', icon: 'upload_file', label: 'Extracto', tone: 'qBlue' },
-  { to: '/conexiones/nueva', icon: 'add_link', label: 'Conectar', tone: 'qGray' },
+  { to: '/cobrar', icon: 'payments', label: 'Cobrar', tone: 'qGray' },
 ] as const
 
 function useScrolled() {
@@ -260,6 +260,16 @@ export function Home() {
               </motion.div>
             )}
 
+            {/* Lo que solo el dueño puede responder: va primero, son pasos cortos */}
+            <div className={styles.bloque}>
+              <TusRespuestas />
+            </div>
+
+            {/* Zenity asesor: lo que va pasando, en avisos cortos */}
+            <div className={styles.bloque}>
+              <Consejero />
+            </div>
+
             {/* Tu camino: educación financiera con niveles, racha y recompensas */}
             {!ledger.empty && (
               <motion.div variants={fadeUp} className={styles.bloque}>
@@ -288,11 +298,6 @@ export function Home() {
                 </Link>
               </motion.div>
             )}
-
-            {/* Zenity consejero: los consejos de hoy */}
-            <div className={styles.bloque}>
-              <Consejero />
-            </div>
           </motion.div>
 
           {FEATURES.inicioClasico && (

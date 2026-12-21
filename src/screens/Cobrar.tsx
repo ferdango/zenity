@@ -8,13 +8,13 @@ import styles from '../components/zen/zen.module.css'
 import { HOY } from '../config/demo'
 import { businessName } from '../data/businesses'
 import { SYNC_EVERY_HOURS } from '../data/sync'
-import { type Cobranza, type CobroDetectado, cobrosDetectados, diasPromedioCobro, TRAMO_LABEL, totalCobranzas, tramoDe } from '../domain/collections'
+import { type Cobranza, type CobroDetectado, cobrosDetectados, diasPromedioCobro, mensajeCobro, TRAMO_LABEL, tonoDe, totalCobranzas, tramoDe } from '../domain/collections'
 import { abonosDe, tipoCambio } from '../domain/engine'
 import { docLabel, tipoLabel, vencimientoDe } from '../domain/reconciliation'
 import { diffDays, fmtFecha, fmtSolesCorto } from '../domain/util'
 import { ease, fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
-import { marcarHito, responderConciliacion } from '../state/demoStore'
+import { marcarHito, registrarRecordatorio, responderConciliacion } from '../state/demoStore'
 import { useCobranzas, useZen } from '../state/useZen'
 
 const VISIBLES = 4
@@ -71,6 +71,13 @@ export function Cobrar() {
   const cobradoMes = delMes.reduce((s, c) => s + c.monto, 0)
   const diasPromedio = diasPromedioCobro(a, mes)
   const visibles = verTodos ? detectados.automaticos : detectados.automaticos.slice(0, VISIBLES)
+
+  // Recordar un cobro: abre WhatsApp con el mensaje listo (el dueño elige el contacto y lo puede editar)
+  const recordar = (c: Cobranza) => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(mensajeCobro(c, a.business))}`, '_blank', 'noopener')
+    registrarRecordatorio(c.comprobante.id, { tono: tonoDe(c.diasVencidos), tramo: c.tramo, canal: 'whatsapp' })
+    toast(`Mensaje listo para ${c.comprobante.nombreContraparte}`, 'send')
+  }
 
   const responder = (c: CobroDetectado, respuesta: 'OK' | 'CONSULTA') => {
     responderConciliacion({ businessId: a.business.id, matchId: c.matchId, movementId: c.movimiento.id, regla: c.regla, motivo: c.motivo, respuesta })
@@ -187,6 +194,14 @@ export function Cobrar() {
                         </Pill>{' '}
                         Ya abonó {fmtSolesCorto(abonos.pagado)} de {fmtSolesCorto(abonos.pagado + c.monto)}: faltan <strong>{fmtSolesCorto(c.monto)}</strong>.
                       </p>
+                    )}
+                    {/* Lo vencido y lo que vence esta semana se recuerda en un toque, con el mensaje ya escrito */}
+                    {c.diasVencidos >= -7 && (
+                      <div className={styles.actions}>
+                        <Button size="sm" variant={c.diasVencidos > 0 ? 'filled' : 'tonal'} icon="send" onClick={() => recordar(c)}>
+                          {demo.recordatorios[c.comprobante.id] ? 'Recordarle otra vez' : 'Recordarle por WhatsApp'}
+                        </Button>
+                      </div>
                     )}
                   </article>
                 )

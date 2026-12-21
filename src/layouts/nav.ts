@@ -12,14 +12,15 @@ export interface NavItem {
 }
 
 /**
- * Zenity es un consejero: la app se ordena en Consejos (qué atender, qué prevenir y dónde ganar más),
- * Mi negocio (los números), Zenity (preguntar), Aprende (educación financiera) y Más (ajustes).
+ * Zenity es el asesor del dueño: la app se ordena en Hoy (lo que va pasando y lo que necesita su
+ * respuesta), Mi dinero (cuánto tiene, cuánto gana, cuánto le deben), Pregúntale (chat), Aprende
+ * (educación financiera con recompensas) y Más (datos, herramientas y ajustes).
  */
 
-/** Lo que el dueño responde desde un consejo: la pestaña «Consejos» sigue activa. */
+/** Lo que el dueño responde desde un consejo: la pestaña «Hoy» sigue activa. */
 const CONSEJOS_PATHS = ['/inicio', '/revisar', '/revisado']
 
-/** Los números del negocio: la pestaña «Mi negocio» sigue activa en todos. */
+/** Los números del negocio: la pestaña «Mi dinero» sigue activa en todos. */
 const NEGOCIO_PATHS = ['/negocio', '/caja', '/cobrar', '/resultados', '/rentabilidad', '/resumen', '/personal', '/conexiones', '/conexiones/nueva']
 
 /** Educación financiera aplicada: camino, recompensas y tienda de puntos. */
@@ -28,16 +29,16 @@ const APRENDE_PATHS = ['/progreso', '/recompensas', '/tienda', '/aprende']
 /** Ajustes y herramientas secundarias. */
 const MAS_PATHS = ['/mas', '/conciliacion', '/regimen', '/datos', '/cierre-caja', '/permisos', '/metricas']
 
-const CONSEJOS: NavItem = { id: 'inicio', label: 'Consejos', short: 'Consejos', icon: 'lightbulb', to: '/inicio', match: (p) => CONSEJOS_PATHS.includes(p) }
+const CONSEJOS: NavItem = { id: 'inicio', label: 'Hoy', short: 'Hoy', icon: 'home', to: '/inicio', match: (p) => CONSEJOS_PATHS.includes(p) }
 const NEGOCIO: NavItem = {
   id: 'negocio',
-  label: 'Mi negocio',
-  short: 'Negocio',
-  icon: 'storefront',
+  label: 'Mi dinero',
+  short: 'Mi dinero',
+  icon: 'wallet',
   to: '/negocio',
   match: (p) => NEGOCIO_PATHS.includes(p) || p.startsWith('/movimientos/') || p.startsWith('/conexion/'),
 }
-const ZENITY: NavItem = { id: 'chat', label: 'Pregúntale a Zenity', short: 'Zenity', icon: 'spark', to: '/chat', match: (p) => p === '/chat' }
+const ZENITY: NavItem = { id: 'chat', label: 'Pregúntale a Zenity', short: 'Pregúntale', icon: 'spark', to: '/chat', match: (p) => p === '/chat' }
 const APRENDE: NavItem = { id: 'aprende', label: 'Aprende', short: 'Aprende', icon: 'school', to: '/progreso', match: (p) => APRENDE_PATHS.includes(p) }
 const MAS: NavItem = { id: 'mas', label: 'Más', short: 'Más', icon: 'apps', to: '/mas', match: (p) => MAS_PATHS.includes(p) }
 
@@ -52,7 +53,7 @@ export const PRIMARY_NAV: NavItem[] = [
   MAS,
 ]
 
-/** Barra inferior del celular: Consejos · Mi negocio · Zenity · Aprende · Más. */
+/** Barra inferior del celular: Hoy · Mi dinero · Pregúntale · Aprende · Más. */
 export const BOTTOM_NAV: NavItem[] = [CONSEJOS, NEGOCIO, ZENITY, APRENDE, MAS]
 
 /** Herramientas del dueño (menú lateral): solo lo que usa en el día a día. */

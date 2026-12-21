@@ -363,3 +363,80 @@
   color: var(--tono);
 }
 
+
+/* Qué hacer, en una frase: la parte más visible del aviso después del título */
+.indicacion {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--tono-bg);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--z-on-surface);
+}
+
+.indicacion :global(.z-icon) {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--tono);
+}
+
+/* «Necesito tu respuesta»: filas que llevan directo a contestar */
+.tareas {
+  display: grid;
+  gap: 10px;
+}
+
+.tareas .introTitle {
+  padding-inline: 4px;
+}
+
+.tareasLista {
+  display: grid;
+  gap: 8px;
+}
+
+.tarea {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border-radius: var(--z-radius-xl, 20px);
+  background: var(--z-primary-container);
+  color: var(--z-on-primary-container, var(--z-on-surface));
+  text-decoration: none;
+}
+
+.tareaIcon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--z-surface);
+  color: var(--z-primary);
+}
+
+.tareaTexto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.tareaTexto strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tareaTexto span {
+  font-size: 14px;
+  color: var(--z-on-surface-variant);
+}

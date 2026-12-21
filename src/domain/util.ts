@@ -71,6 +71,14 @@ export function fmtDiaMes(iso: string): string {
   return `${d}/${m}`
 }
 
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic']
+
+/** "2026-12-16" → "16 dic": la fecha como se dice, para avisos cortos. */
+export function fmtDiaTexto(iso: string): string {
+  const [, m, d] = iso.slice(0, 10).split('-')
+  return `${Number(d)} ${MESES_CORTOS[Number(m) - 1]}`
+}
+
 /* ── Montos ── */
 
 const soles = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

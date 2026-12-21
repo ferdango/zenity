@@ -311,7 +311,7 @@ function TuSemana({ xpHoy }: { xpHoy: number }) {
         </ul>
       ) : (
         <p className={styles.semanaVacia}>
-          Todavía no cambian tus números. Empieza por <Link to="/inicio">tus consejos de hoy</Link>.
+          Todavía no cambian tus números. Empieza por <Link to="/inicio">lo que va pasando hoy</Link>.
         </p>
       )}
     </motion.section>
