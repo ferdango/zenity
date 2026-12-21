@@ -8,7 +8,7 @@ import { IconButton } from '../components/IconButton'
 import { InsightList, SectionHeader } from '../components/Insights'
 import { Spark } from '../components/Spark'
 import { Tour } from '../components/Tour'
-import { Money } from '../components/zen'
+import { Money, ProgressBar } from '../components/zen'
 import { Consejero } from '../components/zen/Consejos'
 import { OrigenSaldo } from '../components/zen/OrigenSaldo'
 import { HOY } from '../config/demo'
@@ -24,7 +24,8 @@ import { track } from '../lib/analytics'
 import { useApp } from '../state/context'
 import { useAvisos } from '../state/useAvisos'
 import { saldoReal } from '../state/useConexiones'
-import { useZen, useGananciaHoy } from '../state/useZen'
+import { totalCobranzas } from '../domain/collections'
+import { useCobranzas, useGananciaHoy, useProgreso, useZen } from '../state/useZen'
 import { fmtFecha } from '../domain/util'
 import { ChatPanel } from './Chat'
 import styles from './Home.module.css'
@@ -110,6 +111,9 @@ export function Home() {
   const saldoConexiones = saldoReal(connections)
   // Primera cifra: lo que va ganando hoy; si hoy aún no hay ventas, lo que lleva ganado en el mes
   const ganancia = useGananciaHoy()
+  // Las tres cifras del dueño: cuánto tiene en caja, cuánto gana y cuánto le deben (si le deben)
+  const porCobrar = totalCobranzas(useCobranzas())
+  const camino = useProgreso()
   const vendioHoy = !!ganancia && ganancia.ventas > 0 && ganancia.ganancia !== null
   const gananciaMonto = ganancia ? (vendioHoy ? ganancia.ganancia! : ganancia.mes.utilidadBruta) : 0
   const gananciaTitulo = vendioHoy
@@ -184,20 +188,36 @@ export function Home() {
                   <Money animated value={saldoInicio?.saldo ?? saldoConexiones} className={styles.bandAmount} />
                 </>
               )}
-              <div className={styles.bandPills}>
-                {ganancia ? (
-                  <Link to="/conexiones" className={styles.bandPill} data-ripple="">
-                    <Icon name="account_balance" size={16} />
-                    {saldoInicio ? 'Saldo BCP' : 'Saldo'} <Money value={saldoInicio?.saldo ?? saldoConexiones} />
+              {ganancia ? (
+                <div className={styles.cifras}>
+                  <Link to="/caja" className={styles.cifra} data-ripple="">
+                    <span className={styles.cifraLabel}>
+                      <Icon name="account_balance_wallet" size={16} />
+                      En caja
+                    </span>
+                    <Money value={saldoInicio?.saldo ?? saldoConexiones} className={styles.cifraValor} />
                   </Link>
-                ) : (
-                  saldoInicio && <OrigenSaldo className={styles.bandPill} fuente="BCP cuenta corriente" />
-                )}
-                <button type="button" className={styles.bandPill} data-ripple="" onClick={toggleHideBalances} aria-pressed={hideBalances}>
-                  <Icon name={hideBalances ? 'visibility' : 'visibility_off'} size={16} />
-                  {hideBalances ? 'Mostrar saldos' : 'Ocultar saldos'}
-                </button>
-              </div>
+                  {porCobrar > 0 && (
+                    <Link to="/cobrar" className={styles.cifra} data-ripple="">
+                      <span className={styles.cifraLabel}>
+                        <Icon name="request_quote" size={16} />
+                        Por cobrar
+                      </span>
+                      <Money value={porCobrar} className={styles.cifraValor} />
+                    </Link>
+                  )}
+                </div>
+              ) : (
+                saldoInicio && (
+                  <div className={styles.bandPills}>
+                    <OrigenSaldo className={styles.bandPill} fuente="BCP cuenta corriente" />
+                  </div>
+                )
+              )}
+              <button type="button" className={styles.bandHide} onClick={toggleHideBalances} aria-pressed={hideBalances}>
+                <Icon name={hideBalances ? 'visibility' : 'visibility_off'} size={16} />
+                {hideBalances ? 'Mostrar saldos' : 'Ocultar saldos'}
+              </button>
             </motion.section>
 
             {/* Acciones rápidas: tarjeta que flota sobre la banda */}
@@ -240,7 +260,36 @@ export function Home() {
               </motion.div>
             )}
 
-            {/* Zenity consejero: la decisión de la semana y los consejos de hoy */}
+            {/* Tu camino: educación financiera con niveles, racha y recompensas */}
+            {!ledger.empty && (
+              <motion.div variants={fadeUp} className={styles.bloque}>
+                <Link to="/progreso" className={styles.camino} data-ripple="">
+                  <span className={styles.caminoIcon} aria-hidden>
+                    <Icon name="school" size={24} fill />
+                  </span>
+                  <span className={styles.caminoText}>
+                    <span className={styles.caminoKicker}>
+                      Tu camino · Nivel {camino.nivel.numero}
+                      {camino.racha > 0 && (
+                        <>
+                          {' · '}
+                          <Icon name="local_fire_department" size={14} fill /> {camino.racha} días
+                        </>
+                      )}
+                    </span>
+                    <span className={styles.caminoTitle}>{camino.siguiente ? camino.siguiente.paso.titulo : camino.nivel.nombre}</span>
+                    <ProgressBar value={camino.nivel.pct} label={`Avance del nivel ${camino.nivel.numero}`} />
+                    <span className={styles.caminoMeta}>
+                      {camino.nivel.hasta ? `Te faltan ${camino.nivel.faltan} XP para subir de nivel` : 'Llegaste al nivel más alto'}
+                      {camino.porReclamar > 0 ? ` · ${camino.porReclamar} recompensa${camino.porReclamar === 1 ? '' : 's'} por reclamar` : ` · ${camino.puntos} puntos`}
+                    </span>
+                  </span>
+                  <Icon name="chevron_right" size={22} />
+                </Link>
+              </motion.div>
+            )}
+
+            {/* Zenity consejero: los consejos de hoy */}
             <div className={styles.bloque}>
               <Consejero />
             </div>

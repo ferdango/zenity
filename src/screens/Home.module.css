@@ -141,6 +141,117 @@ button.bandPill:hover {
   background: var(--z-hero-chip-hover);
 }
 
+/* Caja y por cobrar: las cifras que acompañan a lo que vas ganando */
+.cifras {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: min(100%, 420px);
+  margin-top: 14px;
+}
+
+.cifra {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 8px;
+  border-radius: var(--z-radius-lg);
+  background: var(--z-hero-chip);
+  color: var(--z-on-hero);
+  transition: background-color var(--z-dur-short) var(--z-ease-standard);
+}
+
+.cifra:hover {
+  background: var(--z-hero-chip-hover);
+}
+
+.cifraLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--z-on-hero-muted);
+}
+
+.cifraValor {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bandHide {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--z-radius-full);
+  background: none;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--z-on-hero-muted);
+  cursor: pointer;
+}
+
+/* Tu camino: educación financiera con niveles, racha y recompensas */
+.camino {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  border-radius: var(--z-radius-xl);
+  background: var(--z-surface);
+  border: 1px solid var(--z-divider);
+  color: var(--z-on-surface);
+}
+
+.caminoIcon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--z-radius-lg);
+  background: var(--z-chip-violet);
+  color: #fff;
+}
+
+.caminoText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.caminoKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--z-primary);
+}
+
+.caminoTitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.caminoMeta {
+  font-size: 0.75rem;
+  color: var(--z-on-surface-variant);
+}
+
 /* ── Acciones rápidas: tarjeta blanca que flota sobre la banda ── */
 .quick {
   position: relative;
