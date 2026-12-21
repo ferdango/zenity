@@ -408,9 +408,7 @@ export function porMomento(lista: Consejo[]): Record<Momento, Consejo[]> {
 
 /** Una frase con el estado del negocio para el saludo del consejero. */
 export function resumenConsejero(lista: Consejo[]): string {
-  const riesgos = lista.filter((c) => c.tono === 'riesgo' || c.tono === 'atencion')
-  const ahora = lista.filter((c) => c.momento === 'ahora' && c.tono !== 'bien')
-  if (!riesgos.length && !ahora.length) return 'Todo en orden. Te aviso apenas vea algo.'
-  if (ahora.length) return `Tengo ${plural(ahora.length, 'cosa', 'cosas')} para hoy y ${plural(lista.length - ahora.length, 'consejo', 'consejos')} más.`
-  return `Tengo ${plural(lista.length, 'consejo', 'consejos')} para tu negocio.`
+  const atencion = lista.filter((c) => c.tono === 'riesgo' || c.tono === 'atencion').length
+  if (!atencion) return lista.length ? 'Todo en orden. Igual te dejo estas ideas para tu negocio.' : 'Todo en orden. Te aviso apenas vea algo.'
+  return `Revisé tus números: ${plural(atencion, 'cosa merece', 'cosas merecen')} tu atención y te dejo ${plural(lista.length - atencion, 'idea', 'ideas')} más.`
 }
