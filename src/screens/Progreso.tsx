@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { FEATURES } from '../lib/features'
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BottomSheet } from '../components/BottomSheet'
@@ -287,9 +288,11 @@ function TuSemana({ xpHoy }: { xpHoy: number }) {
         <span>
           <strong>{t.lecciones}</strong> {t.lecciones === 1 ? 'lección' : 'lecciones'}
         </span>
-        <span>
-          <strong>{t.decisiones}</strong> {t.decisiones === 1 ? 'decisión' : 'decisiones'}
-        </span>
+        {FEATURES.decisionSemana && (
+          <span>
+            <strong>{t.decisiones}</strong> {t.decisiones === 1 ? 'decisión' : 'decisiones'}
+          </span>
+        )}
         <span>
           <strong>+{xpHoy}</strong> XP
         </span>
@@ -308,7 +311,7 @@ function TuSemana({ xpHoy }: { xpHoy: number }) {
         </ul>
       ) : (
         <p className={styles.semanaVacia}>
-          Todavía no cambian tus números. Empieza por tu <Link to="/inicio">decisión de la semana</Link>.
+          Todavía no cambian tus números. Empieza por <Link to="/inicio">tus consejos de hoy</Link>.
         </p>
       )}
     </motion.section>
