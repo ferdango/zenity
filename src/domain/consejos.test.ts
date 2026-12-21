@@ -84,7 +84,7 @@ describe('consejos', () => {
     const lista = consejos(base)
     const g = porMomento(lista)
     assert.equal(g.ahora.length + g.prevenir.length + g.oportunidad.length, lista.length)
-    assert.match(resumenConsejero(lista), /^Tengo|^Todo en orden/)
+    assert.match(resumenConsejero(lista), /^Revisé tus números: \d+ cosas merecen tu atención/)
     assert.equal(resumenConsejero([]), 'Todo en orden. Te aviso apenas vea algo.')
   })
 })
