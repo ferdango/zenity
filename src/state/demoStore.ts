@@ -49,7 +49,7 @@ export interface InicioNegocio {
   omitido?: string
 }
 
-export type Overrides = { sueldoDueno?: number; colchonCaja?: number; regimenLaboral?: RegimenLaboral; trabajadores?: number; sueldoPromedio?: number }
+export type Overrides = { colchonCaja?: number; regimenLaboral?: RegimenLaboral; trabajadores?: number; sueldoPromedio?: number }
 
 /** Extracto que subió el dueño (solo conteos). */
 export interface Importacion {
@@ -328,7 +328,6 @@ export function registrarRecordatorio(comprobanteId: string, props: { tono: stri
 
 export function setOverride(businessId: string, patch: Overrides) {
   setDemoState((s) => ({ ...s, overrides: { ...s.overrides, [businessId]: { ...s.overrides[businessId], ...patch } } }))
-  if (patch.sueldoDueno) track('sueldo_dueno_definido')
 }
 
 export function iniciarReto(businessId: string, fecha: string) {

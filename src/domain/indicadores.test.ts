@@ -6,7 +6,6 @@ import { cambiosDelNegocio, type EntradaIndicadores, indicadores } from './indic
 const base: EntradaIndicadores = {
   conciliado: 0.62,
   gastoPersonalMes: 850,
-  sueldoDueno: null,
   porCobrar: 9300,
   vencido: 4130,
   caja: { minimo: 4733.81, colchon: 7659 },
@@ -24,15 +23,10 @@ describe('indicadores del camino', () => {
     assert.equal(indicadores({ ...base, conciliado: 0.95 }).ordena.progreso, 1)
   })
 
-  test('separa: sin sueldo de dueño es solo un dato; con sueldo mide si el gasto entra', () => {
-    assert.equal(indicadores(base).separa.progreso, null)
-    assert.equal(indicadores(base).separa.meta, 'sin sueldo de dueño')
-    const dentro = indicadores({ ...base, sueldoDueno: 1500 }).separa
-    assert.equal(dentro.logrado, true)
-    assert.equal(dentro.progreso, 1)
-    const fuera = indicadores({ ...base, sueldoDueno: 425 }).separa
-    assert.equal(fuera.logrado, false)
-    assert.equal(fuera.progreso, 0.5)
+  test('separa: la meta es no pagar gastos personales con la cuenta del negocio', () => {
+    assert.equal(indicadores(base).separa.texto, 'S/ 850 de gasto personal este mes')
+    assert.equal(indicadores(base).separa.logrado, false)
+    assert.equal(indicadores({ ...base, gastoPersonalMes: 0 }).separa.logrado, true)
   })
 
   test('cobra: lo vencido baja el avance; sin vencidos, logrado', () => {
@@ -64,7 +58,7 @@ describe('indicadores del camino', () => {
 
 describe('tu semana: qué cambió en los números', () => {
   test('solo lista lo que se movió, con su dirección', () => {
-    const ahora: EntradaIndicadores = { ...base, conciliado: 0.7, vencido: 1180, caja: { minimo: 7684, colchon: 7659 }, sueldoDueno: 2500 }
+    const ahora: EntradaIndicadores = { ...base, conciliado: 0.7, vencido: 1180, caja: { minimo: 7684, colchon: 7659 } }
     const c = cambiosDelNegocio(base, ahora)
     assert.deepEqual(
       c.map((x) => [x.etiqueta, x.antes, x.ahora, x.mejoro]),
@@ -72,7 +66,6 @@ describe('tu semana: qué cambió en los números', () => {
         ['Conciliado del mes', '62%', '70%', true],
         ['Vencido por cobrar', 'S/ 4,130', 'S/ 1,180', true],
         ['Punto más bajo de tu caja', 'S/ 4,734', 'S/ 7,684', true],
-        ['Sueldo de dueño', 'sin definir', 'S/ 2,500', true],
       ],
     )
   })

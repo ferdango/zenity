@@ -13,7 +13,6 @@ const vacio: EntradaProgreso = {
   lessonEvents: [],
   datos: {},
   inicio: {},
-  overrides: {},
   importaciones: [],
   confirmados: {},
   regimenRevisado: {},

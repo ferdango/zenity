@@ -258,7 +258,7 @@ export const AFINIDAD: GrupoAfinidad[] = [
       { texto: 'No tiene un sueldo de dueño definido.', fuente: 'demo' },
     ],
     pregunta: '¿Cómo podríamos ayudarla a pagarse un sueldo sin culpa?',
-    enZenity: 'Gasto personal con sueldo de dueño y reto de 30 días',
+    enZenity: 'Gasto personal separado del negocio y reto de 30 días',
   },
   {
     id: 'cobrar',

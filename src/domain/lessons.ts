@@ -51,7 +51,6 @@ export function evaluarLecciones(i: LessonInputs): LessonState {
     detraccion: detr ? { monto: fmtSolesCorto(detr.detraccion ?? 0), doc: docLabel(a.comprobantesById.get(detr.comprobanteIds[0])!) } : null,
     retencion: ret ? { monto: fmtSolesCorto(ret.retencion ?? 0), cliente: a.comprobantesById.get(ret.comprobanteIds[0])!.nombreContraparte } : null,
     personalMes: { monto: fmtSolesCorto(sum(personal)), count: personal.length },
-    sueldoDueno: b.sueldoDueno ? fmtSolesCorto(b.sueldoDueno) : null,
     vencida: vencida
       ? {
           cliente: vencida.comprobante.nombreContraparte,
@@ -72,7 +71,6 @@ export function evaluarLecciones(i: LessonInputs): LessonState {
     L03: !!detr,
     L04: !!ret,
     L05: marcoPersonal,
-    L06: !!b.sueldoDueno,
     L07: !!vencida,
     L08: !!i.caja.alerta,
     L09: !!i.limite,

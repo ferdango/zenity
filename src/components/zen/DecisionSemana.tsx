@@ -15,7 +15,6 @@ import styles from './zen.module.css'
 const LOGRO: Record<TipoDecision, string> = {
   caja: 'Tu caja ya no baja de tu colchón.',
   cobrar: 'Ya no tienes facturas vencidas.',
-  sueldo: 'Ya tienes tu sueldo de dueño.',
   sunat: '',
 }
 

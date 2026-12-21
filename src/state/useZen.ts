@@ -76,7 +76,6 @@ export function useProgreso() {
       lessonEvents: demo.lessonEvents,
       datos: demo.datos,
       inicio: demo.inicio,
-      overrides: demo.overrides,
       importaciones: demo.importaciones,
       confirmados: demo.confirmados,
       regimenRevisado: demo.regimenRevisado,
@@ -100,7 +99,6 @@ export function useProgreso() {
         // Resultados reales del negocio activo
         cobrosRecibidos: a ? demo.extraMovements.filter((m) => m.simulado && m.monto > 0 && m.businessId === a.business.id).length : 0,
         conciliadoPct: a ? Math.round(resumenMes(a, HOY.slice(0, 7)).conciliado * 100) : 0,
-        sueldoDefinido: !!a?.business.sueldoDueno,
         cajaConColchon: !!caja && !caja.alerta,
         decisiones: Object.keys(demo.decisiones).length,
       },
@@ -138,7 +136,6 @@ function entradaIndicadores(a: Analysis, promesas: PromesaPago[], extras: CashEv
   return {
     conciliado: resumenMes(a, mes).conciliado,
     gastoPersonalMes: personalesDelMes(a, mes).reduce((s, m) => s + Math.abs(m.monto), 0),
-    sueldoDueno: a.business.sueldoDueno ?? null,
     porCobrar: totalCobranzas(cobranzas),
     vencido: totalCobranzas(cobranzas.filter((c) => c.diasVencidos > 0)),
     caja: { minimo: caja.minimo.base, colchon: caja.colchon },
@@ -215,7 +212,6 @@ export function useDecision() {
       const resuelto: Record<TipoDecision, boolean> = {
         caja: !!caja && !caja.alerta,
         cobrar: !cobranzas.some((c) => c.diasVencidos > 0 && !c.promesa),
-        sueldo: !!a.business.sueldoDueno,
         sunat: false,
       }
       return { decision: tomada.decision, tomada, resuelta: resuelto[tomada.decision.tipo] }
@@ -268,7 +264,6 @@ export function useConsejos() {
       ganancia,
       resultados,
       gastoPersonalMes: personalesDelMes(a, HOY.slice(0, 7)).reduce((s, m) => s + Math.abs(m.monto), 0),
-      sueldoDueno: a.business.sueldoDueno ?? null,
       configPendiente: !inicioCompleto(demo, a.business.id),
       rentabilidad: r,
     })

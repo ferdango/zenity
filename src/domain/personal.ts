@@ -83,23 +83,12 @@ export function personalesDelMes(a: Analysis, mes: string): BankMovement[] {
   return a.movements.filter((m) => monthOf(m.fecha) === mes && a.classifications.get(m.id)?.estado === 'POSIBLE_PERSONAL')
 }
 
-/** Reto «30 días con cuentas separadas»: se reinicia con un gasto personal que no cubre el sueldo del dueño. */
+/** Reto «30 días con cuentas separadas»: se reinicia con cada gasto personal pagado con la cuenta del negocio. */
 export function progresoReto(a: Analysis, inicio: string, hoy: string) {
-  const sueldo = a.business.sueldoDueno ?? 0
   const gastos = a.movements
     .filter((m) => m.fecha.slice(0, 10) >= inicio && a.classifications.get(m.id)?.estado === 'POSIBLE_PERSONAL')
     .sort((x, y) => x.fecha.localeCompare(y.fecha))
-  let acumulado = 0
-  let mes = ''
-  let reinicio: BankMovement | null = null
-  for (const m of gastos) {
-    if (monthOf(m.fecha) !== mes) {
-      mes = monthOf(m.fecha)
-      acumulado = 0
-    }
-    acumulado = round2(acumulado - m.monto)
-    if (acumulado > sueldo) reinicio = m
-  }
+  const reinicio: BankMovement | null = gastos.at(-1) ?? null
   const desde = reinicio ? reinicio.fecha.slice(0, 10) : inicio
   return { dias: Math.min(RETO_DIAS, Math.max(0, diffDays(desde, hoy))), reinicio }
 }

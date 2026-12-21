@@ -45,14 +45,14 @@ describe('recompensas', () => {
   test('reclamar suma su XP al progreso (y puede subir de nivel)', () => {
     const bonus = xpDeRecompensas(['primer-paso', 'meta-dia', 'conciliador'])
     assert.equal(bonus, 10 + 25 + 30)
-    const vacio: EntradaProgreso = { corrections: [], recordatorios: {}, promesas: [], lessonEvents: [], datos: {}, inicio: {}, overrides: {}, importaciones: [], confirmados: {}, regimenRevisado: {}, hitos: {} }
+    const vacio: EntradaProgreso = { corrections: [], recordatorios: {}, promesas: [], lessonEvents: [], datos: {}, inicio: {}, importaciones: [], confirmados: {}, regimenRevisado: {}, hitos: {} }
     assert.equal(progreso({ ...vacio, bonus }).xp, XP_PREVIO + bonus)
   })
 
   test('los resultados del negocio se logran con números reales, no con uso de la app', () => {
     const sinResultados = logros(datos, [])
     assert.ok(sinResultados.filter((l) => l.tipo === 'resultado').every((l) => !l.logrado))
-    const conResultados = logros({ ...datos, cobrosRecibidos: 1, conciliadoPct: 92, sueldoDefinido: true, cajaConColchon: true }, [])
+    const conResultados = logros({ ...datos, cobrosRecibidos: 1, conciliadoPct: 92, cajaConColchon: true }, [])
     assert.ok(conResultados.filter((l) => l.tipo === 'resultado').every((l) => l.logrado))
     const mes = logros({ ...datos, conciliadoPct: 62 }, []).find((l) => l.id === 'mes-en-orden')!
     assert.equal(mes.actual, 62)

@@ -1,8 +1,8 @@
 /**
  * «Decisión de la semana»: una decisión real del negocio, con sus opciones y el efecto de cada una
  * calculado con los números del dueño (fórmula de Zenity: datos reales + interés en su negocio +
- * juego + aprendizaje). Se elige la más urgente: el bache de caja, lo vencido, el sueldo de dueño o
- * el pago a SUNAT. Función pura.
+ * juego + aprendizaje). Se elige la más urgente: el bache de caja, lo vencido o el pago
+ * a SUNAT. Función pura.
  */
 import { type CashflowResult, pagoParaMover, proyectarCaja, textoAlerta } from './cashflow.ts'
 import type { Cobranza } from './collections.ts'
@@ -11,7 +11,7 @@ import { resumenSunat } from './sunat.ts'
 import type { CashEvent, PromesaPago } from './types.ts'
 import { addDays, fmtDiaMes, fmtSolesCorto, round2, weekday } from './util.ts'
 
-export type TipoDecision = 'caja' | 'cobrar' | 'sueldo' | 'sunat'
+export type TipoDecision = 'caja' | 'cobrar' | 'sunat'
 
 export interface OpcionDecision {
   id: string
@@ -186,47 +186,6 @@ export function decisionDeLaSemana(e: EntradaDecision): Decision | null {
           efectoBueno: false,
           mejor: false,
           porque: 'Mientras esperas, financias a tus clientes con tu propia plata y tú igual pagas proveedores y sueldos.',
-        },
-      ],
-    }
-  }
-
-  /* 3 · Sueldo de dueño */
-  if (!e.a.business.sueldoDueno && e.gastoPersonalMes > 0) {
-    const gasto = fmtSolesCorto(Math.round(e.gastoPersonalMes))
-    return {
-      id: id('sueldo'),
-      tipo: 'sueldo',
-      pregunta: `Este mes sacaste ${gasto} del negocio para gastos de tu casa. ¿Cómo lo ordenas?`,
-      contexto: 'Sin un sueldo fijo, no sabes cuánto gana tu negocio de verdad.',
-      opciones: [
-        {
-          id: 'sueldo',
-          titulo: 'Ponerme un sueldo fijo de dueño',
-          detalle: 'Un monto que el negocio pueda pagar cada mes',
-          efecto: 'Ves tu utilidad real cada mes',
-          efectoBueno: true,
-          mejor: true,
-          porque: 'Con un sueldo fijo tu casa sabe con cuánto cuenta y lo que sobra se queda en el negocio para crecer y aguantar los meses flojos.',
-          accion: { label: 'Definir mi sueldo', to: '/personal' },
-        },
-        {
-          id: 'seguir',
-          titulo: 'Seguir sacando cuando lo necesite',
-          detalle: `Como este mes: ${gasto}`,
-          efecto: 'Tu utilidad real queda escondida',
-          efectoBueno: false,
-          mejor: false,
-          porque: 'Así puedes gastar sin darte cuenta la plata de tus proveedores o de la planilla.',
-        },
-        {
-          id: 'nada',
-          titulo: 'No sacar nada del negocio',
-          detalle: 'Aguantar sin pagarme',
-          efecto: 'Terminas sacando sin orden',
-          efectoBueno: false,
-          mejor: false,
-          porque: 'Tú también trabajas en el negocio. Si no te pagas, tarde o temprano sacas sin control: mejor un monto fijo que el negocio pueda pagar.',
         },
       ],
     }

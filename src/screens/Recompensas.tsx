@@ -24,7 +24,7 @@ const GRUPOS: { tipo: TipoLogro; titulo: string; pista: string }[] = [
 
 /**
  * «Recompensas»: logros que dan XP extra al reclamarlos. Primero los resultados reales del negocio
- * (cobrar, tener colchón, pagarse un sueldo, conciliar el mes) y luego los hábitos que los hacen posibles.
+ * (cobrar, tener colchón, conciliar el mes) y luego los hábitos que los hacen posibles.
  */
 export function Recompensas() {
   const { business } = useApp()
