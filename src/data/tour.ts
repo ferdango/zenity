@@ -18,9 +18,9 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Te saludamos con el estado de tus cuentas. Toca el ojo para ocultar o mostrar tus saldos.',
   },
   {
-    target: 'summary',
-    title: 'Tu negocio en 5 segundos',
-    body: 'Cuánto entró, cuánto salió y cuánto te queda en el mes.',
+    target: 'consejos',
+    title: 'Tus consejos',
+    body: 'Zenity mira tus números todo el día y te dice qué atender hoy, qué prevenir antes de que pase y dónde puedes ganar más. Cada consejo trae el dato y qué hacer.',
   },
   {
     target: 'avance',
@@ -49,18 +49,13 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: 'nav-inicio',
-    title: 'Inicio',
-    body: 'Tu saldo, la alerta de caja y lo que tienes pendiente, en un vistazo.',
+    title: 'Consejos',
+    body: 'Lo que Zenity te aconseja hoy. El número rojo son las cosas para atender ahora.',
   },
   {
-    target: 'nav-tareas',
-    title: 'Tareas',
-    body: 'Lo que tienes por hacer hoy: revisar movimientos, cobrar y el siguiente paso de tu camino. Cada tarea suma XP.',
-  },
-  {
-    target: 'nav-caja',
-    title: 'Caja',
-    body: 'Tu saldo proyectado a 30, 60 y 90 días, con la gratificación, la CTS y los impuestos.',
+    target: 'nav-negocio',
+    title: 'Mi negocio',
+    body: 'Tus números: cómo te va en el mes, qué operación te deja más utilidad, qué gasto te hace perder más, tu caja, tus cobros y tus reportes.',
   },
   {
     target: 'nav-chat',
@@ -68,8 +63,13 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Pregúntale lo que quieras sobre tu negocio: responde con tus propios números.',
   },
   {
+    target: 'nav-aprende',
+    title: 'Aprende',
+    body: 'Lecciones cortas con tus propios números. Cada paso suma XP.',
+  },
+  {
     target: 'nav-mas',
     title: 'Más',
-    body: 'Conexiones, gasto personal, subir tu extracto y los ajustes.',
+    body: 'Subir tu extracto, ajustes y la demo.',
   },
 ]

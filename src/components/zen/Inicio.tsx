@@ -22,13 +22,13 @@ export function AlertaCaja() {
   const sobreCaja = decision?.decision.tipo === 'caja' && !decision.resuelta
   return (
     <motion.div variants={fadeUp} style={{ display: 'grid' }}>
-      <Link to={sobreCaja ? '/tareas' : '/caja'} className={caja.alerta.cruza === 'CERO' ? styles.bannerDanger : styles.bannerWarn} data-tour="alerta-caja">
+      <Link to={sobreCaja ? '/inicio' : '/caja'} className={caja.alerta.cruza === 'CERO' ? styles.bannerDanger : styles.bannerWarn} data-tour="alerta-caja">
         <span className={styles.bannerIcon}>
           <Icon name="warning" size={22} fill />
         </span>
         <span style={{ flex: 1 }}>
           <strong className={styles.bannerTitle}>{textoAlerta(caja.alerta)}</strong>
-          {sobreCaja ? 'En «Tareas», la decisión de la semana te muestra qué hacer y el efecto de cada opción.' : 'Mira tu proyección de caja y qué puedes hacer.'}
+          {sobreCaja ? 'En «Consejos», la decisión de la semana te muestra qué hacer y el efecto de cada opción.' : 'Mira tu proyección de caja y qué puedes hacer.'}
         </span>
         <Icon name="chevron_right" size={20} />
       </Link>

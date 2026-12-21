@@ -242,7 +242,6 @@ function PorRevisarView({
       <TopBar
         title="Por revisar"
         subtitle={businessName(business)}
-        hideBack
         end={
           FEATURES.revisarExtras ? (
             <IconButton icon={whatsapp ? 'view_agenda' : 'chat'} label={whatsapp ? 'Ver como tarjeta' : 'Ver en WhatsApp'} variant="tonal" onClick={() => setWhatsapp(!whatsapp)} />

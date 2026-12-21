@@ -77,7 +77,7 @@ export function Caja() {
   if (!a || !caja || !aviso) {
     return (
       <div className="z-page">
-        <TopBar title="Caja" subtitle={businessName(business)} />
+        <TopBar title="Caja" subtitle={businessName(business)} backTo="/negocio" />
         <div className="z-container z-gutter">
           <NoDemoData feature="La proyección de caja" />
         </div>
@@ -106,7 +106,7 @@ export function Caja() {
       <TopBar
         title="Caja"
         subtitle={businessName(business)}
-        hideBack
+        backTo="/negocio"
         end={
           <Button
             size="sm"
