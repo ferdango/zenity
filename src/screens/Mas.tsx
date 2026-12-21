@@ -16,7 +16,7 @@ import { resetDemo } from '../lib/resetDemo'
 import { useApp } from '../state/context'
 import { useProgreso, useZen } from '../state/useZen'
 
-/** «Más»: las herramientas del día a día y reiniciar la demo. */
+/** «Más»: los datos que alimentan los consejos, aprender y la demo. */
 export function Mas() {
   const { business, connections } = useApp()
   const { a } = useZen()
@@ -29,9 +29,27 @@ export function Mas() {
       <TopBar title="Más" subtitle={businessName(business)} hideBack end={<BusinessButton />} />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.04)} initial="hidden" animate="show">
         <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Tu negocio" />
+          <SectionHead title="Datos para tus consejos" hint="Más datos, mejores consejos" />
           <div className={styles.list}>
-            <LinkRow tone="positive" to="/resultados" icon="receipt_long" title="Estado de resultados" sub="Cuánto ganas de verdad, mes a mes" />
+            <LinkRow
+              tone="info"
+              to="/conexiones"
+              icon="link"
+              title="Cuentas y conexiones"
+              sub="Bancos, Yape, Plin, POS, APIs y archivos"
+              end={<Pill tone="neutral">{connections.length}</Pill>}
+            />
+            <LinkRow tone="info" to="/conciliacion?subir=1" icon="upload_file" title="Subir extracto del banco" sub="Excel o CSV de tu banca por internet" />
+            {FEATURES.cierreCaja && (
+              <LinkRow tone="positive" to="/cierre-caja" icon="point_of_sale" title="Cierre de caja" sub="Anota el efectivo que contaste hoy" />
+            )}
+            <LinkRow tone="violet" to="/bienvenida" icon="verified_user" title="Permisos y planilla" sub="Qué datos lee Zenity y tu régimen laboral" />
+          </div>
+        </motion.section>
+
+        <motion.section className={styles.section} variants={fadeUp}>
+          <SectionHead title="Aprende y gana" />
+          <div className={styles.list}>
             <LinkRow
               tone="warning"
               to="/progreso"
@@ -49,20 +67,6 @@ export function Mas() {
               sub="Logros que te dan XP extra"
               end={progreso.porReclamar ? <Pill tone="alta">{progreso.porReclamar} por reclamar</Pill> : undefined}
             />
-            <LinkRow
-              tone="info"
-              to="/conexiones"
-              icon="link"
-              title="Conexiones"
-              sub="Bancos, Yape, Plin, APIs y archivos"
-              end={<Pill tone="neutral">{connections.length}</Pill>}
-            />
-            {FEATURES.cierreCaja && (
-              <LinkRow tone="positive" to="/cierre-caja" icon="point_of_sale" title="Cierre de caja" sub="Anota el efectivo que contaste hoy" />
-            )}
-            <LinkRow tone="violet" to="/personal" icon="person" title="Gasto personal" sub="Lo que sacaste del negocio para ti" />
-            <LinkRow tone="info" to="/conciliacion?subir=1" icon="upload_file" title="Subir extracto del banco" sub="Excel o CSV de tu banca por internet" />
-            <LinkRow tone="violet" to="/chat" icon="auto_awesome" title="Pregúntale a Zenity" sub="Respuestas con los números de tu negocio" />
           </div>
         </motion.section>
 

@@ -18,12 +18,13 @@ import { Cobrar } from './screens/Cobrar'
 import { Conciliacion } from './screens/Conciliacion'
 import { DatosEntrenamiento } from './screens/DatosEntrenamiento'
 import { Mas } from './screens/Mas'
+import { Negocio } from './screens/Negocio'
+import { Rentabilidad } from './screens/Rentabilidad'
 import { Metricas } from './screens/Metricas'
 import { Personal } from './screens/Personal'
 import { Progreso } from './screens/Progreso'
 import { Recompensas } from './screens/Recompensas'
 import { Resultados } from './screens/Resultados'
-import { Tareas } from './screens/Tareas'
 import { Tienda } from './screens/Tienda'
 import { PorRevisar } from './screens/PorRevisar'
 import { Regimen } from './screens/Regimen'
@@ -44,8 +45,8 @@ import { Sunat } from './screens/Sunat'
 import { VerifyOtp } from './screens/VerifyOtp'
 import { AppStateProvider } from './state/AppState'
 
-/** Pantallas de la primera ola que viven dentro del layout del dueño. */
-const OLA1_PATHS = ['/tareas', '/resultados', '/progreso', '/tienda', '/recompensas', '/revisar', '/revisado', '/caja', '/cobrar', '/mas', '/conciliacion', '/personal', '/regimen', '/aprende', '/datos', '/cierre-caja', '/permisos', '/metricas']
+/** Pantallas que viven dentro del layout del dueño. */
+const OLA1_PATHS = ['/negocio', '/rentabilidad', '/resultados', '/progreso', '/tienda', '/recompensas', '/revisar', '/revisado', '/caja', '/cobrar', '/mas', '/conciliacion', '/personal', '/regimen', '/aprende', '/datos', '/cierre-caja', '/permisos', '/metricas']
 
 /** Rutas que viven dentro del layout con navegación (barra lateral / inferior). */
 function isShellPath(path: string) {
@@ -108,7 +109,8 @@ function AnimatedRoutes() {
           <Route path="/conciliacion" element={<Conciliacion />} />
           <Route path="/personal" element={<Personal />} />
           <Route path="/progreso" element={<Progreso />} />
-          <Route path="/tareas" element={<Tareas />} />
+          <Route path="/negocio" element={<Negocio />} />
+          <Route path="/rentabilidad" element={<Rentabilidad />} />
           <Route path="/tienda" element={<Tienda />} />
           <Route path="/recompensas" element={<Recompensas />} />
           <Route path="/resultados" element={<Resultados />} />
@@ -126,6 +128,7 @@ function AnimatedRoutes() {
           <Route path="/negocios/nuevo" element={<AddBusiness />} />
           <Route path="/conexion/:id" element={<ConnectionDetail />} />
         </Route>
+        <Route path="/tareas" element={<Navigate to="/inicio" replace />} />
         <Route path="/movimientos" element={<Navigate to="/movimientos/todo" replace />} />
         <Route path="/sunat" element={<Navigate to="/sunat/balance" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

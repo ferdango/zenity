@@ -3,7 +3,9 @@ import { useMemo } from 'react'
 import { HOY } from '../config/demo'
 import { proyectarCaja } from '../domain/cashflow'
 import { estadoCierres, eventoEfectivo } from '../domain/cierres'
-import { porCobrar, totalCobranzas } from '../domain/collections'
+import { cobrosDetectados, porCobrar, totalCobranzas } from '../domain/collections'
+import { consejos } from '../domain/consejos'
+import { rentabilidad } from '../domain/rentabilidad'
 import { decisionDeLaSemana, lunesDe, type TipoDecision } from '../domain/decision'
 import { type Analysis, resumenMes } from '../domain/engine'
 import { cambiosDelNegocio, type EntradaIndicadores, indicadores } from '../domain/indicadores'
@@ -16,7 +18,7 @@ import { resumenSunat } from '../domain/sunat'
 import { avisoLimite, datosSimulador } from '../domain/taxSimulator'
 import type { CashEvent, PromesaPago } from '../domain/types'
 import { useApp } from './context'
-import { analysisFor, type DemoState, ESTADO_INICIAL, useDemoState } from './demoStore'
+import { analysisFor, type DemoState, ESTADO_INICIAL, inicioCompleto, useDemoState } from './demoStore'
 
 export interface Zen {
   demo: DemoState
@@ -233,4 +235,43 @@ export function useResultados() {
 export function useGananciaHoy() {
   const { a } = useZen()
   return useMemo(() => (a ? gananciaDeHoy(a, HOY) : null), [a])
+}
+
+/** Qué operación deja más utilidad y qué gasto hace perder más (últimos 90 días). */
+export function useRentabilidad() {
+  const { a } = useZen()
+  return useMemo(() => (a ? rentabilidad(a, HOY) : null), [a])
+}
+
+/**
+ * Zenity como consejero: lo que conviene atender hoy, lo que se puede prevenir y las oportunidades
+ * para ganar más, cada uno con su dato y sus opciones. El tema de la decisión de la semana no se repite.
+ */
+export function useConsejos() {
+  const { a, demo } = useZen()
+  const caja = useCaja(60)
+  const cobranzas = useCobranzas()
+  const resultados = useResultados()
+  const ganancia = useGananciaHoy()
+  const r = useRentabilidad()
+  const d = useDecision()
+  return useMemo(() => {
+    if (!a || !caja) return null
+    const lista = consejos({
+      hoy: HOY,
+      caja,
+      cobranzas,
+      cobrosPorConfirmar: cobrosDetectados(a, HOY, demo.confirmados).porConfirmar.length,
+      porRevisar: a.porRevisar.length,
+      sunat: resumenSunat(a, HOY),
+      ganancia,
+      resultados,
+      gastoPersonalMes: personalesDelMes(a, HOY.slice(0, 7)).reduce((s, m) => s + Math.abs(m.monto), 0),
+      sueldoDueno: a.business.sueldoDueno ?? null,
+      configPendiente: !inicioCompleto(demo, a.business.id),
+      rentabilidad: r,
+    })
+    const temaDecision = d && !d.tomada ? d.decision.tipo : null
+    return temaDecision ? lista.filter((c) => c.tema !== temaDecision) : lista
+  }, [a, demo, caja, cobranzas, resultados, ganancia, r, d])
 }

@@ -64,7 +64,7 @@ export function Progreso() {
   return (
     <div className="z-page" style={{ '--destello': SPARK_MASK } as CSSProperties}>
       <BrandPattern />
-      <TopBar title="Tu camino" subtitle={businessName(business)} />
+      <TopBar title="Aprende" subtitle={`Tu camino · ${businessName(business)}`} hideBack />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.06)} initial="hidden" animate="show">
         <motion.section className={styles.resumen} variants={fadeUp}>
           <div className={styles.nivelFila}>

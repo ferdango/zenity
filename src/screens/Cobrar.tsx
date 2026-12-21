@@ -42,7 +42,7 @@ export function Cobrar() {
   if (!a || !detectados) {
     return (
       <div className="z-page">
-        <TopBar title="Cobrar" subtitle={businessName(business)} />
+        <TopBar title="Cobros" subtitle={businessName(business)} backTo="/negocio" />
         <div className="z-container z-gutter">
           <NoDemoData feature="La cobranza" />
         </div>
@@ -85,7 +85,7 @@ export function Cobrar() {
 
   return (
     <div className="z-page">
-      <TopBar title="Cobrar" subtitle={businessName(business)} hideBack />
+      <TopBar title="Cobros" subtitle={businessName(business)} backTo="/negocio" />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
         <motion.section className={styles.hero} variants={fadeUp} aria-live="polite">
           <span className={styles.heroLabel}>Te deben</span>

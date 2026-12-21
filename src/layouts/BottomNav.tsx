@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { Icon } from '../components/Icon'
 import { Spark } from '../components/Spark'
 import { ease, spring } from '../lib/motion'
-import { useCobranzas, useZen } from '../state/useZen'
+import { useConsejos } from '../state/useZen'
 import styles from './BottomNav.module.css'
 import { BOTTOM_NAV, showsBottomNav } from './nav'
 
@@ -15,10 +15,9 @@ import { BOTTOM_NAV, showsBottomNav } from './nav'
 export function BottomNav() {
   const { pathname } = useLocation()
   const visible = showsBottomNav(pathname)
-  const { a } = useZen()
-  const cobranzas = useCobranzas()
-  // Tareas pendientes: movimientos por revisar y cobros vencidos
-  const pendientes = (a?.porRevisar.length ?? 0) + cobranzas.filter((c) => c.diasVencidos > 0).length
+  const consejos = useConsejos()
+  // Lo que Zenity aconseja atender hoy (sin contar las buenas noticias)
+  const pendientes = consejos?.filter((c) => c.momento === 'ahora' && c.tono !== 'bien').length ?? 0
 
   return createPortal(
     <AnimatePresence>
@@ -32,7 +31,7 @@ export function BottomNav() {
           <nav className={styles.nav} aria-label="Navegación principal">
             {BOTTOM_NAV.map((item) => {
               const active = item.match(pathname)
-              const count = item.id === 'tareas' ? pendientes : 0
+              const count = item.id === 'inicio' ? pendientes : 0
               return (
                 <Link
                   key={item.id}

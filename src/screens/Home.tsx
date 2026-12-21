@@ -3,51 +3,42 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BusinessSwitcher } from '../components/Business'
 import { Button } from '../components/Button'
-import { AccountCard } from '../components/Cards'
 import { Icon } from '../components/Icon'
 import { IconButton } from '../components/IconButton'
 import { InsightList, SectionHeader } from '../components/Insights'
-import { SummaryTile } from '../components/Metrics'
-import { PeriodPicker } from '../components/PeriodPicker'
 import { Spark } from '../components/Spark'
 import { Tour } from '../components/Tour'
 import { Money } from '../components/zen'
-import { Avance } from '../components/zen/Avance'
-import { AlertaCaja, ConfigurarZenity, LeccionInicio } from '../components/zen/Inicio'
-import { SunatMes } from '../components/zen/SunatMes'
+import { Consejero } from '../components/zen/Consejos'
 import { OrigenSaldo } from '../components/zen/OrigenSaldo'
 import { HOY } from '../config/demo'
 import { businessName } from '../data/businesses'
 import { movementInsights } from '../data/insights'
-import { formatDue, sirePeriod, totalAPagar, vencimiento } from '../data/sire'
-import { getPeriod, getTransactions, periodLabel, variation } from '../data/selectors'
+import { getPeriod, getTransactions, periodLabel } from '../data/selectors'
 import { TOUR_STEPS } from '../data/tour'
 import { FEATURES } from '../lib/features'
-import { MONTHS } from '../lib/format'
 import { GREETING, getDayPart } from '../lib/greeting'
 import { ease, fadeUp, staggerContainer } from '../lib/motion'
 import { useMediaQuery } from '../lib/useMediaQuery'
-import { useSire } from '../lib/useSire'
 import { track } from '../lib/analytics'
 import { formatMoney } from '../lib/format'
 import { useApp } from '../state/context'
 import { useAvisos } from '../state/useAvisos'
 import { saldoReal } from '../state/useConexiones'
-import { useResultados, useZen, useGananciaHoy } from '../state/useZen'
-import { fmtDiaMes, fmtFecha } from '../domain/util'
-import { UtilidadBrutaSheet } from '../components/zen/UtilidadBrutaSheet'
+import { useZen, useGananciaHoy } from '../state/useZen'
+import { fmtFecha } from '../domain/util'
 import { ChatPanel } from './Chat'
 import styles from './Home.module.css'
 
 /** Desde este ancho el Inicio muestra el chat a la derecha (en móvil no cambia nada). */
 const CHAT_PANEL_QUERY = '(min-width: 1180px)'
 
-/** Acciones rápidas del dueño (lo que no está en la barra inferior). */
+/** Acciones rápidas del dueño: preguntar, ver dónde gana y darle más datos a Zenity. */
 const ACCIONES = [
-  { to: '/conexiones/nueva', icon: 'add_link', label: 'Conectar', tone: 'qViolet' },
-  { to: '/conciliacion?subir=1', icon: 'upload_file', label: 'Extracto', tone: 'qBlue' },
   { to: '/chat', icon: 'spark', label: 'Pregúntale', tone: 'qMagenta' },
-  { to: '/mas', icon: 'more_horiz', label: 'Más', tone: 'qGray' },
+  { to: '/rentabilidad', icon: 'emoji_events', label: 'Dónde gano', tone: 'qViolet' },
+  { to: '/conciliacion?subir=1', icon: 'upload_file', label: 'Extracto', tone: 'qBlue' },
+  { to: '/conexiones/nueva', icon: 'add_link', label: 'Conectar', tone: 'qGray' },
 ] as const
 
 function useScrolled() {
@@ -84,65 +75,6 @@ function useOnBand(band: RefObject<HTMLElement | null>, enabled: boolean) {
   return enabled && onBand
 }
 
-function Carousel() {
-  const { connections } = useApp()
-  const ref = useRef<HTMLDivElement>(null)
-  const [active, setActive] = useState(0)
-
-  const onScroll = () => {
-    const el = ref.current
-    if (!el) return
-    const card = el.firstElementChild as HTMLElement | null
-    const step = (card?.offsetWidth ?? 214) + 10
-    setActive(Math.min(connections.length - 1, Math.round(el.scrollLeft / step)))
-  }
-
-  const goTo = (index: number) => {
-    const el = ref.current
-    const card = el?.children[index] as HTMLElement | undefined
-    if (el && card) el.scrollTo({ left: card.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft), behavior: 'smooth' })
-  }
-
-  return (
-    <div className={styles.carouselWrap}>
-      <motion.div
-        ref={ref}
-        className={`${styles.carousel} no-scrollbar`}
-        onScroll={onScroll}
-        variants={staggerContainer(0.07, 0.15)}
-        initial="hidden"
-        animate="show"
-        aria-label="Tus cuentas"
-      >
-        {connections.map((c) => (
-          <motion.div
-            key={c.id}
-            variants={{
-              hidden: { opacity: 0, x: 40, scale: 0.95 },
-              show: { opacity: 1, x: 0, scale: 1, transition: { duration: 0.6, ease: ease.decelerate } },
-            }}
-            style={{ scrollSnapAlign: 'start', flexShrink: 0 }}
-          >
-            <AccountCard connection={c} />
-          </motion.div>
-        ))}
-      </motion.div>
-      <div className={styles.dots} role="tablist" aria-label="Cuentas">
-        {connections.map((c, i) => (
-          <button
-            key={c.id}
-            type="button"
-            className={styles.dotButton}
-            aria-current={i === active}
-            aria-label={`Ir a ${c.name}`}
-            onClick={() => goTo(i)}
-          />
-        ))}
-      </div>
-    </div>
-  )
-}
-
 /** Inicio / billetera (Figma: Home). */
 export function Home() {
   const navigate = useNavigate()
@@ -166,21 +98,14 @@ export function Home() {
   // Saldo de la banda violeta: el de la cuenta BCP (demo) o, si no hay, el de las conexiones
   const { a } = useZen()
   const saldoInicio = a ? { saldo: a.saldoActual, fecha: fmtFecha(HOY) } : null
-  // Utilidad bruta del mes en curso (lo que va del mes, del estado de resultados); si aún no hay, el último cerrado
-  const resultados = useResultados()
-  const utilidadMes = resultados.find((e) => e.enCurso) ?? [...resultados].reverse().find((e) => !e.enCurso) ?? null
-  const [ayudaBruta, setAyudaBruta] = useState(false)
   // En escritorio, el chat «Pregúntale a Zenity» vive a la derecha del Inicio
   const chatPanel = useMediaQuery(CHAT_PANEL_QUERY)
   const bandRef = useRef<HTMLElement>(null)
   const onBand = useOnBand(bandRef, useMediaQuery('(max-width: 1023.98px)'))
   const avisos = useAvisos()
-  const sire = useSire()
-  const taxPeriod = sirePeriod(sire, periodKey)
   const period = getPeriod(ledger, periodKey)
   const month = periodLabel(period)
   const greeting = GREETING[getDayPart()]
-  const neto = Math.round((period.ingresos - period.egresos) * 100) / 100
   const name = businessName(business)
   // Saldo real: solo las cuentas (los canales de venta ya se abonaron en ellas)
   const saldoConexiones = saldoReal(connections)
@@ -225,81 +150,6 @@ export function Home() {
     track('reporte_abierto')
     navigate('/resumen')
   }
-
-  // Las preguntas del dueño, de un vistazo: cuánto entró, cuánto salió y cuánto queda
-  const tiles = (
-    <motion.div
-      className={styles.tiles}
-      variants={staggerContainer(0.07)}
-      data-tour="summary"
-      role="group"
-      aria-label={`${name} de un vistazo`}
-    >
-      <motion.div variants={fadeUp}>
-        <SummaryTile
-          kind="income"
-          label="Ingresos"
-          value={period.ingresos}
-          caption={`Entró en ${month.toLowerCase()}`}
-          to="/movimientos/ingresos"
-          delta={variation(ledger, periodKey, 'ingresos')}
-        />
-      </motion.div>
-      <motion.div variants={fadeUp}>
-        <SummaryTile
-          kind="expense"
-          label="Egresos"
-          value={period.egresos}
-          caption={`Salió en ${month.toLowerCase()}`}
-          to="/movimientos/egresos"
-          delta={variation(ledger, periodKey, 'egresos')}
-        />
-      </motion.div>
-      <motion.div variants={fadeUp} className={styles.tileWide}>
-        {/* La utilidad real sale del estado de resultados (sin IGV ni retiros); entró menos salió es solo el flujo */}
-        {utilidadMes ? (
-          <SummaryTile
-            kind="total"
-            label={utilidadMes.enCurso ? `Utilidad bruta del mes · al ${fmtDiaMes(HOY)}` : `Utilidad bruta de ${MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase()}`}
-            value={utilidadMes.utilidadBruta}
-            caption="Ventas menos el costo de la mercadería vendida"
-            help={{ label: '¿Qué es la utilidad bruta?', onClick: () => setAyudaBruta(true) }}
-            to="/resultados"
-            status={utilidadMes.margenBruto === null ? undefined : { label: `Margen bruto ${Math.round(utilidadMes.margenBruto * 100)}%`, negative: utilidadMes.utilidadBruta < 0 }}
-          />
-        ) : null}
-        {utilidadMes ? (
-          <UtilidadBrutaSheet
-            open={ayudaBruta}
-            onClose={() => setAyudaBruta(false)}
-            mes={MONTHS[Number(utilidadMes.mes.slice(5, 7)) - 1].toLowerCase()}
-            ventas={utilidadMes.ventas.total}
-            costo={utilidadMes.costoVentas}
-            utilidadBruta={utilidadMes.utilidadBruta}
-          />
-        ) : (
-          <SummaryTile
-            kind="total"
-            label="Flujo del mes"
-            value={neto}
-            caption={`Entró menos salió en ${month.toLowerCase()}`}
-            to="/movimientos/todo"
-          />
-        )}
-      </motion.div>
-      {FEATURES.sunatSire && (
-        <motion.div variants={fadeUp}>
-          <SummaryTile
-            kind="tax"
-            label="Impuestos SUNAT"
-            value={totalAPagar(taxPeriod, sire.regimen)}
-            caption={`IGV + Renta · vence el ${formatDue(vencimiento(taxPeriod.key, business.ruc))}`}
-            to="/sunat/impuestos"
-          />
-        </motion.div>
-      )}
-    </motion.div>
-  )
 
   return (
     <div className={`z-page ${styles.home}`} data-chat={chatPanel || undefined}>
@@ -382,11 +232,6 @@ export function Home() {
               ))}
             </motion.nav>
 
-            {/* 2 · El riesgo que viene: la alerta de caja */}
-            <div className={styles.bloque}>
-              <AlertaCaja />
-            </div>
-
             {/* Sin cuentas conectadas, lo primero es conectar una */}
             {ledger.empty && (
               <motion.div variants={fadeUp} className={styles.emptyWrap} data-tour="accounts">
@@ -395,7 +240,7 @@ export function Home() {
                     <Icon name="add_card" size={28} />
                   </span>
                   <h2 className={styles.emptyTitle}>Conecta la primera cuenta de {name}</h2>
-                  <p className={styles.emptyText}>Bancos, billeteras, APIs o archivos. Aquí solo verás los movimientos de este RUC.</p>
+                  <p className={styles.emptyText}>Bancos, billeteras, APIs o archivos. Con tus datos te aviso qué atender, qué prevenir y dónde ganar más.</p>
                   <Button size="lg" icon="add" to="/conexiones/nueva" data-tour="add-account">
                     Conectar cuenta
                   </Button>
@@ -403,49 +248,9 @@ export function Home() {
               </motion.div>
             )}
 
-            {FEATURES.inicioClasico && (
-              <motion.div className={styles.period} variants={fadeUp}>
-                <div data-tour="period">
-                  <PeriodPicker />
-                </div>
-              </motion.div>
-            )}
-
-            {/* 3 · Cómo le va al negocio este mes */}
-            {!ledger.empty && (
-              <motion.h2 className={styles.monthTitle} variants={fadeUp}>
-                Cómo te va en {month.toLowerCase()}
-              </motion.h2>
-            )}
-            {tiles}
-
-            {/* 4 · Tu avance y 5 · lo que hay que pagar a SUNAT (la decisión de la semana vive en «Tareas») */}
+            {/* Zenity consejero: la decisión de la semana y los consejos de hoy */}
             <div className={styles.bloque}>
-              <Avance />
-              <SunatMes />
-            </div>
-
-            {/* 6 · Dónde está la plata */}
-            {!ledger.empty && (
-              <>
-                <motion.h2 className={styles.monthTitle} variants={fadeUp}>
-                  Tus cuentas y canales de venta
-                </motion.h2>
-                <motion.div variants={fadeUp} data-tour="accounts">
-                  <Carousel />
-                </motion.div>
-                <motion.div variants={fadeUp} style={{ display: 'grid' }}>
-                  <Button variant="tonal" size="lg" icon="link" className={styles.addButton} to="/conexiones" data-tour="add-account">
-                    Ver y agregar conexiones
-                  </Button>
-                </motion.div>
-              </>
-            )}
-
-            {/* 7 · Configuración y la lección del día */}
-            <div className={styles.bloque}>
-              <ConfigurarZenity />
-              <LeccionInicio />
+              <Consejero />
             </div>
           </motion.div>
 

@@ -50,7 +50,7 @@ export function Resultados() {
   if (!a || !historico.length) {
     return (
       <div className="z-page">
-        <TopBar title="Estado de resultados" subtitle={businessName(business)} />
+        <TopBar title="Estado de resultados" subtitle={businessName(business)} backTo="/negocio" />
         <div className="z-container" style={{ padding: '0 var(--z-gutter)' }}>
           <NoDemoData feature="El estado de resultados" />
         </div>
@@ -70,7 +70,7 @@ export function Resultados() {
 
   return (
     <div className="z-page" ref={arriba}>
-      <TopBar title="Estado de resultados" subtitle={businessName(business)} />
+      <TopBar title="Estado de resultados" subtitle={businessName(business)} backTo="/negocio" />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
         <motion.div ref={chips} className={styles.meses} variants={fadeUp} role="tablist" aria-label="Mes">
           {[...historico].reverse().map((h) => (
