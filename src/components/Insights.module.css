@@ -129,12 +129,81 @@
   scroll-padding-inline: var(--z-gutter);
 }
 
+.quickWrap {
+  position: relative;
+  min-width: 0;
+}
+
+.quick:focus-visible {
+  outline: 2px solid var(--z-primary);
+  outline-offset: 2px;
+}
+
+/* Arrastrando con el mouse: sin imán ni selección de texto */
+.quick[data-dragging] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quick {
+    cursor: grab;
+  }
+}
+
+/* Flechas: solo con mouse (en el celular se desliza con el dedo) */
+.quickArrow {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quickArrow {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-top: -20px;
+    border: 1px solid var(--z-outline-variant);
+    border-radius: 50%;
+    background: var(--z-surface);
+    color: var(--z-on-surface);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+    cursor: pointer;
+  }
+
+  .quickArrow:hover {
+    background: var(--z-surface-container-high, var(--z-surface));
+  }
+
+  .quickArrow:focus-visible {
+    outline: 2px solid var(--z-primary);
+    outline-offset: 2px;
+  }
+
+  .quickPrev {
+    left: 4px;
+  }
+
+  .quickPrev :global(.z-icon) {
+    transform: rotate(180deg);
+  }
+
+  .quickNext {
+    right: 4px;
+  }
+}
+
 .quickCard {
   scroll-snap-align: start;
   flex: 0 0 auto;
   display: grid;
   gap: 4px;
-  width: 168px;
+  /* En celulares angostos asoma la siguiente tarjeta: se nota que hay más */
+  width: min(168px, 41vw);
   padding: 14px 16px;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);

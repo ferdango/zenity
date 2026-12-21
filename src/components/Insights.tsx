@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { Insight } from '../data/mock'
 import { cn } from '../lib/cn'
 import { fadeUp, staggerContainer } from '../lib/motion'
+import { useDragScroll } from '../lib/useDragScroll'
 import { RichTextView, SkeletonLines } from './AiText'
 import { BrandAvatar } from './Avatars'
 import { Icon } from './Icon'
@@ -137,24 +138,41 @@ export interface QuickInsight {
 
 /** Carrusel de insights cortos (notas del Figma: fuente principal, variación, etc.). */
 export function QuickInsights({ items }: { items: QuickInsight[] }) {
+  const { ref, canPrev, canNext, scrollPage } = useDragScroll<HTMLDivElement>()
   return (
-    <motion.div
-      className={cn(styles.quick, 'no-scrollbar')}
-      variants={staggerContainer(0.06)}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true }}
-    >
-      {items.map((item) => (
-        <motion.div key={item.id} className={cn(styles.quickCard, item.warning && styles.warning)} variants={fadeUp}>
-          <span className={styles.quickLabel}>
-            <Icon name={item.icon} size={16} />
-            {item.label}
-          </span>
-          <span className={styles.quickValue}>{item.value}</span>
-          {item.hint && <span className={styles.quickHint}>{item.hint}</span>}
-        </motion.div>
-      ))}
-    </motion.div>
+    <div className={styles.quickWrap}>
+      <motion.div
+        ref={ref}
+        className={cn(styles.quick, 'no-scrollbar')}
+        variants={staggerContainer(0.06)}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true }}
+        role="region"
+        aria-label="Datos rápidos"
+        tabIndex={0}
+      >
+        {items.map((item) => (
+          <motion.div key={item.id} className={cn(styles.quickCard, item.warning && styles.warning)} variants={fadeUp}>
+            <span className={styles.quickLabel}>
+              <Icon name={item.icon} size={16} />
+              {item.label}
+            </span>
+            <span className={styles.quickValue}>{item.value}</span>
+            {item.hint && <span className={styles.quickHint}>{item.hint}</span>}
+          </motion.div>
+        ))}
+      </motion.div>
+      {canPrev && (
+        <button type="button" className={cn(styles.quickArrow, styles.quickPrev)} onClick={() => scrollPage(-1)} aria-label="Ver anteriores">
+          <Icon name="chevron_right" size={20} />
+        </button>
+      )}
+      {canNext && (
+        <button type="button" className={cn(styles.quickArrow, styles.quickNext)} onClick={() => scrollPage(1)} aria-label="Ver más">
+          <Icon name="chevron_right" size={20} />
+        </button>
+      )}
+    </div>
   )
 }
