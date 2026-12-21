@@ -122,17 +122,17 @@ function Resumen({ e, anterior }: { e: EstadoResultados; anterior: EstadoResulta
   return (
     <section className={styles.hero} aria-live="polite">
       <span className={styles.heroLabel}>
-        Utilidad de {nombreMes(e.mes)}
-        {e.enCurso ? ' (en curso)' : ''}
+        {e.utilidadNeta >= 0 ? 'Lo que ganaste' : 'Lo que perdiste'} en {nombreMes(e.mes)}
+        {e.enCurso ? ' (hasta hoy)' : ''}
       </span>
       <Money animated value={e.utilidadNeta} className={styles.heroAmount} />
       <p className={styles.heroFrase}>
         {e.ventas.total <= 0
           ? 'Este mes no hay ventas registradas.'
           : gano
-            ? `De cada S/ 100 que vendiste, te quedaron S/ ${Math.round((e.margenNeto ?? 0) * 100)}.`
-            : `Gastaste ${redondo(-e.utilidadNeta)} más de lo que te dejaron tus ventas.`}
-        {e.enCurso ? ' El mes aún no termina: faltan pagos como la planilla.' : ''}
+            ? `Vendiste ${redondo(e.ventas.total)} sin IGV y, después de pagar todo, te quedaron S/ ${Math.round((e.margenNeto ?? 0) * 100)} de cada S/ 100.`
+            : `Vendiste ${redondo(e.ventas.total)} sin IGV, pero tus costos y gastos fueron ${redondo(-e.utilidadNeta)} más.`}
+        {e.enCurso ? ' El mes aún no termina: faltan pagos como la planilla, así que la cifra puede bajar.' : ''}
       </p>
       {diferencia !== null && anterior && (
         <span className={styles.heroPill} data-sube={diferencia >= 0 || undefined}>
@@ -158,14 +158,14 @@ function Cascada({ e, nrus }: { e: EstadoResultados; nrus: boolean }) {
       tipo: 'base',
       nota: e.ventas.sinComprobante > 0 ? `${redondo(e.ventas.conComprobante)} con comprobante · ${redondo(e.ventas.sinComprobante)} sin comprobante` : 'Todas con comprobante',
     },
-    { signo: '−', label: 'Costo de lo que vendiste', monto: e.costoVentas, tipo: 'resta', nota: 'Mercadería e insumos' },
-    { signo: '=', label: 'Utilidad bruta', monto: e.utilidadBruta, tipo: 'subtotal', nota: `Margen ${pct(e.margenBruto)}` },
+    { signo: '−', label: 'Lo que te costó lo que vendiste', monto: e.costoVentas, tipo: 'resta', nota: 'Mercadería e insumos' },
+    { signo: '=', label: 'Lo que te queda de vender (utilidad bruta)', monto: e.utilidadBruta, tipo: 'subtotal', nota: `S/ ${Math.round((e.margenBruto ?? 0) * 100)} de cada S/ 100` },
     'gastos',
-    { signo: '=', label: 'Utilidad operativa', monto: e.utilidadOperativa, tipo: 'subtotal' },
+    { signo: '=', label: 'Después de tus gastos (utilidad operativa)', monto: e.utilidadOperativa, tipo: 'subtotal' },
     ...(e.otrosIngresos > 0 ? [{ signo: '+', label: 'Otros ingresos', monto: e.otrosIngresos, tipo: 'suma' } as Fila] : []),
     ...(e.gastosFinancieros > 0 ? [{ signo: '−', label: 'Comisiones bancarias', monto: e.gastosFinancieros, tipo: 'resta' } as Fila] : []),
     { signo: '−', label: nrus ? 'Cuota del Nuevo RUS' : 'Impuesto a la renta (pago a cuenta)', monto: e.impuestoRenta, tipo: 'resta' },
-    { signo: '=', label: 'Utilidad neta', monto: e.utilidadNeta, tipo: 'total', nota: `Margen ${pct(e.margenNeto)}` },
+    { signo: '=', label: e.utilidadNeta >= 0 ? 'Lo que ganaste (utilidad neta)' : 'Lo que perdiste (utilidad neta)', monto: e.utilidadNeta, tipo: 'total', nota: `S/ ${Math.round((e.margenNeto ?? 0) * 100)} de cada S/ 100` },
   ]
 
   const fila = (f: Fila) => (
@@ -320,8 +320,8 @@ function Historico({ historico, elegido, onElegir, negocio }: { historico: Estad
         <div className={styles.tablaFila} role="row" data-cabecera="">
           <span role="columnheader">Mes</span>
           <span role="columnheader">Ventas</span>
-          <span role="columnheader">Utilidad</span>
-          <span role="columnheader">Margen</span>
+          <span role="columnheader">Ganaste</span>
+          <span role="columnheader">De S/ 100</span>
         </div>
         {[...historico].reverse().map((e) => (
           <button key={e.mes} type="button" role="row" className={styles.tablaFila} data-elegido={e.mes === elegido || undefined} onClick={() => onElegir(e.mes)}>

@@ -64,6 +64,8 @@ export interface GastoAnalizado {
 }
 
 export interface Rentabilidad {
+  /** Días que mira el análisis (30 o 90) */
+  dias: number
   desde: string
   hasta: string
   ventas: number
@@ -113,8 +115,8 @@ function tasaRenta(regimen: string): number {
   return 0
 }
 
-export function rentabilidad(a: Analysis, hoy: string): Rentabilidad {
-  const desde = addDays(hoy, -DIAS + 1)
+export function rentabilidad(a: Analysis, hoy: string, dias: number = DIAS): Rentabilidad {
+  const desde = addDays(hoy, -dias + 1)
   const enPeriodo = (fecha: string) => fecha.slice(0, 10) >= desde && fecha.slice(0, 10) <= hoy
   const regimen = a.business.regimenTributario
   const conIgv = regimen !== 'NRUS'
@@ -271,6 +273,7 @@ export function rentabilidad(a: Analysis, hoy: string): Rentabilidad {
   const pierde = [...lista].sort((x, y) => y.perdida - x.perdida)[0]
 
   return {
+    dias,
     desde,
     hasta: hoy,
     ventas: totalVentas,

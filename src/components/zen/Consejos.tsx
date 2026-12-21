@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { type Consejo, resumenConsejero } from '../../domain/consejos'
+import type { Rentabilidad } from '../../domain/rentabilidad'
 import { fmtSolesCorto } from '../../domain/util'
 import { FEATURES } from '../../lib/features'
 import { fadeUp } from '../../lib/motion'
@@ -99,9 +100,10 @@ export function Consejero() {
   )
 }
 
-/** Resumen de «¿Dónde ganas y dónde pierdes?» para Mi negocio. */
-export function DondeGanasResumen() {
-  const r = useRentabilidad()
+/** Resumen de «¿Dónde ganas y dónde pierdes?» para Mi negocio (o el periodo que se le pase). */
+export function DondeGanasResumen({ datos }: { datos?: Rentabilidad | null }) {
+  const propio = useRentabilidad()
+  const r = datos ?? propio
   if (!r?.mejorOperacion) return null
   const pierde = r.gastoQueMasPierde
   const pesa = r.gastoQueMasPesa
@@ -110,11 +112,11 @@ export function DondeGanasResumen() {
       <Link to="/rentabilidad" className={styles.duoItem} data-tono="bien" data-ripple="">
         <span className={styles.duoKicker}>
           <Icon name="emoji_events" size={16} fill />
-          Más utilidad te deja
+          Más ganancia te deja
         </span>
         <span className={styles.duoTitulo}>{r.mejorOperacion.label}</span>
         <span className={styles.duoDato}>
-          <Money value={r.mejorOperacion.utilidad} /> de utilidad en 90 días
+          Te dejó <Money value={r.mejorOperacion.utilidad} /> en {r.dias} días
         </span>
       </Link>
       <Link to="/rentabilidad" className={styles.duoItem} data-tono="atencion" data-ripple="">
@@ -126,7 +128,7 @@ export function DondeGanasResumen() {
         <span className={styles.duoDato}>
           {pierde ? (
             <>
-              Perdiste <Money value={pierde.perdida} /> en 90 días
+              Perdiste <Money value={pierde.perdida} /> en {r.dias} días
             </>
           ) : pesa ? (
             `S/ ${Math.round(pesa.por100)} de cada S/ 100 vendidos`

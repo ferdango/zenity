@@ -1,4 +1,6 @@
 import { motion } from 'motion/react'
+import { useState } from 'react'
+import { SegmentedTabs } from '../components/SegmentedTabs'
 import { TopBar } from '../components/TopBar'
 import { Icon } from '../components/Icon'
 import { Money, NoDemoData, SectionHead } from '../components/zen'
@@ -17,13 +19,30 @@ import { useRentabilidad } from '../state/useZen'
  */
 export function Rentabilidad() {
   const { business } = useApp()
-  const r = useRentabilidad()
+  const [dias, setDias] = useState<30 | 90>(90)
+  const r = useRentabilidad(dias)
+  // Filtro de periodo: el último mes para ver lo reciente; 3 meses para una tendencia que no dependa de una semana rara
+  const filtro = (
+    <motion.div variants={fadeUp}>
+      <SegmentedTabs<'30' | '90'>
+        label="Periodo"
+        stretch
+        value={String(dias) as '30' | '90'}
+        onChange={(v) => setDias(Number(v) as 30 | 90)}
+        tabs={[
+          { id: '30', label: 'Últimos 30 días' },
+          { id: '90', label: 'Últimos 3 meses' },
+        ]}
+      />
+    </motion.div>
+  )
 
   if (!r || !r.operaciones.length) {
     return (
       <div className="z-page">
         <TopBar title="Dónde ganas y pierdes" subtitle={businessName(business)} backTo="/negocio" />
         <div className={`z-container ${styles.page}`}>
+          {r && filtro}
           <NoDemoData feature="Dónde ganas y dónde pierdes" />
         </div>
       </div>
@@ -38,11 +57,12 @@ export function Rentabilidad() {
     <div className="z-page">
       <TopBar title="Dónde ganas y pierdes" subtitle={`${businessName(business)} · del ${fmtDiaMes(r.desde)} al ${fmtDiaMes(r.hasta)}`} backTo="/negocio" />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
-        <DondeGanasResumen />
+        {filtro}
+        <DondeGanasResumen datos={r} />
 
         {/* 1 · Qué operación te deja más utilidad */}
         <motion.section className={styles.section} variants={fadeUp} aria-labelledby="ops-titulo">
-          <SectionHead title="¿Qué te deja más utilidad?" />
+          <SectionHead title="¿Qué venta te deja más?" />
           <div className={c.barras}>
             {r.operaciones.map((o) => (
               <div key={o.id} className={c.barra}>
@@ -65,9 +85,9 @@ export function Rentabilidad() {
                   <div className={c.fill} data-tono={o.id === r.mejorOperacion?.id ? 'mejor' : undefined} style={{ width: `${Math.max(2, (o.utilidad / maxUtilidad) * 100)}%` }} />
                 </div>
                 <span className={c.motivo}>
-                  {o.id === r.mejorOperacion?.id && <span className={c.badge}>La que más utilidad te deja</span>}
-                  {o.id === r.mejorPor100?.id && <span className={c.badge}>La que más te deja por venta</span>}
-                  {o.id === r.peorPor100?.id && <span className={c.badgeWarn}>La que menos te deja por venta</span>}
+                  {o.id === r.mejorOperacion?.id && <span className={c.badge}>Más ganancia en total</span>}
+                  {o.id === r.mejorPor100?.id && <span className={c.badge}>Más te deja por cada S/ 100</span>}
+                  {o.id === r.peorPor100?.id && <span className={c.badgeWarn}>Menos te deja por cada S/ 100</span>}
                   {o.detalleCostos}
                 </span>
               </div>
@@ -139,8 +159,8 @@ export function Rentabilidad() {
         <p className={styles.nota}>
           <Icon name="info" size={18} />
           <span>
-            Cómo lo calculo: a cada forma de vender le resto el costo de la mercadería (tu margen bruto de estos 90 días
-            {r.margen !== null ? `, ${Math.round(r.margen * 100)}%` : ''}), la comisión del POS y el costo de esperar los cobros al crédito. Cuando conectes tu sistema de ventas con productos, te diré qué producto te deja más.
+            Cómo lo calculo: tomo tus {r.operaciones.reduce((s, o) => s + o.operaciones, 0)} ventas del {fmtDiaMes(r.desde)} al {fmtDiaMes(r.hasta)} (<Money value={r.ventas} />, de tus comprobantes y tus cuentas). A cada una le resto lo que te costó la mercadería
+            {r.margen !== null ? ` (${100 - Math.round(r.margen * 100)} de cada S/ 100, según tus compras del periodo)` : ''}, la comisión del POS y lo que te cuesta esperar los cobros al crédito. Los gastos salen de los pagos de tus cuentas. Cuando conectes tu sistema de ventas con productos, te diré qué producto te deja más.
           </span>
         </p>
       </motion.div>

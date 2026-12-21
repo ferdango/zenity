@@ -17,6 +17,12 @@
   padding-bottom: var(--z-bottom-nav);
 }
 
+/* La barra de acción fija se apoya encima de la navegación inferior, no debajo */
+.main[data-bottom-nav='true'] :global(.z-action-bar) {
+  bottom: var(--z-bottom-bar);
+  padding-bottom: 12px;
+}
+
 @media (min-width: 1024px) {
   .shell {
     grid-template-columns: var(--z-sidenav) minmax(0, 1fr);
@@ -33,5 +39,10 @@
 
   .main[data-bottom-nav='true'] {
     padding-bottom: 32px;
+  }
+
+  .main[data-bottom-nav='true'] :global(.z-action-bar) {
+    bottom: 0;
+    padding-bottom: calc(16px + var(--z-safe-bottom));
   }
 }

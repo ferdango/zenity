@@ -235,9 +235,9 @@ export function useGananciaHoy() {
 }
 
 /** Qué operación deja más utilidad y qué gasto hace perder más (últimos 90 días). */
-export function useRentabilidad() {
+export function useRentabilidad(dias = 90) {
   const { a } = useZen()
-  return useMemo(() => (a ? rentabilidad(a, HOY) : null), [a])
+  return useMemo(() => (a ? rentabilidad(a, HOY, dias) : null), [a, dias])
 }
 
 /**

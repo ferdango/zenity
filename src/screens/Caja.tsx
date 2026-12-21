@@ -10,7 +10,7 @@ import { CashChart } from '../components/zen/CashChart'
 import { LessonCard, Money, NoDemoData, Pill, SectionHead } from '../components/zen'
 import styles from '../components/zen/zen.module.css'
 import { REGIMEN_LABORAL_LABEL } from '../domain/calendar'
-import { textoAlerta, tramoBajoColchon } from '../domain/cashflow'
+import { tramoBajoColchon } from '../domain/cashflow'
 import type { CashEvent, Certeza, FuenteCaja, RegimenLaboral } from '../domain/types'
 import { addDays, diffDays, fmtDiaMes, fmtSolesCorto } from '../domain/util'
 import { HOY } from '../config/demo'
@@ -22,10 +22,13 @@ import { useApp } from '../state/context'
 import { guardarProyeccion, marcarHito, setOverride } from '../state/demoStore'
 import { useCaja, useZen } from '../state/useZen'
 
-type Horizonte = 'hoy' | 'semana' | 'mes'
+type Horizonte = 'hoy' | 'semana' | 'mes' | 'dosMeses'
 /** Días proyectados por filtro: «Hoy» mira también mañana (lo que viene). */
-const DIAS: Record<Horizonte, number> = { hoy: 1, semana: 7, mes: 30 }
-const EN_TEXTO: Record<Horizonte, string> = { hoy: 'hoy ni mañana', semana: 'la próxima semana', mes: 'el próximo mes' }
+const DIAS: Record<Horizonte, number> = { hoy: 1, semana: 7, mes: 30, dosMeses: 60 }
+const EN_TEXTO: Record<Horizonte, string> = { hoy: 'hoy ni mañana', semana: 'en los próximos 7 días', mes: 'en los próximos 30 días', dosMeses: 'en los próximos 60 días' }
+/** El filtro más corto que ya muestra el día en que la caja baja (así el aviso y el gráfico cuentan lo mismo). */
+const horizonteDe = (diasAlAviso: number | null): Horizonte =>
+  diasAlAviso === null || diasAlAviso > 60 ? 'semana' : diasAlAviso <= 7 ? 'semana' : diasAlAviso <= 30 ? 'mes' : 'dosMeses'
 
 const FUENTE_LABEL: Record<FuenteCaja, string> = {
   POR_COBRAR: 'Por cobrar',
@@ -51,14 +54,15 @@ const EVENTOS_VISIBLES = 6
 export function Caja() {
   const { business } = useApp()
   const { a } = useZen()
-  const [horizonte, setHorizonte] = useState<Horizonte>('semana')
+  // El aviso mira siempre 60 días (el mismo del Inicio); el filtro arranca en el periodo que lo muestra
+  const aviso = useCaja(60)
+  const [elegido, setHorizonte] = useState<Horizonte | null>(null)
+  const horizonte = elegido ?? horizonteDe(aviso?.alerta ? diffDays(HOY, aviso.alerta.fecha) : null)
   const dias = DIAS[horizonte]
   const [ajustes, setAjustes] = useState(false)
   const [colchon, setColchon] = useState('')
   const [verTodo, setVerTodo] = useState(false)
   const caja = useCaja(dias)
-  // El aviso y las acciones miran siempre 60 días (el mismo aviso del Inicio), aunque veas una semana
-  const aviso = useCaja(60)
   const businessId = a?.business.id
 
   // Camino de aprendizaje: «Mira tu caja de los próximos meses»
@@ -135,8 +139,9 @@ export function Caja() {
             }}
             tabs={[
               { id: 'hoy', label: 'Hoy' },
-              { id: 'semana', label: '1 semana' },
-              { id: 'mes', label: '1 mes' },
+              { id: 'semana', label: '7 días' },
+              { id: 'mes', label: '30 días' },
+              { id: 'dosMeses', label: '60 días' },
             ]}
           />
         </motion.div>
@@ -145,20 +150,30 @@ export function Caja() {
           <motion.div className={aviso.alerta.cruza === 'CERO' ? styles.bannerDanger : styles.bannerWarn} variants={fadeUp} role="alert">
             <Icon name="warning" size={22} />
             <span style={{ display: 'grid', gap: 4 }}>
-              <strong className={styles.bannerTitle}>{textoAlerta(aviso.alerta)}</strong>
-              <span>
-                {aviso.alerta.cruza === 'CERO'
-                  ? 'Te quedarías sin plata para pagar a tiempo.'
-                  : `Queda por debajo de tu colchón mínimo de ${fmtSolesCorto(Math.round(caja.colchon))} (una semana de egresos).`}
-              </span>
+              {(() => {
+                const al = aviso.alerta
+                const tramo = tramoBajoColchon(aviso.serie, aviso.colchon)
+                const empieza = tramo?.desde ?? al.fecha
+                const motivos = al.motivos.length ? ` por ${al.motivos.join(' y ')}` : ''
+                return (
+                  <>
+                    <strong className={styles.bannerTitle}>
+                      {al.cruza === 'CERO' ? 'Te quedarías sin plata' : 'Tu caja baja de tu colchón'} en {diffDays(HOY, empieza)} días, el {fmtDiaMes(empieza)}
+                    </strong>
+                    <span>
+                      Esa semana llega a {fmtSolesCorto(Math.round(al.saldo))} el {fmtDiaMes(al.fecha)}{motivos}. Tu colchón es {fmtSolesCorto(Math.round(caja.colchon))}: lo que gastas en una semana normal, para cubrir imprevistos.
+                    </span>
+                  </>
+                )
+              })()}
             </span>
           </motion.div>
         ) : (
           <motion.p className={styles.banner} variants={fadeUp}>
             <Icon name="verified" size={20} />
             <span>
-              <strong className={styles.bannerTitle}>Tu caja no baja del colchón en los próximos 2 meses</strong>
-              Mira abajo los pagos grandes que vienen.
+              <strong className={styles.bannerTitle}>En los próximos 60 días tu caja no baja de tu colchón</strong>
+              Tu colchón es {fmtSolesCorto(Math.round(caja.colchon))}: lo que gastas en una semana normal, para cubrir imprevistos.
             </span>
           </motion.p>
         )}
@@ -234,6 +249,8 @@ export function Caja() {
         <motion.div className={`${styles.card} ${styles.chartHero}`} variants={fadeUp}>
           {(() => {
             const tramo = tramoBajoColchon(caja.serie, caja.colchon)
+            // Si al final del periodo sigue bajo el colchón, no se inventa una fecha de salida
+            const sigue = tramo && tramo.hasta === caja.serie.at(-1)?.fecha
             const pesimista = Math.min(...caja.serie.map((p) => p.pesimista))
             return (
               <>
@@ -242,7 +259,15 @@ export function Caja() {
                   <span>
                     {tramo ? (
                       <>
-                        Del <strong>{fmtDiaMes(tramo.desde)}</strong> al <strong>{fmtDiaMes(tramo.hasta)}</strong> tu caja queda por debajo de tu colchón.
+                        {sigue ? (
+                          <>
+                            Desde el <strong>{fmtDiaMes(tramo.desde)}</strong> tu caja queda por debajo de tu colchón y sigue así {EN_TEXTO[horizonte].replace('en los', 'al cierre de los')}.
+                          </>
+                        ) : (
+                          <>
+                            Del <strong>{fmtDiaMes(tramo.desde)}</strong> al <strong>{fmtDiaMes(tramo.hasta)}</strong> tu caja queda por debajo de tu colchón.
+                          </>
+                        )}
                       </>
                     ) : (
                       <>Tu caja se mantiene sobre tu colchón {EN_TEXTO[horizonte]}.</>
@@ -251,7 +276,18 @@ export function Caja() {
                 </p>
                 <CashChart serie={caja.serie} colchon={caja.colchon} />
                 <p className={styles.chartNota}>
-                  Si vendes menos de lo normal, podría bajar hasta <strong>{fmtSolesCorto(Math.round(pesimista))}</strong>.
+                  {pesimista < 0 ? (
+                    <>
+                      Si te tocan semanas flojas de ventas, te faltarían <strong>{fmtSolesCorto(Math.round(-pesimista))}</strong> para cubrir tus pagos.
+                    </>
+                  ) : (
+                    <>
+                      Si te tocan semanas flojas de ventas, podría bajar hasta <strong>{fmtSolesCorto(Math.round(pesimista))}</strong>.
+                    </>
+                  )}
+                </p>
+                <p className={styles.chartNota}>
+                  Cómo lo calculo: parto de tu saldo de hoy ({fmtSolesCorto(Math.round(caja.saldoInicial))}), sumo lo que te deben con su fecha de pago y lo que vendes en un día normal (promedio de tus últimas 8 semanas), y resto tus pagos fijos, planilla e impuestos.
                 </p>
               </>
             )
@@ -272,6 +308,7 @@ export function Caja() {
               ) : undefined
             }
           />
+          <p className={styles.muted}>Sin etiqueta: ya tiene fecha y monto. «Probable» o «Incierto»: lo estimo con tu historial.</p>
           {meses.map(([mes, lista]) => (
             <div key={mes} className={styles.list}>
               <p className={styles.monthHead}>{mes}</p>
@@ -283,7 +320,7 @@ export function Caja() {
                   </span>
                   <span className={styles.rowText}>
                     <span className={styles.rowTitle}>{e.concepto}</span>
-                    <span className={styles.rowSub}>{FUENTE_LABEL[e.fuente]}</span>
+                    <span className={styles.rowSub}>{e.fuente === 'VENTAS_ESTIMADAS' ? 'Promedio de tus últimas 8 semanas' : FUENTE_LABEL[e.fuente]}</span>
                   </span>
                   <span className={styles.rowEnd}>
                     <Money value={e.monto} sign="always" className={e.monto > 0 ? styles.amountPos : undefined} />
