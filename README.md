@@ -101,6 +101,7 @@ Zenity no espera a que el usuario actúe para que sus números estén bien. Esto
 - **Color** (`src/styles/tokens.css`): noche `#140b33` y porcelana `#f4f2f7` ocupan casi todo; el violeta `#5a22d6` marca enlaces y lo activo; el champán `#e6cfa0`, los detalles. El botón principal usa `--z-action`. Sin degradados ni resplandores de color, salvo las tarjetas de bancos, que llevan los suyos.
 - **Tipografía**: Onest. Los montos y títulos grandes van en peso 300; la jerarquía la da el tamaño, no la negrita. Las cifras son tabulares en listas y proporcionales en los montos grandes (`--z-num`).
 - **Lema**: «Todo cuadra.»
+- **Íconos**: set propio en `src/lib/iconos.ts`, en trazo y relleno, que se usa con `<Icon name="…" />`. Esquinas redondeadas, una esquina de hoja más amplia y un detalle sólido. Una prueba avisa si una pantalla pide un ícono sin dibujo.
 
 ## Movimiento y detalles
 
@@ -135,7 +136,3 @@ src/
 ## Despliegue
 
 El workflow `.github/workflows/deploy.yml` compila y valida cada push y pull request. Si **GitHub Pages** está habilitado en el repositorio (*Settings → Pages → Source: GitHub Actions*), también publica la demo en cada push a `master`. El build usa rutas relativas y `HashRouter`, así que funciona desde cualquier subruta.
-
-## Créditos
-
-Íconos: [Solar](https://www.figma.com/community/file/1166831539721848736), de 480 Design, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se generan con `scripts/iconos.mjs`, que explica cómo agregar uno nuevo; se ajustó el grosor del trazo.
