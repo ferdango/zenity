@@ -252,6 +252,8 @@ export interface CashEvent {
   monto: number
   certeza: Certeza
   fuente: FuenteCaja
+  /** Categoría del gasto (solo pagos recurrentes) */
+  categoria?: string
   /** Monto del escenario pesimista (solo ventas estimadas) */
   montoPesimista?: number
 }

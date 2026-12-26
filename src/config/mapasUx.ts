@@ -585,7 +585,7 @@ export const BLUEPRINT: PasoBlueprint[] = [
     id: 'anticipa',
     titulo: 'Mira su caja',
     celdas: {
-      evidencia: 'Barras por semana y la frase «El 20/12 tu caja baja a…»',
+      evidencia: 'Barras por mes (lo que ya entró y lo estimado) y el aviso «Queda justa desde el…»',
       cliente: 'Revisa el bache y elige una opción de la decisión de la semana',
       frontstage: 'Caja 30/60/90 y Decisión de la semana',
       backstage: 'Proyecta ventas, pagos recurrentes, gratificación, CTS e impuestos y simula cada opción',
@@ -790,8 +790,8 @@ export const SITIO_RAMAS: RamaSitio[] = [
     ruta: '/caja',
     nota: 'Anticipa',
     hijos: [
-      { titulo: 'Barras por semana', tipo: 'seccion' },
-      { titulo: 'Lo que viene por mes', tipo: 'seccion' },
+      { titulo: 'Lo que entra cada mes', tipo: 'seccion' },
+      { titulo: 'Lo que viene, en totales', tipo: 'seccion' },
       { titulo: 'Régimen laboral y colchón', tipo: 'seccion' },
     ],
   },

@@ -38,6 +38,8 @@ export interface CashflowResult {
   /** Eventos con fecha, ordenados (las ventas estimadas, agrupadas por semana) */
   eventos: CashEvent[]
   serie: CashPoint[]
+  /** Lo que entra y sale cada día en el escenario base (la serie es su acumulado) */
+  flujo: Array<{ fecha: string; entra: number; sale: number }>
   minimo: CashPoint
   alerta: CashAlert | null
   acciones: CashAction[]
@@ -233,7 +235,7 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
       const f = `${mes}-${String(Math.min(r.dia, ultimoDia)).padStart(2, '0')}`
       // Si ya se pagó este mes, no se vuelve a contar
       if (k === 0 && monthOf(r.ultimo.fecha) === mesActual) continue
-      if (enRango(f)) eventos.push({ fecha: f, concepto: r.concepto, monto: -r.monto, certeza: 'ALTA', fuente: 'RECURRENTE' })
+      if (enRango(f)) eventos.push({ fecha: f, concepto: r.concepto, monto: -r.monto, certeza: 'ALTA', fuente: 'RECURRENTE', categoria: a.classifications.get(r.ultimo.id)?.categoriaId })
     }
   }
 
@@ -283,20 +285,23 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
   let base = saldoInicial
   let pes = saldoInicial
   const serie: CashPoint[] = [{ fecha: hoy, base: round2(base), pesimista: round2(pes) }]
+  const flujo: CashflowResult['flujo'] = []
   const porFecha = new Map<string, CashEvent[]>()
   for (const e of eventos) porFecha.set(e.fecha, [...(porFecha.get(e.fecha) ?? []), e])
   for (let i = 1; i <= dias; i++) {
     const f = addDays(hoy, i)
     const v = ventasDia(f)
-    base += v.media - comprasDia(f)
+    let entra = v.media
+    let sale = comprasDia(f)
     // Si se vende menos, también se repone menos: las compras bajan en la misma proporción
     pes += v.pesimista - comprasDia(f) * ventas.factorPesimista
     for (const e of porFecha.get(f) ?? []) {
-      if (e.monto < 0 || e.certeza === 'ALTA') {
-        base += e.monto
-        pes += e.monto
-      } else if (e.certeza === 'MEDIA') base += e.monto
+      if (e.monto < 0) sale -= e.monto
+      else if (e.certeza !== 'BAJA') entra += e.monto
+      if (e.monto < 0 || e.certeza === 'ALTA') pes += e.monto
     }
+    base += entra - sale
+    flujo.push({ fecha: f, entra, sale })
     serie.push({ fecha: f, base: round2(base), pesimista: round2(pes) })
   }
 
@@ -354,7 +359,7 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
     }
   }
 
-  return { saldoInicial, colchon, eventos, serie, minimo, alerta, acciones }
+  return { saldoInicial, colchon, eventos, serie, flujo, minimo, alerta, acciones }
 }
 
 /** El pago a un proveedor más grande en los 15 días antes del bache: el que conviene correr de fecha. */
