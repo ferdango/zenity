@@ -27,8 +27,8 @@
 .question {
   font-size: 2rem;
   line-height: 2.5rem;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-weight: 300;
+  letter-spacing: -0.045em;
   color: var(--z-on-surface);
 }
 
@@ -176,7 +176,7 @@
 }
 
 .table th {
-  font-weight: 600;
+  font-weight: 500;
   background: var(--z-surface);
 }
 
@@ -192,7 +192,7 @@
 
 .table tfoot td {
   border-top: 1px solid var(--z-outline-variant);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .actionsRow {
@@ -207,7 +207,7 @@
   margin-left: -8px;
 }
 
-/* ── Barra de entrada (estilo Gemini) ─────────────────────── */
+/* ── Barra de entrada ─────────────────────── */
 .composerWrap {
   position: sticky;
   bottom: 0;

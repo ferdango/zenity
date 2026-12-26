@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ease, spring } from '../lib/motion'
 import { Button } from './Button'
-import { Spark } from './Spark'
+import { Simbolo } from './Simbolo'
 import styles from './Tour.module.css'
 
 export interface TourStep {
@@ -275,7 +275,7 @@ export function Tour({ steps: allSteps, firstName, onFinish }: TourProps) {
             </>
           ) : (
             <div className={styles.intro}>
-              <Spark size={40} animateIn />
+              <Simbolo size={40} animateIn />
               <h2 id="tour-title" className={styles.title}>
                 Te damos la bienvenida, {firstName}
               </h2>

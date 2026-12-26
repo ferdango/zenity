@@ -61,8 +61,8 @@
   max-width: 320px;
   font-size: 2rem;
   line-height: 2.5rem;
-  font-weight: 420;
-  letter-spacing: -0.01em;
+  font-weight: 300;
+  letter-spacing: -0.045em;
   color: var(--z-on-surface);
   text-wrap: balance;
 }

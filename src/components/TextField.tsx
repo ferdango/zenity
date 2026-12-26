@@ -23,7 +23,7 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'pr
   autofilled?: boolean
 }
 
-/** Campo de texto "filled" de Material 3 con etiqueta flotante y brillo de Gemini al enfocar. */
+/** Campo de texto "filled" de Material 3 con etiqueta flotante y borde activo al enfocar. */
 export function TextField({
   label,
   icon,

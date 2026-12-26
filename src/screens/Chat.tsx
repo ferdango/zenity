@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { type ChangeEvent, type FormEvent, type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { GradientText, RichTextView, ShimmerText } from '../components/AiText'
+import { AccentText, RichTextView, ShimmerText } from '../components/AiText'
 import { BusinessButton } from '../components/Business'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { IconButton } from '../components/IconButton'
-import { Spark } from '../components/Spark'
+import { Simbolo } from '../components/Simbolo'
 import { TopBar } from '../components/TopBar'
 import { businessName } from '../data/businesses'
 import { answer, type ChatBlock, fileAnswer, SUGGESTIONS } from '../data/chat'
@@ -161,7 +161,7 @@ function AiMessage({ message, onRetry }: { message: Message; onRetry: () => void
   return (
     <motion.div className={styles.ai} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: ease.decelerate }}>
       <span className={styles.aiAvatar}>
-        <Spark size={26} state={message.status === 'done' ? 'idle' : 'thinking'} />
+        <Simbolo size={26} state={message.status === 'done' ? 'idle' : 'thinking'} />
       </span>
       <div className={styles.aiContent} aria-live="polite" aria-busy={message.status !== 'done'}>
         {message.status === 'thinking' ? (
@@ -202,7 +202,7 @@ function getRecognition(): Recognition | null {
   return Ctor ? new Ctor() : null
 }
 
-/** Chat con Zenity (Figma: Chat) con el comportamiento de Gemini: pantalla completa en /chat. */
+/** Chat con Zenity (Figma: Chat): pantalla completa en /chat. */
 export function Chat() {
   return <ChatView variant="page" />
 }
@@ -276,7 +276,7 @@ function ChatView({ variant }: { variant: 'page' | 'panel' }) {
     }
   }, [panel, params, setParams, send])
 
-  // Como en Gemini: al enviar se baja al final; cuando llega la respuesta,
+  // Al enviar se baja al final; cuando llega la respuesta,
   // la última pregunta queda arriba y el texto se escribe debajo.
   const scrolledFor = useRef<number | null>(null)
   useEffect(() => {
@@ -374,9 +374,9 @@ function ChatView({ variant }: { variant: 'page' | 'panel' }) {
           animate="show"
           exit={{ opacity: 0, y: -12, transition: { duration: 0.2 } }}
         >
-          <Spark size={panel ? 36 : 44} animateIn />
+          <Simbolo size={panel ? 36 : 44} animateIn />
           <motion.h1 className={styles.hello} variants={fadeUp}>
-            <GradientText>Hola, {profile.firstName}</GradientText>
+            <AccentText>Hola, {profile.firstName}</AccentText>
           </motion.h1>
           <motion.p className={styles.question} variants={fadeUp}>
             {panel ? '¿Qué quieres saber de tu negocio?' : '¿Por dónde empezamos?'}
@@ -493,7 +493,7 @@ function ChatView({ variant }: { variant: 'page' | 'panel' }) {
     return (
       <section ref={rootRef} className={styles.panel} aria-label="Pregúntale a Zenity">
         <header className={styles.panelHead}>
-          <Spark size={24} state={busy ? 'thinking' : 'idle'} />
+          <Simbolo size={24} state={busy ? 'thinking' : 'idle'} />
           <span className={styles.panelTitle}>
             <strong>Pregúntale a Zenity</strong>
             <span>Consultas rápidas sobre {name}</span>

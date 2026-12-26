@@ -1,10 +1,9 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Aurora } from '../components/Aurora'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
-import { Spark } from '../components/Spark'
+import { Simbolo } from '../components/Simbolo'
 import { ease, fadeUp, spring, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
 import styles from './NotificationsPrompt.module.css'
@@ -29,7 +28,6 @@ export function NotificationsPrompt() {
 
   return (
     <div className={styles.screen}>
-      <Aurora placement="full" fixed />
 
       <div className={styles.illustration} aria-hidden>
         <div className={styles.bellWrap}>
@@ -62,7 +60,7 @@ export function NotificationsPrompt() {
       >
         <motion.div variants={staggerContainer(0.07, 0.35)} initial="hidden" animate="show" style={{ display: 'grid', gap: 12 }}>
           <motion.div className={styles.preview} variants={fadeUp} aria-hidden>
-            <Spark size={28} />
+            <Simbolo size={28} />
             <span className={styles.previewText}>
               <strong className="t-strong">Zenity · ahora</strong>
               <span className="t-variant">Tus cobros de marzo crecieron 18%</span>

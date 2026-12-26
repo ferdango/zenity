@@ -19,7 +19,7 @@ html {
 
 body {
   min-height: 100dvh;
-  /* El fondo lo pinta <html>; así el resplandor ambiental (body::before) queda visible */
+  /* El fondo lo pinta <html> */
   background: transparent;
   color: var(--z-on-surface);
   font-family: var(--z-font);
@@ -33,20 +33,6 @@ body {
   transition:
     background-color var(--z-dur-medium) var(--z-ease-standard),
     color var(--z-dur-medium) var(--z-ease-standard);
-}
-
-/* Luz ambiental de la paleta Midnight: azul arriba a la izquierda, violeta arriba a la
-   derecha y un toque turquesa abajo. Fijo y sin animación para no costar rendimiento. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(70vmax 45vmax at -5% -10%, var(--z-ambient-1), transparent 62%),
-    radial-gradient(55vmax 40vmax at 105% 0%, var(--z-ambient-2), transparent 60%),
-    radial-gradient(80vmax 45vmax at 50% 115%, var(--z-ambient-3), transparent 60%);
 }
 
 #root {
@@ -110,7 +96,7 @@ ol {
   outline-offset: 2px;
 }
 
-/* Scrollbars discretos al estilo Gemini */
+/* Scrollbars discretos */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--z-outline-variant) transparent;
@@ -120,15 +106,16 @@ ol {
 .t-display {
   font-size: clamp(2.25rem, 1.8rem + 2vw, 2.75rem);
   line-height: 1.15;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  font-variant-numeric: proportional-nums;
+  --z-num: proportional-nums;
 }
 .t-headline-l {
   font-size: 1.75rem;
   line-height: 2.25rem;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 .t-headline-m {
   font-size: 1.5rem;
@@ -200,11 +187,11 @@ ol {
   font-variant-numeric: tabular-nums;
 }
 .t-strong {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
-/* ── Iconos: Material Symbols Rounded (equivalente a Google Symbols de Gemini) ── */
+/* ── Iconos: Material Symbols Rounded ── */
 .z-icon {
   font-family: 'Material Symbols Rounded';
   font-weight: normal;
@@ -227,10 +214,7 @@ ol {
 }
 
 .z-icon--gradient {
-  background: var(--z-gradient-spark);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--z-primary);
 }
 
 .z-spin {

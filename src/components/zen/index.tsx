@@ -16,7 +16,7 @@ import { cerrarLeccion, registrarLeccion, useDemoState } from '../../state/demoS
 import { useLecciones } from '../../state/useZen'
 import { Button } from '../Button'
 import { Icon } from '../Icon'
-import { Spark } from '../Spark'
+import { Simbolo } from '../Simbolo'
 import { TONE_CLASS, type Tone } from './tone'
 import styles from './zen.module.css'
 
@@ -60,7 +60,7 @@ export function Why({ motivo, defaultOpen = false }: { motivo: string; defaultOp
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: ease.emphasized }}
           >
-            <Spark size={16} />
+            <Simbolo size={16} />
             <span>{motivo}</span>
           </motion.p>
         )}
@@ -108,7 +108,7 @@ function AnimatedMoney({ value, sign, className }: { value: number; sign: 'auto'
     <motion.span
       key={pulse}
       className={className}
-      style={{ display: 'inline-block', fontVariantNumeric: 'tabular-nums' }}
+      style={{ display: 'inline-block', fontVariantNumeric: 'var(--z-num, tabular-nums)' }}
       initial={pulse ? { scale: 1.06 } : false}
       animate={{ scale: 1 }}
       transition={spring.bouncy}

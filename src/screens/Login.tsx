@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { type FormEvent, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import google from '../assets/brands/google.svg'
-import { Aurora } from '../components/Aurora'
 import { Button } from '../components/Button'
 import { AppleGlyph } from '../components/Glyphs'
 import { Icon } from '../components/Icon'
@@ -54,7 +53,6 @@ export function Login() {
 
   return (
     <div className="z-page">
-      <Aurora placement="bottom" fixed />
       <TopBar title={signup ? 'Crear cuenta' : 'Conectarse'} backTo="/" />
 
       <motion.div className={styles.content} variants={staggerContainer(0.07, 0.05)} initial="hidden" animate="show">

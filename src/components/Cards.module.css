@@ -201,7 +201,7 @@
 
 /* Wordmark de Yape y Plin en la esquina de la tarjeta */
 .wordmark {
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--card-fg);
@@ -263,8 +263,10 @@
 .creditAmount {
   font-size: 2rem;
   line-height: 2.5rem;
-  font-weight: 450;
-  letter-spacing: -0.01em;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  font-variant-numeric: proportional-nums;
+  --z-num: proportional-nums;
 }
 
 .chip {

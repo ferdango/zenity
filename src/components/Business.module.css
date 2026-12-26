@@ -4,27 +4,27 @@
   place-items: center;
   flex-shrink: 0;
   color: #fff;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.02em;
   line-height: 1;
-  background: linear-gradient(135deg, #4285f4, #9b72cb);
+  background: var(--z-brand-fill);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
 }
 
 .avatar[data-tone='1'] {
-  background: linear-gradient(135deg, #f97316, #e11d48);
+  background: #8a3b52;
 }
 
 .avatar[data-tone='2'] {
-  background: linear-gradient(135deg, #10b981, #0e7490);
+  background: #1f6b62;
 }
 
 .avatar[data-tone='3'] {
-  background: linear-gradient(135deg, #eab308, #ea580c);
+  background: #8a5a1c;
 }
 
 .avatar[data-tone='4'] {
-  background: linear-gradient(135deg, #06b6d4, #6366f1);
+  background: #3d4f8f;
 }
 
 /* ── Selector del encabezado del inicio ────────────────────── */
@@ -173,7 +173,7 @@
   box-shadow: none;
 }
 
-/* Sobre la banda violeta del Inicio (celular, sin scroll): píldora translúcida y texto blanco */
+/* Sobre la banda principal del Inicio (celular, sin scroll): píldora translúcida y texto blanco */
 @media (max-width: 1023.98px) {
   :global([data-on-band='true']) .switcher {
     background: var(--z-hero-chip);

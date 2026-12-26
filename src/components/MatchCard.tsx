@@ -8,7 +8,7 @@ import { Amount } from './Amount'
 import { BrandAvatar } from './Avatars'
 import { Button } from './Button'
 import { Icon } from './Icon'
-import { Spark } from './Spark'
+import { Simbolo } from './Simbolo'
 import styles from './MatchCard.module.css'
 
 interface MatchCardProps {
@@ -78,7 +78,7 @@ export function MatchCard({ match, choice, auto, reviewed, connections, onChoose
                   {match.score}% de coincidencia
                 </span>
                 <span className={styles.decidedBy} data-auto={auto}>
-                  {auto ? <Spark size={14} /> : <Icon name="person" size={16} />}
+                  {auto ? <Simbolo size={14} /> : <Icon name="person" size={16} />}
                   {auto ? (choice === 'same' ? 'Unido por Zenity' : 'Separado por Zenity') : 'Corregido por ti'}
                 </span>
               </div>

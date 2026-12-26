@@ -1,9 +1,8 @@
 import { motion } from 'motion/react'
 import { Navigate, useSearchParams } from 'react-router'
-import { Aurora } from '../components/Aurora'
 import { SourceLogo } from '../components/Avatars'
 import { Button } from '../components/Button'
-import { Spark } from '../components/Spark'
+import { Simbolo } from '../components/Simbolo'
 import { getSource } from '../data/sources'
 import { cn } from '../lib/cn'
 import { ease, fadeUp, staggerContainer } from '../lib/motion'
@@ -52,7 +51,6 @@ export function ConnectionResult() {
 
   return (
     <div className={cn(styles.screen, ok ? styles.success : styles.error)}>
-      {ok && <Aurora placement="bottom" fixed />}
       <motion.div className={styles.center} variants={staggerContainer(0.08, 0.6)} initial="hidden" animate="show">
         <div className={styles.iconWrap}>
           <motion.span
@@ -79,7 +77,7 @@ export function ConnectionResult() {
                   }}
                   transition={{ delay: 1.1 + i * 0.02, duration: 1.1, ease: ease.decelerate }}
                 >
-                  <Spark size={14} />
+                  <Simbolo size={14} />
                 </motion.span>
               )
             })}

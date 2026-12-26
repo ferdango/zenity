@@ -1,6 +1,6 @@
 .amount {
   display: inline-grid;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--z-num, tabular-nums);
   white-space: nowrap;
 }
 

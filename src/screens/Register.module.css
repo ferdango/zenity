@@ -27,7 +27,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
+  background: var(--z-primary);
   transform-origin: left;
 }
 
@@ -42,16 +42,16 @@
   width: 52px;
   height: 52px;
   border-radius: 18px;
-  background: var(--z-gradient-spark);
+  background: var(--z-brand-fill);
   color: #fff;
-  box-shadow: 0 12px 32px -14px color-mix(in srgb, var(--z-purple) 80%, transparent);
+  box-shadow: var(--z-float-shadow);
 }
 
 .title {
   font-size: 1.75rem;
   line-height: 2.25rem;
-  font-weight: 450;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  letter-spacing: -0.03em;
 }
 
 .subtitle {
@@ -87,7 +87,7 @@
 .sectionLabel {
   margin-top: 6px;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--z-on-surface-low);

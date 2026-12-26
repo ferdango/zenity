@@ -75,7 +75,7 @@
   display: grid;
   gap: 4px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface-variant);
 }
 
@@ -125,7 +125,7 @@
   color: var(--z-on-surface);
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -176,7 +176,7 @@
 }
 
 .opcion strong {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .opcion > span > span {
