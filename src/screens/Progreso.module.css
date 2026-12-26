@@ -169,8 +169,8 @@
   height: 44px;
   padding: 0 14px;
   border-radius: var(--z-radius-full);
-  background: var(--z-surface);
-  color: var(--z-on-surface);
+  background: var(--z-on-block);
+  color: var(--z-on-block-ink);
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -195,8 +195,8 @@
   height: 20px;
   padding: 0 6px;
   border-radius: var(--z-radius-full);
-  background: var(--z-negative);
-  color: var(--z-on-negative);
+  background: var(--z-chip-red);
+  color: #fff;
   font-size: 0.6875rem;
   font-weight: 500;
 }
@@ -208,7 +208,7 @@
   padding: 16px;
   border-radius: var(--z-radius-xl);
   background: color-mix(in srgb, var(--z-surface) 92%, transparent);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);

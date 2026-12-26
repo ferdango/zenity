@@ -1,5 +1,6 @@
 .splash {
   --z-bg: #140b33;
+  --z-action: #f4f2f7;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;

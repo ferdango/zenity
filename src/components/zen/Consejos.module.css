@@ -89,7 +89,7 @@
   list-style: none;
   border-radius: var(--z-radius-xl, 20px);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   overflow: hidden;
 }
 
@@ -196,7 +196,7 @@
   padding: 14px;
   border-radius: var(--z-radius-xl, 20px);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
   color: var(--z-on-surface);
   text-decoration: none;
@@ -248,7 +248,7 @@
   padding: 16px;
   border-radius: var(--z-radius-xl, 20px);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
 }
 
 .barra {
@@ -302,20 +302,20 @@
 .fill {
   height: 100%;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--z-chip-green) 50%, var(--z-surface));
+  background: color-mix(in srgb, var(--z-bar-green) 50%, var(--z-surface));
 }
 
 /* La primera de cada lista, en color pleno; las demás, más suaves */
 .fill[data-tono='mejor'] {
-  background: var(--z-chip-green);
+  background: var(--z-bar-green);
 }
 
 .fill[data-tono='gasto'] {
-  background: color-mix(in srgb, var(--z-chip-red) 45%, var(--z-surface));
+  background: color-mix(in srgb, var(--z-bar-red) 45%, var(--z-surface));
 }
 
 .fill[data-tono='pierde'] {
-  background: var(--z-chip-red);
+  background: var(--z-bar-red);
 }
 
 .badge {
@@ -402,6 +402,17 @@
   font-size: 16px;
   font-weight: 500;
   line-height: 1.35;
+}
+
+/* En oscuro, un tono más profundo del mismo color: ni hueco negro ni bloque blanco */
+:global(:root[data-theme='dark']) .indicacion {
+  background: color-mix(in srgb, var(--tono) 72%, #000);
+  color: #fff;
+}
+
+:global(:root[data-theme='dark']) .destacado[data-tono='atencion'] .indicacion {
+  background: rgb(255 255 255 / 0.4);
+  color: var(--tono-on);
 }
 
 .indicacion :global(.z-icon) {

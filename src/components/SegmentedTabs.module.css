@@ -42,7 +42,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--z-surface-high);
+  background: var(--z-selected);
   z-index: -2;
 }
 
