@@ -33,10 +33,10 @@ export function Avance() {
             {p.porReclamar > 0
               ? `Tienes ${p.porReclamar} recompensa${p.porReclamar === 1 ? '' : 's'} por reclamar`
               : p.metaCumplida
-              ? '¡Meta de hoy cumplida! Sigue sumando para subir de nivel'
+              ? 'Meta de hoy cumplida. Sigue sumando para subir de nivel'
               : siguiente
                 ? `Siguiente: ${siguiente.titulo} · +${siguiente.xp} XP`
-                : 'Completaste tu camino. ¡Bien hecho!'}
+                : 'Completaste tu camino. Bien hecho.'}
           </span>
         </span>
         <Icon name="chevron_right" size={20} />

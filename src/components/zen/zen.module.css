@@ -176,18 +176,24 @@ a.row:hover {
 }
 
 .rowTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: 0.9375rem;
+  line-height: 1.35;
   color: var(--z-on-surface);
 }
 
 .rowSub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: 0.8125rem;
+  line-height: 1.35;
   color: var(--z-on-surface-low);
 }
 
@@ -845,11 +851,6 @@ textarea.input {
   text-align: center;
 }
 
-.celebrate {
-  font-size: 3rem;
-  line-height: 1;
-}
-
 @media (min-width: 900px) {
   .split {
     display: grid;
@@ -1007,7 +1008,7 @@ textarea.input {
   background: var(--z-gold-container);
   color: var(--z-gold-text);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1045,7 +1046,7 @@ textarea.input {
 
 .racha strong {
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
   font-variant-numeric: tabular-nums;
 }
@@ -1074,7 +1075,7 @@ textarea.input {
 .avanceXp {
   flex-shrink: 0;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-gold-text);
   font-variant-numeric: tabular-nums;
 }
@@ -1427,7 +1428,7 @@ textarea.input {
 }
 
 .chartVeredicto strong {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Pie del gráfico de barras y el escenario pesimista, en una línea cada uno */
@@ -1476,7 +1477,7 @@ textarea.input {
   align-items: center;
   gap: 6px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--z-primary);

@@ -162,7 +162,7 @@ function HojaCanje({ producto: x, disponibles, canjes, onClose }: { producto: Pr
   const d = x ? disponibilidad(x, disponibles, canjes) : null
 
   return (
-    <BottomSheet open={!!x} onClose={cerrar} title={hecho ? '¡Canjeado!' : 'Canjear'} label="Canjear producto">
+    <BottomSheet open={!!x} onClose={cerrar} title={hecho ? 'Canjeado' : 'Canjear'} label="Canjear producto">
       {x && (
         <div className={styles.hoja}>
           <span className={styles.hojaIcon} data-categoria={x.categoria}>

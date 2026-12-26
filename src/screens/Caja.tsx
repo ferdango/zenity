@@ -115,7 +115,6 @@ export function Caja() {
           <Button
             size="sm"
             variant="text"
-            icon="tune"
             className={styles.topAction}
             aria-label="Ajustes de caja"
             onClick={() => {

@@ -85,7 +85,7 @@ export function DecisionSemana() {
               <p className={styles.decisionLograda}>
                 <Icon name="emoji_events" size={20} fill />
                 <span>
-                  <strong>¡Lo lograste!</strong> {LOGRO[decision.tipo]}
+                  <strong>Listo.</strong> {LOGRO[decision.tipo]}
                 </span>
               </p>
             )}

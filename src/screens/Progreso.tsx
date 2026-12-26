@@ -96,7 +96,7 @@ export function Progreso() {
                 <strong>
                   {Math.min(p.xpHoy, p.meta)}/{p.meta} XP
                 </strong>
-                <small>{p.metaCumplida ? '¡Meta de hoy cumplida!' : 'Meta de hoy'}</small>
+                <small>{p.metaCumplida ? 'Meta de hoy cumplida' : 'Meta de hoy'}</small>
               </span>
             </span>
           </div>
@@ -448,7 +448,7 @@ function HojaLeccion({ paso, onClose }: { paso: Paso | null; onClose: () => void
                   >
                     <strong>
                       <Icon name={acerto ? 'check_circle' : 'cancel'} size={20} fill />
-                      {acerto ? (paso.hecho ? '¡Correcto! Ya tenías esta lección' : `¡Correcto! +${paso.xp} XP`) : 'Casi. Mira por qué:'}
+                      {acerto ? (paso.hecho ? 'Correcto. Ya tenías esta lección' : `Correcto. +${paso.xp} XP`) : 'Casi. Mira por qué:'}
                     </strong>
                     <span>{quiz.explicacion}</span>
                     {acerto ? (

@@ -38,7 +38,7 @@ npm run lint      # oxlint
 
 | Figma | Ruta | Qué hace |
 | --- | --- | --- |
-| Splash | `/` | Bienvenida con destello animado, resplandor de fondo y CTA |
+| Splash | `/` | Bienvenida con el símbolo de Zenity, el lema «Todo cuadra.» y CTA |
 | Login (×2) | `/login` · `/login?modo=registro` | Correo con validación, Google/Apple (simulado). Al iniciar sesión con correo o con Google pide un código de verificación |
 | — (nuevo) | `/verificacion` | Código OTP de 4 dígitos enviado al correo (inicio con correo) o por SMS (inicio con Google), con notificación simulada, autocompletado, 3 intentos y reenvío |
 | — (nuevo) | `/registro/datos` | Registro paso 1: el DNI va primero; la consulta a RENIEC completa nombres, apellidos, fecha de nacimiento y dirección, y se agregan correo y celular (+51) |

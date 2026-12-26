@@ -89,7 +89,7 @@ export function Personal() {
           <SectionHead title="Reto «30 días con cuentas separadas»" />
           <p className={styles.small}>
             {reto.dias >= RETO_DIAS
-              ? '¡Lo lograste! 30 días sin pagar gastos personales con la plata del negocio.'
+              ? 'Listo. 30 días sin pagar gastos personales con la plata del negocio.'
               : reto.reinicio
                 ? `Se reinició el ${fmtDiaMes(reto.reinicio.fecha)} por «${tituloMovimiento(reto.reinicio)}», un gasto personal pagado con la cuenta del negocio.`
                 : `Llevas ${reto.dias} días sin pagar gastos personales con la cuenta del negocio. Sigue así hasta llegar a 30.`}

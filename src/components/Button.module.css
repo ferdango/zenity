@@ -33,7 +33,7 @@
 /* Deshabilitado al estilo Material 3: opaco, sin transparentar lo que hay detrás */
 .button:disabled,
 .button[aria-disabled='true'] {
-  --btn-fg: color-mix(in srgb, var(--z-on-surface) 38%, transparent);
+  --btn-fg: color-mix(in srgb, var(--z-on-surface) 72%, transparent);
   cursor: default;
 }
 

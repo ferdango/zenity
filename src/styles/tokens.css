@@ -74,12 +74,10 @@
   --z-gold-text: #e6cfa0;
   --z-gold-container: rgb(230 207 160 / 0.14);
 
-  /* Íconos sólidos de las tarjetas por categoría */
-  --z-chip-violet: #6d35f0;
-  --z-chip-blue: #3b6cf6;
-  --z-chip-green: #12a463;
-  --z-chip-orange: #f26b1d;
-  --z-chip-amber: #e09a00;
+  /* Íconos sólidos por categoría, con ícono blanco: violeta, ingreso y egreso de la marca */
+  --z-chip-violet: #5a22d6;
+  --z-chip-green: #0a7a44;
+  --z-chip-red: #b42828;
 
   /* Patrón de marca (símbolo de Zenity) */
   --z-pattern-ink: #e6cfa0;

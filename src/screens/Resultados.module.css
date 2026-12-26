@@ -105,7 +105,7 @@
 .signo {
   grid-area: signo;
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface-low);
   text-align: center;
 }
@@ -173,7 +173,7 @@
 
 .fila[data-tipo='subtotal'] .filaLabel,
 .fila[data-tipo='total'] .filaLabel {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .fila[data-tipo='subtotal'] .barra > span,
@@ -241,7 +241,7 @@
 }
 
 .fueraFila > span:last-child {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .fuera p {
@@ -348,7 +348,7 @@
 
 .barrasEtiquetas > span[data-elegido] {
   color: var(--z-on-surface);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .barrasNota {
