@@ -80,6 +80,8 @@
 }
 
 .bandLabel {
+  display: inline-flex;
+  align-items: center;
   margin-top: 10px;
   font-size: 0.875rem;
   color: var(--z-on-hero-muted);
@@ -173,17 +175,15 @@ button.bandPill:hover {
 }
 
 .bandHide {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 4px 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px -44px -12px 0;
   border: 0;
   border-radius: var(--z-radius-full);
   background: none;
-  font: inherit;
-  font-size: 0.75rem;
-  color: var(--z-on-hero-muted);
+  color: inherit;
   cursor: pointer;
 }
 
@@ -271,10 +271,11 @@ button.bandPill:hover {
   justify-items: center;
   gap: 8px;
   min-width: 0;
+  white-space: nowrap;
   padding: 2px;
   border-radius: var(--z-radius-lg);
-  /* 13 px desde 360 px de ancho; un poco menos en celulares angostos para que «Pregúntale» quepa */
-  font-size: clamp(0.6875rem, 3.6vw, 0.8125rem);
+  /* 13 px desde 385 px de ancho; un poco menos en celulares angostos para que «Dónde gano» quepa en una línea */
+  font-size: clamp(0.6875rem, 3.35vw, 0.8125rem);
   line-height: 1.125rem;
   font-weight: 500;
   text-align: center;
@@ -302,23 +303,24 @@ button.bandPill:hover {
 }
 
 .qViolet {
-  background: var(--z-surface-high);
-  color: var(--z-on-surface);
+  --z-mark: #fff;
+  background: var(--z-chip-violet);
+  color: #fff;
 }
 
-.qBlue {
-  background: var(--z-surface-high);
-  color: var(--z-on-surface);
+.qNoche {
+  background: var(--z-chip-night);
+  color: #fff;
 }
 
-.qMagenta {
-  background: var(--z-surface-high);
-  color: var(--z-on-surface);
+.qVerde {
+  background: var(--z-chip-green);
+  color: #fff;
 }
 
-.qGray {
-  background: var(--z-surface-high);
-  color: var(--z-on-surface);
+.qChampan {
+  background: var(--z-chip-gold);
+  color: var(--z-on-chip-gold);
 }
 
 .period {

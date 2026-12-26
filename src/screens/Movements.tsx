@@ -7,7 +7,7 @@ import { BottomSheet } from '../components/BottomSheet'
 import { BusinessButton } from '../components/Business'
 import { Button } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
-import { ImpactList, InsightList, type QuickInsight, QuickInsights, SectionHeader } from '../components/Insights'
+import { ImpactList, type QuickInsight, QuickInsights, SectionHeader } from '../components/Insights'
 import { Icon } from '../components/Icon'
 import { HOY } from '../config/demo'
 import { etiquetaRango, normalizar, PRESETS, type PresetRango, type Rango, rangoDe } from '../domain/rangos'
@@ -16,7 +16,7 @@ import { SegmentedTabs } from '../components/SegmentedTabs'
 import { TopBar } from '../components/TopBar'
 import { CategoryRow, TransactionRow } from '../components/Transactions'
 import { businessName } from '../data/businesses'
-import { expenseQuickInsights, incomeQuickInsights, movementInsights } from '../data/insights'
+import { expenseQuickInsights, incomeQuickInsights } from '../data/insights'
 import {
   avatarFor,
   categoryTotals,
@@ -76,8 +76,6 @@ export function Movements() {
   const t = totals(txs)
   // «Vs. mes anterior» solo tiene sentido viendo el mes
   const rapidos = (items: QuickInsight[]) => (preset === 'mes' ? items : items.filter((i) => i.id !== 'delta'))
-  const focus = tab === 'ingresos' ? 'income' : tab === 'egresos' ? 'expense' : 'all'
-  const insights = movementInsights(txs, connections, accountId, etiqueta, focus)
   const cuentaActual = connections.find((c) => c.id === accountId) ?? null
   const incomeCats = categoryTotals(txs, 'income')
   const expenseCats = categoryTotals(txs, 'expense')
@@ -243,16 +241,15 @@ export function Movements() {
             {tab === 'todo' && (
               <>
                 <div className={styles.metrics}>
-                  <MetricCard label="Flujo del mes" value={t.neto} tone="auto" sign="always" caption={`${month} · entró menos salió`} />
+                  <MetricCard label="Te quedó en el mes" value={t.neto} tone="auto" sign="always" caption={`${month} · lo que entró menos lo que salió`} />
                   <div className={styles.pair}>
-                    <MetricCard label="Ingresos" value={t.ingresos} icon="up" caption={month} outlined />
-                    <MetricCard label="Egresos" value={t.egresos} icon="down" caption={month} outlined />
+                    <MetricCard label="Entró" value={t.ingresos} icon="up" outlined />
+                    <MetricCard label="Salió" value={t.egresos} icon="down" outlined />
                   </div>
                 </div>
-                <InsightList insights={insights} title="Resumen de hoy" />
                 {incomeCats[0] && expenseCats[0] && (
                   <>
-                    <SectionHeader title="Mayor impacto del mes" />
+                    <SectionHeader title="Lo que más pesó en el mes" />
                     <ImpactList
                       items={[
                         {
@@ -261,7 +258,7 @@ export function Movements() {
                           caption: `${incomeCats[0].transactions.length} movimientos`,
                           amount: <Amount value={incomeCats[0].total} sign="always" />,
                           trend: 'up',
-                          note: 'Principal fuente de ingresos de la cuenta.',
+                          note: 'Lo que más plata te trajo.',
                         },
                         {
                           id: expenseCats[0].id,
@@ -269,7 +266,7 @@ export function Movements() {
                           caption: `${expenseCats[0].transactions.length} movimientos`,
                           amount: <Amount value={-expenseCats[0].total} sign="always" />,
                           trend: 'down',
-                          note: 'Categoría #1 de salida en el flujo.',
+                          note: 'En lo que más se te fue la plata.',
                         },
                       ]}
                     />
@@ -277,7 +274,7 @@ export function Movements() {
                 )}
                 <SectionHeader title="Últimos movimientos" />
                 <div className={styles.recent}>
-                  {txs.slice(0, 5).map((tx) => (
+                  {txs.slice(0, 8).map((tx) => (
                     <TransactionRow
                       key={tx.id}
                       title={tx.title}
@@ -308,12 +305,11 @@ export function Movements() {
                 {t.ingresos > 0 ? (
                   <>
                     <QuickInsights items={rapidos(incomeQuickInsights(txs, connections, ledger, periodKey))} />
-                    <InsightList insights={insights} title="Resumen" />
                   </>
                 ) : (
                   <p className={styles.vacio}>No entró dinero en este periodo.</p>
                 )}
-                <SectionHeader title="Categorías con mayor impacto" />
+                <SectionHeader title="Por categoría" />
                 {categoryList('income')}
               </>
             )}
@@ -326,12 +322,11 @@ export function Movements() {
                 {t.egresos > 0 ? (
                   <>
                     <QuickInsights items={rapidos(expenseQuickInsights(txs, connections, ledger, periodKey))} />
-                    <InsightList insights={insights} title="Resumen" />
                   </>
                 ) : (
                   <p className={styles.vacio}>No salió dinero en este periodo.</p>
                 )}
-                <SectionHeader title="Categorías con mayor impacto" />
+                <SectionHeader title="Por categoría" />
                 {categoryList('expense')}
               </>
             )}

@@ -3,14 +3,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
-import { ConfidenceBadge, LessonCard, Money, NoDemoData, Pill, SectionHead } from '../components/zen'
+import { LessonCard, Money, NoDemoData, Pill, SectionHead } from '../components/zen'
 import styles from '../components/zen/zen.module.css'
 import { HOY } from '../config/demo'
 import { businessName } from '../data/businesses'
 import { SYNC_EVERY_HOURS } from '../data/sync'
-import { type Cobranza, type CobroDetectado, cobrosDetectados, diasPromedioCobro, mensajeCobro, TRAMO_LABEL, tonoDe, totalCobranzas, tramoDe } from '../domain/collections'
+import { type Cobranza, type CobroDetectado, cobrosDetectados, diasPromedioCobro, mensajeCobro, tonoDe, totalCobranzas, tramoDe } from '../domain/collections'
 import { abonosDe, tipoCambio } from '../domain/engine'
-import { docLabel, tipoLabel, vencimientoDe } from '../domain/reconciliation'
+import { docLabel, vencimientoDe } from '../domain/reconciliation'
 import { diffDays, fmtFecha, fmtSolesCorto } from '../domain/util'
 import { ease, fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
@@ -94,7 +94,7 @@ export function Cobrar() {
     <div className="z-page">
       <TopBar title="Cobros" subtitle={businessName(business)} backTo="/negocio" />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
-        <motion.section className={styles.hero} variants={fadeUp} aria-live="polite">
+        <motion.section className={styles.hero} data-color="champan" variants={fadeUp} aria-live="polite">
           <span className={styles.heroLabel}>Te deben</span>
           <Money animated value={total} className={styles.heroAmount} />
           <span className={styles.heroMeta}>
@@ -103,17 +103,9 @@ export function Cobrar() {
           </span>
         </motion.section>
 
-        <motion.p className={styles.nota} variants={fadeUp}>
-          <Icon name="sync" size={18} />
-          <span>
-            Zenity revisa tu cuenta BCP cada {SYNC_EVERY_HOURS} horas. Cuando llega un pago y está 90% segura de qué factura es, la marca
-            como cobrada sola. Si duda, te pregunta.
-          </span>
-        </motion.p>
-
         {detectados.porConfirmar.length > 0 && (
           <motion.section className={styles.section} variants={fadeUp}>
-            <SectionHead title="¿Es este pago?" hint="Zenity no está 90% segura" />
+            <SectionHead title="¿Es este pago?" />
             <div className={styles.list}>
               <AnimatePresence initial={false}>
                 {detectados.porConfirmar.map((c) => (
@@ -124,7 +116,7 @@ export function Cobrar() {
                     style={{ overflow: 'hidden' }}
                     className={`${styles.card} ${styles.soon}`}
                   >
-                    <div className={styles.row} style={{ padding: 0, background: 'none', border: 0, borderRadius: 0, boxShadow: 'none', minHeight: 0 }}>
+                    <div className={styles.rowPlain}>
                       <span className={`${styles.rowIcon} ${styles.toneWarning}`}>
                         <Icon name="help" size={20} />
                       </span>
@@ -134,7 +126,6 @@ export function Cobrar() {
                       </span>
                       <span className={styles.rowEnd}>
                         <Money value={c.monto} sign="always" className={`t-title-m ${styles.amountPos}`} />
-                        <ConfidenceBadge confianza={c.confianza} />
                       </span>
                     </div>
                     <p className={styles.small}>{c.motivo}</p>
@@ -154,7 +145,7 @@ export function Cobrar() {
         )}
 
         <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Aún no te pagan" hint="Lo más atrasado primero" />
+          <SectionHead title="Aún no te pagan" hint={vencidas.length ? 'Primero lo más atrasado' : undefined} />
           {lista.length === 0 ? (
             <div className={styles.empty}>
               <Icon name="verified" size={40} />
@@ -168,25 +159,22 @@ export function Cobrar() {
                 const rechazado = rechazados.includes(c)
                 return (
                   <article key={c.comprobante.id} className={`${styles.card} ${c.diasVencidos > 30 ? styles.urgent : c.diasVencidos > 0 ? styles.soon : styles.calm}`}>
-                    <div className={styles.row} style={{ padding: 0, background: 'none', border: 0, borderRadius: 0, boxShadow: 'none', minHeight: 0 }}>
+                    <div className={styles.rowPlain}>
                       <span className={`${styles.rowIcon} ${c.diasVencidos > 30 ? styles.toneNegative : c.diasVencidos > 0 ? styles.toneWarning : styles.toneInfo}`}>
                         <Icon name="request_quote" size={20} />
                       </span>
                       <span className={styles.rowText}>
                         <span className={styles.rowTitle}>{c.comprobante.nombreContraparte}</span>
                         <span className={styles.rowSub}>
-                          {tipoLabel(c.comprobante)} {docLabel(c.comprobante)} · vence {fmtFecha(c.vencimiento)}
+                          {c.diasVencidos > 0 ? `${c.diasVencidos} días de atraso` : c.diasVencidos === 0 ? 'Vence hoy' : `Vence en ${-c.diasVencidos} días`}
                         </span>
+                        <span className={styles.rowSub}>Factura {docLabel(c.comprobante)}</span>
                       </span>
                       <span className={styles.rowEnd}>
                         <Money value={c.monto} className="t-title-m" />
-                        <Pill tone={c.tramo === 'POR_VENCER' ? 'neutral' : c.diasVencidos > 30 ? 'baja' : 'media'}>{TRAMO_LABEL[c.tramo]}</Pill>
                       </span>
                     </div>
-                    <p className={styles.muted}>
-                      {c.diasVencidos > 0 ? `${c.diasVencidos} días de atraso` : c.diasVencidos === 0 ? 'Vence hoy' : `Vence en ${-c.diasVencidos} días`}
-                      {rechazado ? ' · Dijiste que el pago que encontró Zenity no era de esta factura' : ' · Todavía no llega a tu cuenta'}
-                    </p>
+                    {rechazado && <p className={styles.muted}>Dijiste que el pago que encontré no era de esta factura.</p>}
                     {abonos && (
                       <p className={styles.small}>
                         <Pill tone="info" icon="splitscreen">
@@ -216,7 +204,7 @@ export function Cobrar() {
               title="Ya te pagaron"
               hint={delMes.length ? `${fmtSolesCorto(cobradoMes)} en ${MESES[Number(mes.slice(5, 7)) - 1]}` : 'Últimos 45 días'}
             />
-            {diasPromedio !== null && <p className={styles.muted}>Tus clientes te pagan a {diasPromedio} días en promedio.</p>}
+            {diasPromedio !== null && <p className={styles.muted}>En promedio te pagan a los {diasPromedio} días.</p>}
             <div className={styles.list}>
               {visibles.map((c) => (
                 <div key={c.matchId} className={styles.row}>
@@ -226,12 +214,11 @@ export function Cobrar() {
                   <span className={styles.rowText}>
                     <span className={styles.rowTitle}>{conQuien(c)}</span>
                     <span className={styles.rowSub}>
-                      {facturas(c)} · llegó el {fmtFecha(c.movimiento.fecha).slice(0, 5)} · a {c.diasEnPagar} días
+                      {facturas(c)} · llegó el {fmtFecha(c.movimiento.fecha).slice(0, 5)}
                     </span>
                   </span>
                   <span className={styles.rowEnd}>
                     <Money value={c.monto} sign="always" className={styles.amountPos} />
-                    <span className={styles.rowSub}>{c.confianza >= 0.9 ? `${Math.round(c.confianza * 100)}% seguro` : 'Confirmado por ti'}</span>
                   </span>
                 </div>
               ))}
@@ -243,6 +230,8 @@ export function Cobrar() {
             )}
           </motion.section>
         )}
+
+        <p className={styles.muted}>Reviso tu cuenta BCP cada {SYNC_EVERY_HOURS} horas y marco sola las facturas que ya te pagaron. Si dudo, te pregunto.</p>
 
         <LessonCard id="L07" />
       </motion.div>

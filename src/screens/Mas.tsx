@@ -31,48 +31,30 @@ export function Mas() {
       <TopBar title="Más" subtitle={businessName(business)} hideBack end={<BusinessButton />} />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.04)} initial="hidden" animate="show">
         <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Tus datos" hint="Más datos, mejores avisos" />
+          <SectionHead title="Tus datos" />
           <div className={styles.list}>
-            {a && a.porRevisar.length > 0 && (
-              <LinkRow
-                tone="warning"
-                to="/revisar"
-                icon="fact_check"
-                title="Movimientos por revisar"
-                sub="Dudas que solo tú puedes responder"
-                end={<Pill tone="media">{a.porRevisar.length}</Pill>}
-              />
-            )}
             <LinkRow
               tone="info"
               to="/conexiones"
               icon="link"
               title="Cuentas y conexiones"
-              sub="Bancos, Yape, Plin, POS, APIs y archivos"
+              sub="Bancos, Yape, Plin y POS"
               end={<Pill tone="neutral">{connections.length}</Pill>}
             />
             <LinkRow tone="info" to="/conciliacion?subir=1" icon="upload_file" title="Subir extracto del banco" sub="Excel o CSV de tu banca por internet" />
             {FEATURES.cierreCaja && (
               <LinkRow tone="positive" to="/cierre-caja" icon="point_of_sale" title="Cierre de caja" sub="Anota el efectivo que contaste hoy" />
             )}
-            <LinkRow tone="violet" to="/bienvenida" icon="verified_user" title="Permisos y planilla" sub="Qué datos lee Zenity y tu régimen laboral" />
+            <LinkRow tone="info" to="/bienvenida" icon="verified_user" title="Permisos y planilla" sub="Qué datos leo y tus trabajadores" />
           </div>
         </motion.section>
 
         <motion.section className={styles.section} variants={fadeUp}>
-          <SectionHead title="Aprende y gana" />
+          <SectionHead title="Tus premios" />
           <div className={styles.list}>
+            <LinkRow tone="warning" to="/tienda" icon="storefront" title="Tienda de puntos" sub={`Tienes ${progreso.puntos} XP para canjear`} />
             <LinkRow
               tone="warning"
-              to="/progreso"
-              icon="school"
-              title="Tu camino"
-              sub={`Nivel ${progreso.nivel.numero} · ${progreso.nivel.nombre} · racha de ${progreso.racha} días`}
-              end={<Pill tone="media">{progreso.xp} XP</Pill>}
-            />
-            <LinkRow tone="violet" to="/tienda" icon="storefront" title="Tienda de puntos" sub={`Tienes ${progreso.puntos} XP para canjear`} />
-            <LinkRow
-              tone="positive"
               to="/recompensas"
               icon="redeem"
               title="Recompensas"
@@ -85,7 +67,6 @@ export function Mas() {
         <motion.section className={styles.section} variants={fadeUp}>
           <SectionHead title="Ayuda" />
           <div className={styles.list}>
-            <LinkRow tone="info" to="/chat" icon="forum" title="Pregúntale a Zenity" sub="Responde con tus propios números" />
             <button
               type="button"
               className={styles.row}
@@ -127,14 +108,14 @@ export function Mas() {
         <motion.section className={styles.section} variants={fadeUp}>
           <SectionHead title="Demo" />
           <div className={styles.list}>
-            <LinkRow tone="info" to="/ux" icon="account_tree" title="Mapas de UX" sub="Empatía, journey, blueprint, flujo, site map y roadmap" />
+            <LinkRow tone="info" to="/ux" icon="account_tree" title="Mapas de UX" sub="Cómo está pensada la app" />
             <button type="button" className={styles.row} data-ripple="" onClick={() => setConfirmar(true)}>
               <span className={styles.rowIcon} style={{ color: 'var(--z-negative)' }}>
                 <Icon name="restart_alt" size={20} />
               </span>
               <span className={styles.rowText}>
                 <span className={styles.rowTitle}>Reiniciar demo</span>
-                <span className={styles.rowSub}>Vuelve a los datos de ejemplo del 18/11/2026</span>
+                <span className={styles.rowSub}>Vuelve a los datos de ejemplo</span>
               </span>
               <span />
             </button>

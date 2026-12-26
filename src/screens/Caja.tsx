@@ -12,7 +12,7 @@ import styles from '../components/zen/zen.module.css'
 import { REGIMEN_LABORAL_LABEL } from '../domain/calendar'
 import { semanasDeCaja, tramoBajoColchon } from '../domain/cashflow'
 import type { CashEvent, Certeza, FuenteCaja, RegimenLaboral } from '../domain/types'
-import { addDays, diffDays, fmtDiaMes, fmtSolesCorto } from '../domain/util'
+import { addDays, diffDays, fmtDiaTexto, fmtSolesCorto } from '../domain/util'
 import { HOY } from '../config/demo'
 import { track } from '../lib/analytics'
 import { businessName } from '../data/businesses'
@@ -152,15 +152,16 @@ export function Caja() {
               {(() => {
                 const al = aviso.alerta
                 const tramo = tramoBajoColchon(aviso.serie, aviso.colchon)
-                const empieza = tramo?.desde ?? al.fecha
+                // Sin plata: el primer día en negativo; justa: el primer día bajo una semana de gastos
+                const empieza = (al.cruza === 'CERO' ? aviso.serie.find((p) => p.base < 0)?.fecha : tramo?.desde) ?? al.fecha
                 const motivos = al.motivos.length ? ` por ${al.motivos.join(' y ')}` : ''
                 return (
                   <>
                     <strong className={styles.bannerTitle}>
-                      {al.cruza === 'CERO' ? 'Te quedarías sin plata' : 'Tu caja baja de tu colchón'} en {diffDays(HOY, empieza)} días, el {fmtDiaMes(empieza)}
+                      {al.cruza === 'CERO' ? 'Te quedarías sin plata' : 'Tu caja queda justa'} desde el {fmtDiaTexto(empieza)}
                     </strong>
                     <span>
-                      Esa semana llega a {fmtSolesCorto(Math.round(al.saldo))} el {fmtDiaMes(al.fecha)}{motivos}. Tu colchón es {fmtSolesCorto(Math.round(caja.colchon))}: lo que gastas en una semana normal, para cubrir imprevistos.
+                      Lo más bajo: {fmtSolesCorto(Math.round(al.saldo))} el {fmtDiaTexto(al.fecha)}{motivos}.
                     </span>
                   </>
                 )
@@ -171,8 +172,8 @@ export function Caja() {
           <motion.p className={styles.banner} variants={fadeUp}>
             <Icon name="verified" size={20} />
             <span>
-              <strong className={styles.bannerTitle}>En los próximos 60 días tu caja no baja de tu colchón</strong>
-              Tu colchón es {fmtSolesCorto(Math.round(caja.colchon))}: lo que gastas en una semana normal, para cubrir imprevistos.
+              <strong className={styles.bannerTitle}>Te alcanza para los próximos 60 días</strong>
+              Siempre te queda más de una semana de gastos ({fmtSolesCorto(Math.round(caja.colchon))}).
             </span>
           </motion.p>
         )}
@@ -184,7 +185,7 @@ export function Caja() {
               {aviso.acciones.filter((ac) => !ac.disabled).map((ac) =>
                 ac.to ? (
                   <Link key={ac.id} to={ac.to} className={`${styles.row} ${styles.rowWrap}`} data-ripple="">
-                    <span className={styles.rowIcon}>
+                    <span className={`${styles.rowIcon} ${styles.toneViolet}`}>
                       <Icon name="payments" size={20} />
                     </span>
                     <span className={styles.rowText}>
@@ -194,14 +195,14 @@ export function Caja() {
                   </Link>
                 ) : (
                   <div key={ac.id} className={`${styles.row} ${styles.rowWrap}`} aria-disabled={ac.disabled}>
-                    <span className={styles.rowIcon}>
+                    <span className={`${styles.rowIcon} ${styles.toneViolet}`}>
                       <Icon name={ac.id === 'mover' ? 'event_repeat' : 'account_balance'} size={20} />
                     </span>
                     <span className={styles.rowText}>
                       <span className={styles.rowTitle} style={ac.disabled ? { color: 'var(--z-on-surface-low)' } : undefined}>
                         {ac.texto}
                       </span>
-                      {ac.id === 'mover' && <span className={styles.rowSub}>Solo es una sugerencia: coordina con tu proveedor.</span>}
+                      {ac.id === 'mover' && <span className={styles.rowSub}>Coordínalo con tu proveedor.</span>}
                     </span>
                     {ac.disabled && <Pill tone="neutral">Próximamente</Pill>}
                   </div>
@@ -254,6 +255,8 @@ export function Caja() {
             const pesimista = Math.min(...caja.serie.map((p) => p.pesimista))
             return (
               <>
+                {/* Si el aviso de arriba ya lo dijo, aquí no se repite */}
+                {!(aviso.alerta && justas.length) && (
                 <p className={styles.chartVeredicto} data-riesgo={justas.length ? '' : undefined}>
                   <Icon name={justas.length ? 'warning' : 'check_circle'} size={22} fill />
                   <span>
@@ -272,6 +275,7 @@ export function Caja() {
                     )}
                   </span>
                 </p>
+                )}
                 <CashChart serie={caja.serie} colchon={caja.colchon} />
                 <p className={styles.chartNota}>
                   {pesimista < 0 ? (
@@ -284,9 +288,15 @@ export function Caja() {
                     </>
                   )}
                 </p>
-                <p className={styles.chartNota}>
-                  Cómo lo calculo: parto de tu saldo de hoy ({fmtSolesCorto(Math.round(caja.saldoInicial))}), sumo lo que te deben con su fecha de pago y lo que vendes en un día normal (promedio de tus últimas 8 semanas), y resto tus pagos fijos, planilla e impuestos.
-                </p>
+                <details className={styles.explica}>
+                  <summary>
+                    ¿Cómo lo calculo?
+                    <Icon name="expand_more" size={18} />
+                  </summary>
+                  <p>
+                    Parto de tu saldo de hoy ({fmtSolesCorto(Math.round(caja.saldoInicial))}). Sumo lo que te deben y lo que vendes en un día normal (promedio de tus últimas 8 semanas). Resto tus pagos fijos, planilla e impuestos.
+                  </p>
+                </details>
               </>
             )
           })()}
@@ -306,7 +316,7 @@ export function Caja() {
               ) : undefined
             }
           />
-          <p className={styles.muted}>Sin etiqueta: ya tiene fecha y monto. «Probable» o «Incierto»: lo estimo con tu historial.</p>
+          <p className={styles.muted}>«Probable» e «Incierto»: lo estimo con tu historial.</p>
           {meses.map(([mes, lista]) => (
             <div key={mes} className={styles.list}>
               <p className={styles.monthHead}>{mes}</p>
@@ -318,7 +328,7 @@ export function Caja() {
                   </span>
                   <span className={styles.rowText}>
                     <span className={styles.rowTitle}>{e.concepto}</span>
-                    <span className={styles.rowSub}>{e.fuente === 'VENTAS_ESTIMADAS' ? 'Promedio de tus últimas 8 semanas' : FUENTE_LABEL[e.fuente]}</span>
+                    {e.fuente !== 'VENTAS_ESTIMADAS' && <span className={styles.rowSub}>{FUENTE_LABEL[e.fuente]}</span>}
                   </span>
                   <span className={styles.rowEnd}>
                     <Money value={e.monto} sign="always" className={e.monto > 0 ? styles.amountPos : undefined} />

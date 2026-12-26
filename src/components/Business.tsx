@@ -5,6 +5,7 @@ import { cn } from '../lib/cn'
 import { fadeUp, staggerContainer } from '../lib/motion'
 import { useSwitchBusiness } from '../lib/useSwitchBusiness'
 import { useApp } from '../state/context'
+import { analysisFor, useDemoState } from '../state/demoStore'
 import { Amount } from './Amount'
 import styles from './Business.module.css'
 import { Button } from './Button'
@@ -69,6 +70,9 @@ export function BusinessButton() {
 /** Fila de un negocio: avatar, nombre, RUC, cuentas y saldo consolidado. */
 function BusinessRow({ business, active, onSelect }: { business: Business; active: boolean; onSelect: () => void }) {
   const count = business.connections.length
+  const demo = useDemoState()
+  // En los negocios de la demo el saldo sale del motor; en los demás, de sus cuentas conectadas
+  const saldo = analysisFor(business.id, demo)?.saldoActual ?? businessBalance(business)
   return (
     <motion.li variants={fadeUp}>
       <button
@@ -86,7 +90,7 @@ function BusinessRow({ business, active, onSelect }: { business: Business; activ
           <span className={styles.rowFigures}>
             {count > 0 && (
               <>
-                <Amount value={businessBalance(business)} className={styles.rowAmount} />
+                <Amount value={saldo} className={styles.rowAmount} />
                 {' · '}
               </>
             )}

@@ -109,6 +109,12 @@ a.row .rowEnd {
   box-shadow: var(--z-float-shadow);
 }
 
+.hero[data-color='champan'] {
+  --z-on-hero: var(--z-on-chip-gold);
+  --z-on-hero-muted: var(--z-on-chip-gold);
+  background: var(--z-chip-gold);
+}
+
 .heroLabel {
   font-size: 0.875rem;
   color: var(--z-on-hero-muted);
@@ -175,6 +181,146 @@ a.row:hover {
   min-width: 0;
 }
 
+/* Fila dentro de una tarjeta: sin fondo ni borde propios */
+.rowPlain {
+  composes: row;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Explicación que se abre solo si la quieres leer («¿Cómo lo calculo?») */
+.explica {
+  font-size: 0.8125rem;
+  line-height: 1.3rem;
+  color: var(--z-on-surface-variant);
+}
+
+.explica summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-inline: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--z-primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.explica summary::-webkit-details-marker {
+  display: none;
+}
+
+.explica summary > :global(.z-icon) {
+  transition: transform var(--z-dur-short) var(--z-ease-standard);
+}
+
+.explica[open] summary > :global(.z-icon) {
+  transform: rotate(180deg);
+}
+
+.explica p {
+  padding: 0 4px 4px;
+}
+
+/* ── Tablero de Mi dinero: cada respuesta en un bloque de color sólido ── */
+.tablero {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ficha {
+  --ficha-on: #fff;
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 16px;
+  border-radius: var(--z-radius-xl);
+  background: var(--ficha-bg);
+  color: var(--ficha-on);
+  transition: transform var(--z-dur-short) var(--z-ease-standard);
+}
+
+.ficha:active {
+  transform: scale(0.985);
+}
+
+.ficha[data-ancha] {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.ficha:only-child {
+  grid-column: 1 / -1;
+}
+
+.ficha[data-color='noche'] {
+  --ficha-bg: var(--z-chip-night);
+}
+
+.ficha[data-color='verde'] {
+  --ficha-bg: var(--z-chip-green);
+}
+
+.ficha[data-color='rojo'] {
+  --ficha-bg: var(--z-chip-red);
+}
+
+.ficha[data-color='champan'] {
+  --ficha-bg: var(--z-chip-gold);
+  --ficha-on: var(--z-on-chip-gold);
+}
+
+.fichaCabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  /* Siempre en una línea, también en celulares angostos */
+  white-space: nowrap;
+  font-size: clamp(0.8125rem, 3.9vw, 0.9375rem);
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.fichaCuerpo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fichaMonto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(1.25rem, 6vw, 1.625rem);
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  font-variant-numeric: proportional-nums;
+  --z-num: proportional-nums;
+}
+
+.ficha[data-ancha] .fichaMonto {
+  font-size: clamp(2rem, 9vw, 2.5rem);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+}
+
+.fichaNota {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
 .rowTitle {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -232,18 +378,18 @@ a.row:hover {
 }
 
 .alta {
-  background: var(--z-positive-container);
-  color: var(--z-positive);
+  background: var(--z-chip-green);
+  color: #fff;
 }
 
 .media {
-  background: var(--z-warning-container);
-  color: var(--z-warning);
+  background: var(--z-chip-gold);
+  color: var(--z-on-chip-gold);
 }
 
 .baja {
-  background: var(--z-negative-container);
-  color: var(--z-negative);
+  background: var(--z-chip-red);
+  color: #fff;
 }
 
 .neutral {
@@ -322,14 +468,14 @@ a.row:hover {
 
 .bannerWarn {
   composes: banner;
-  background: var(--z-warning-container);
-  color: var(--z-on-warning-container);
+  background: var(--z-chip-gold);
+  color: var(--z-on-chip-gold);
 }
 
 .bannerDanger {
   composes: banner;
-  background: var(--z-negative-container);
-  color: var(--z-on-negative-container);
+  background: var(--z-chip-red);
+  color: #fff;
 }
 
 /* Ícono del aviso dentro de un círculo blanco (como el aviso promocional del mockup) */
@@ -352,6 +498,19 @@ a.row:hover {
   border-radius: var(--z-radius-full);
   background: var(--z-surface);
   box-shadow: 0 2px 8px rgb(16 24 40 / 0.06);
+}
+
+/* El ícono va siempre en un círculo blanco, con el color del aviso */
+.bannerWarn > :global(.z-icon):first-child,
+.bannerWarn .bannerIcon {
+  background: #fff;
+  color: var(--z-on-chip-gold);
+}
+
+.bannerDanger > :global(.z-icon):first-child,
+.bannerDanger .bannerIcon {
+  background: #fff;
+  color: var(--z-chip-red);
 }
 
 /* Tarjeta de gráfico sobre la banda principal (como «Spending» del mockup):
@@ -917,33 +1076,33 @@ textarea.input {
 
 .rowWrap .rowTitle,
 .rowWrap .rowSub {
-  white-space: normal;
+  -webkit-line-clamp: 4;
 }
 
 /* Íconos con tono (más color y más fáciles de escanear) */
 .toneInfo {
-  background: var(--z-primary-container);
-  color: var(--z-on-primary-container);
+  background: var(--z-chip-night);
+  color: #fff;
 }
 
 .tonePositive {
-  background: var(--z-positive-container);
-  color: var(--z-positive);
+  background: var(--z-chip-green);
+  color: #fff;
 }
 
 .toneNegative {
-  background: var(--z-negative-container);
-  color: var(--z-negative);
+  background: var(--z-chip-red);
+  color: #fff;
 }
 
 .toneWarning {
-  background: var(--z-warning-container);
-  color: var(--z-warning);
+  background: var(--z-chip-gold);
+  color: var(--z-on-chip-gold);
 }
 
 .toneViolet {
-  background: color-mix(in srgb, var(--z-purple) 16%, transparent);
-  color: var(--z-purple);
+  background: var(--z-chip-violet);
+  color: #fff;
 }
 
 /* Lista plana con separadores (como «Recent transactions» del mockup) */
@@ -1191,11 +1350,11 @@ textarea.input {
 
 /* Urgencia de una cobranza: borde izquierdo de color */
 .urgent {
-  border-left: 4px solid var(--z-negative);
+  border-left: 4px solid var(--z-chip-red);
 }
 
 .soon {
-  border-left: 4px solid var(--z-warning);
+  border-left: 4px solid var(--z-chip-gold);
 }
 
 .calm {
@@ -1668,49 +1827,37 @@ textarea.input {
 }
 
 .semana {
-  --estado: #7ee2a8;
+  --estado: var(--z-chip-green);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 64px;
-  padding: 10px 14px 10px 16px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 10px 8px 12px;
   border-radius: var(--z-radius-lg);
   background: rgb(255 255 255 / 0.08);
-  box-shadow: inset 4px 0 0 var(--estado);
 }
 
 .semana[data-estado='justo'] {
-  --estado: var(--z-gold);
-  background: rgb(255 210 122 / 0.12);
+  background: rgb(230 207 160 / 0.2);
 }
 
 .semana[data-estado='falta'] {
-  --estado: #ff9b9b;
-  background: rgb(255 155 155 / 0.16);
+  background: rgb(255 110 110 / 0.24);
 }
 
 .semanaFechas {
-  display: grid;
-  gap: 2px;
   min-width: 0;
-}
-
-.semanaFechas strong {
-  font-size: 1rem;
+  white-space: nowrap;
+  font-size: clamp(0.8125rem, 3.7vw, 0.9375rem);
   font-weight: 500;
 }
 
-.semanaFechas small {
-  font-size: 0.875rem;
-  color: var(--z-on-surface-variant);
-}
-
 .semanaMonto {
-  display: grid;
-  justify-items: end;
-  gap: 4px;
-  font-size: 1.125rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(0.875rem, 4vw, 1rem);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

@@ -277,7 +277,8 @@ function UnidadCamino({
 /** «Tu semana»: lo que aprendiste y lo que mejoró en tus números (cierra el ciclo de la fórmula). */
 function TuSemana({ xpHoy }: { xpHoy: number }) {
   const t = useTuSemana()
-  if (!t) return null
+  // Sin lecciones ni cambios no hay nada que contar todavía
+  if (!t || (!t.lecciones && !t.cambios.length)) return null
   return (
     <motion.section className={styles.semana} variants={fadeUp} aria-label="Tu semana">
       <header className={styles.semanaHead}>

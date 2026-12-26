@@ -25,7 +25,7 @@ describe('cobranza asistida', () => {
 
   test('el mensaje incluye monto, serie-número y formas de pago', () => {
     const msg = mensajeCobro(lista[0], data.business)
-    assert.match(msg, /S\/ 2,950\.00/)
+    assert.match(msg, /S\/\s2,950\.00/)
     assert.match(msg, new RegExp(`${lista[0].comprobante.serie}-${lista[0].comprobante.numero}`))
     assert.match(msg, /Yape al 987 123 456/)
     assert.match(msg, /CCI/)

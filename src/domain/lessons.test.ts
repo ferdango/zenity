@@ -26,7 +26,7 @@ describe('microlecciones', () => {
   })
 
   test('«¿Cómo te afecta?» usa el número real del negocio', () => {
-    assert.match(contenido('L03', estado.context).comoTeAfecta, /S\/ 240/)
-    assert.match(contenido('L08', estado.context).comoTeAfecta, /S\/ 3,052/)
+    assert.match(contenido('L03', estado.context).comoTeAfecta, /S\/\s240/)
+    assert.match(contenido('L08', estado.context).comoTeAfecta, /S\/\s3,052/)
   })
 })

@@ -26,58 +26,87 @@
   color: var(--z-on-surface-variant);
 }
 
-/* Tarjeta de consejo */
-.card,
+/* Tonos: un color sólido por significado (ver tokens.css) */
+.destacado,
+.aviso {
+  --tono: var(--z-chip-violet);
+  --tono-on: #fff;
+}
+
+.destacado[data-tono='riesgo'],
+.aviso[data-tono='riesgo'] {
+  --tono: var(--z-chip-red);
+}
+
+.destacado[data-tono='atencion'],
+.aviso[data-tono='atencion'] {
+  --tono: var(--z-chip-gold);
+  --tono-on: var(--z-on-chip-gold);
+}
+
+.destacado[data-tono='bien'],
+.aviso[data-tono='bien'] {
+  --tono: var(--z-chip-green);
+}
+
+/* Lo más importante ahora: bloque sólido del color de su tono */
 .destacado {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  padding: 14px 14px 12px 18px;
+  padding: 18px 18px 8px;
+  border-radius: var(--z-radius-xl, 20px);
+  background: var(--tono);
+  color: var(--tono-on);
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.dato {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* El resto de los avisos: una fila por aviso, en una sola tarjeta */
+.avisos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   border-radius: var(--z-radius-xl, 20px);
   background: var(--z-surface);
   border: 1px solid var(--z-divider);
-  box-shadow: var(--z-card-shadow);
   overflow: hidden;
 }
 
-.card::before,
-.destacado::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: var(--tono);
+.aviso + .aviso {
+  border-top: 1px solid var(--z-divider);
 }
 
-.card[data-tono='riesgo'],
-.destacado[data-tono='riesgo'] {
-  --tono: var(--z-negative);
-  --tono-bg: var(--z-negative-container);
-}
-
-.card[data-tono='atencion'],
-.destacado[data-tono='atencion'] {
-  --tono: var(--z-warning);
-  --tono-bg: var(--z-warning-container);
-}
-
-.card[data-tono='bien'],
-.destacado[data-tono='bien'] {
-  --tono: var(--z-positive);
-  --tono-bg: var(--z-positive-container);
-}
-
-.card[data-tono='info'],
-.destacado[data-tono='info'] {
-  --tono: var(--z-primary);
-  --tono-bg: var(--z-primary-container);
-}
-
-.cabeza {
-  display: flex;
+.avisoFila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 10px 12px 14px;
+  text-align: left;
+  color: var(--z-on-surface);
 }
 
 .icon {
@@ -87,38 +116,55 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: var(--tono-bg);
-  color: var(--tono);
+  background: var(--tono);
+  color: var(--tono-on);
 }
 
-.meta {
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
+/* El ícono ocupa las dos líneas; la indicación usa todo el ancho debajo del título y la cifra */
+.avisoFila .icon {
+  grid-row: 1 / span 2;
+}
+
+.avisoTitulo {
+  font-size: 15px;
   font-weight: 500;
+  line-height: 1.3;
+}
+
+.avisoIndicacion {
+  grid-column: 2 / -1;
+  padding-right: 8px;
+  font-size: 14px;
+  line-height: 1.35;
   color: var(--z-on-surface-variant);
 }
 
-.cuando {
-  color: var(--tono);
+.avisoFin {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--z-on-surface-low);
 }
 
-.titulo {
-  margin: 0;
-  font-size: 16px;
+.avisoFin strong {
+  font-size: 15px;
   font-weight: 500;
-  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
   color: var(--z-on-surface);
 }
 
-.dato {
+.avisoDato {
   margin: 0;
+  padding: 0 14px 14px 66px;
   font-size: 14px;
   line-height: 1.45;
   color: var(--z-on-surface-variant);
+}
+
+.avisoDato strong {
+  font-weight: 500;
+  color: var(--z-on-surface);
 }
 
 .vacio {
@@ -160,16 +206,28 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
-.duoItem[data-tono='bien'] .duoKicker {
-  color: var(--z-positive);
+/* Ganas en verde y pierdes en rojo: el ícono lleva el color sólido */
+.duoKicker > :global(.z-icon) {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 9px;
+  color: #fff;
 }
 
-.duoItem[data-tono='atencion'] .duoKicker {
-  color: var(--z-warning);
+.duoItem[data-tono='bien'] .duoKicker > :global(.z-icon) {
+  background: var(--z-chip-green);
+}
+
+.duoItem[data-tono='atencion'] .duoKicker > :global(.z-icon) {
+  background: var(--z-chip-red);
 }
 
 .duoTitulo {
@@ -244,15 +302,20 @@
 .fill {
   height: 100%;
   border-radius: inherit;
-  background: var(--z-positive);
+  background: color-mix(in srgb, var(--z-chip-green) 50%, var(--z-surface));
 }
 
-.fill[data-tono='atencion'] {
-  background: var(--z-warning);
-}
-
+/* La primera de cada lista, en color pleno; las demás, más suaves */
 .fill[data-tono='mejor'] {
-  background: var(--z-primary);
+  background: var(--z-chip-green);
+}
+
+.fill[data-tono='gasto'] {
+  background: color-mix(in srgb, var(--z-chip-red) 45%, var(--z-surface));
+}
+
+.fill[data-tono='pierde'] {
+  background: var(--z-chip-red);
 }
 
 .badge {
@@ -283,150 +346,132 @@
   color: var(--z-on-surface-variant);
 }
 
-/* El porqué largo: dos líneas y «Ver por qué» */
-.dato[data-recortado] {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
 .verMas {
   justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin: -2px 0 0;
-  padding: 2px 0;
+  min-height: 40px;
+  padding: 0;
   border: 0;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--z-primary);
+  color: inherit;
   cursor: pointer;
 }
 
-/* La cifra que resume el consejo */
+/* La cifra que resume el aviso */
 .cifra,
 .cifraGrande {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 8px;
+  gap: 2px 8px;
   margin: 0;
 }
 
-.cifra .cifraValor {
+.cifraValor {
   font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  color: var(--tono);
 }
 
 .cifraGrande .cifraValor {
-  font-size: 32px;
-  font-weight: 500;
+  font-size: 38px;
+  font-weight: 300;
   line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--tono);
+  letter-spacing: -0.04em;
 }
 
 .cifraEtiqueta {
-  font-size: 13px;
-  color: var(--z-on-surface-variant);
+  font-size: 14px;
 }
 
-/* Lo más importante ahora: más grande y con el color del tono de fondo */
-.destacado {
-  gap: 8px;
-  padding: 18px 18px 16px 22px;
-  border-color: color-mix(in srgb, var(--tono) 30%, var(--z-divider));
-}
-
-.destacado .titulo {
-  font-size: 19px;
-}
-
-.destacado .icon {
-  width: 44px;
-  height: 44px;
-}
-
-.kicker {
-  flex-basis: 100%;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--tono);
-}
-
-
-/* Qué hacer, en una frase: la parte más visible del aviso después del título */
+/* Qué hacer, en una frase: lo más visible después de la cifra */
 .indicacion {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  margin: 2px 0 0;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--tono-bg);
-  font-size: 15px;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--z-surface);
+  color: var(--z-on-surface);
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.35;
-  color: var(--z-on-surface);
 }
 
 .indicacion :global(.z-icon) {
   flex-shrink: 0;
   margin-top: 1px;
-  color: var(--tono);
 }
 
-/* «Necesito tu respuesta»: filas que llevan directo a contestar */
+/* «Necesito tu respuesta»: un solo bloque violeta, con una fila por pregunta */
 .tareas {
   display: grid;
-  gap: 10px;
+  padding: 16px 6px 6px;
+  border-radius: var(--z-radius-xl, 20px);
+  background: var(--z-chip-violet);
+  color: #fff;
 }
 
-.tareas .introTitle {
-  padding-inline: 4px;
+.tareasTitulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.tareasCuenta {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--z-chip-gold);
+  color: var(--z-on-chip-gold);
+  font-size: 14px;
 }
 
 .tareasLista {
   display: grid;
-  gap: 8px;
 }
 
 .tarea {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 64px;
-  padding: 12px 14px;
-  border-radius: var(--z-radius-xl, 20px);
-  background: var(--z-primary-container);
-  color: var(--z-on-primary-container, var(--z-on-surface));
+  min-height: 60px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 14px;
+  color: inherit;
   text-decoration: none;
+}
+
+.tarea + .tarea {
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 0 0 14px 14px;
 }
 
 .tareaIcon {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--z-surface);
-  color: var(--z-primary);
 }
 
 .tareaTexto {
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 2px;
+  gap: 1px;
 }
 
 .tareaTexto strong {
@@ -437,5 +482,4 @@
 
 .tareaTexto span {
   font-size: 14px;
-  color: var(--z-on-surface-variant);
 }
