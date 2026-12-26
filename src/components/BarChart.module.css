@@ -93,7 +93,7 @@
 
 .col[aria-pressed='true'] .label {
   color: var(--z-on-surface);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .tooltip {
@@ -106,7 +106,7 @@
   background: var(--z-on-surface);
   color: var(--z-bg);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   box-shadow: var(--z-shadow-2);
   pointer-events: none;

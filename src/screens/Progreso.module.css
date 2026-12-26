@@ -7,7 +7,7 @@
   padding: 4px var(--z-gutter) 40px;
 }
 
-/* ── Resumen: nivel, XP, racha y meta de hoy (sobre la banda violeta) ── */
+/* ── Resumen: nivel, XP, racha y meta de hoy (sobre la banda principal) ── */
 .resumen {
   position: relative;
   isolation: isolate;
@@ -20,19 +20,19 @@
   background: var(--z-hero-bg);
   color: var(--z-on-hero);
   box-shadow: var(--z-float-shadow);
-  /* La barra de avance va en blanco sobre el violeta */
+  /* La barra de avance va en champán sobre la noche */
   --z-surface-highest: rgb(255 255 255 / 0.18);
-  --z-gradient-spark: linear-gradient(90deg, #ffd66b, #ffb14a);
+  --z-bar: var(--z-gold);
 }
 
-/* Destello de la marca como marca de agua de la banda violeta */
+/* Símbolo de la marca como marca de agua de la banda principal */
 .resumen::before {
   content: '';
   position: absolute;
   z-index: -1;
-  background: rgb(255 255 255 / 0.09);
-  -webkit-mask: var(--destello) center / contain no-repeat;
-  mask: var(--destello) center / contain no-repeat;
+  background: rgb(255 255 255 / 0.05);
+  -webkit-mask: var(--simbolo) center / contain no-repeat;
+  mask: var(--simbolo) center / contain no-repeat;
   pointer-events: none;
   top: -46px;
   right: -40px;
@@ -54,9 +54,8 @@
   width: 52px;
   height: 52px;
   border-radius: var(--z-radius-full);
-  background: linear-gradient(160deg, #ffd66b, #ff9f43);
-  color: #5a2d00;
-  box-shadow: 0 8px 20px -10px rgb(255 159 67 / 0.9);
+  background: var(--z-gold);
+  color: var(--z-on-gold);
 }
 
 .nivelTexto {
@@ -66,7 +65,7 @@
 
 .nivelKicker {
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--z-on-hero-muted);
@@ -75,7 +74,7 @@
 .nivelTexto strong {
   font-size: 1.25rem;
   line-height: 1.625rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .xpTotal {
@@ -83,7 +82,7 @@
   border-radius: var(--z-radius-full);
   background: var(--z-hero-chip);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -111,7 +110,7 @@
 }
 
 .stat[data-activa] {
-  color: #ffb14a;
+  color: var(--z-gold);
 }
 
 .stat > span {
@@ -173,7 +172,7 @@
   background: var(--z-surface);
   color: var(--z-on-surface);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .acceso > :global(.z-icon) {
@@ -199,7 +198,7 @@
   background: var(--z-negative);
   color: var(--z-on-negative);
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ── Tu semana: lo aprendido y lo que mejoró en los números ───────── */
@@ -223,7 +222,7 @@
 .semanaHead strong {
   font-size: 1.0625rem;
   line-height: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .semanaHead span {
@@ -298,7 +297,7 @@
 
 .semanaVacia a {
   color: var(--z-primary);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ── Unidades ─────────────────────────────────────────────────────── */
@@ -339,7 +338,7 @@
   box-shadow: 0 6px 0 var(--z-surface-highest);
 }
 
-/* Destello grande de la marca en la esquina del encabezado */
+/* Símbolo grande de la marca en la esquina del encabezado */
 .unidadHead::after {
   content: '';
   position: absolute;
@@ -349,8 +348,8 @@
   width: 104px;
   height: 104px;
   background: rgb(255 255 255 / 0.13);
-  -webkit-mask: var(--destello) center / contain no-repeat;
-  mask: var(--destello) center / contain no-repeat;
+  -webkit-mask: var(--simbolo) center / contain no-repeat;
+  mask: var(--simbolo) center / contain no-repeat;
   pointer-events: none;
 }
 
@@ -383,7 +382,7 @@
 }
 
 .datoTexto strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .datoBarra {
@@ -398,7 +397,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #ffd66b, #ffb14a);
+  background: var(--z-gold);
   transition: width var(--z-dur-long) var(--z-ease-emphasized);
 }
 
@@ -426,7 +425,7 @@
   gap: 4px;
   margin-top: 4px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1rem;
 }
 
@@ -447,7 +446,7 @@
 
 .unidadKicker {
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   opacity: 0.85;
@@ -456,7 +455,7 @@
 .unidadTexto > strong {
   font-size: 1.0625rem;
   line-height: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .unidadMeta {
@@ -600,7 +599,7 @@
   background: var(--z-surface);
   color: var(--u-ink);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -625,14 +624,14 @@
 .pasoTexto strong {
   font-size: 0.9375rem;
   line-height: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
 .pasoTexto span {
   font-size: 0.75rem;
   line-height: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface-low);
 }
 
@@ -651,7 +650,7 @@
   background: var(--z-gold-container);
   color: var(--z-gold-text);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -679,7 +678,7 @@
   max-width: 100%;
   overflow: hidden;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface-low);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -730,7 +729,7 @@
   align-items: center;
   gap: 6px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--z-primary);
@@ -739,7 +738,7 @@
 .quizPregunta {
   font-size: 1.0625rem;
   line-height: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .opcion {

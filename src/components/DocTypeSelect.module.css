@@ -81,7 +81,7 @@
 }
 
 .item strong {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .item[aria-selected='true'] {

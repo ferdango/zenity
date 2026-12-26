@@ -1,41 +1,40 @@
 /*
- * Zenity design tokens.
- * Base: tokens del sistema de Gemini (gem-sys-*) adaptados a la marca Zenity.
- * Paleta "Midnight": fondo negro azulado y superficies con matiz índigo para que
- * los acentos (verde, coral, degradado de IA) tengan más contraste y luminosidad.
+ * Tokens de Zenity (marca premium, dic 2026).
+ * Noche (#140b33) y porcelana (#f4f2f7) ocupan casi todo; el violeta (#5a22d6) marca la acción
+ * y el champán (#e6cfa0), los detalles. Sin degradados ni resplandores de color.
+ * La estructura de roles viene de Material 3.
  */
 
-:root {
+:root,
+[data-theme='dark'] {
   color-scheme: dark;
 
-  /* ── Superficies (tema oscuro «Noche suave») ─────────────────
-     Menos negro puro que la paleta Midnight original: superficies azul pizarra con más
-     separación entre niveles y acentos más cálidos, para que todo se lea con calma. */
-  --z-bg: #0f121a;
-  --z-surface-lowest: #0b0e15;
-  --z-surface-low: #141824;
-  --z-surface: #191e2b;
-  --z-surface-high: #212737;
-  --z-surface-highest: #2b3245;
-  --z-surface-glass: rgb(15 18 26 / 0.76);
+  /* ── Superficies (tema oscuro): noche con matiz violeta ────── */
+  --z-bg: #0e0826;
+  --z-surface-lowest: #0a051c;
+  --z-surface-low: #150d35;
+  --z-surface: #1a113d;
+  --z-surface-high: #241a4d;
+  --z-surface-highest: #30255e;
+  --z-surface-glass: rgb(14 8 38 / 0.8);
 
-  --z-on-surface: #eef0f7;
-  --z-on-surface-variant: #c6cbd9;
-  --z-on-surface-low: #9ea4b9;
-  --z-outline: #8a90a6;
-  --z-outline-variant: #363d52;
-  --z-divider: rgb(190 205 255 / 0.09);
+  --z-on-surface: #f4f2f7;
+  --z-on-surface-variant: #cfc7e0;
+  --z-on-surface-low: #a99fc4;
+  --z-outline: #8c84a6;
+  --z-outline-variant: #3b2f63;
+  --z-divider: rgb(225 218 245 / 0.1);
 
   /* ── Roles de color ──────────────────────────────────────── */
-  /* Violeta de marca (estilo «Digital Wallet»): acciones, enlaces y estados activos */
+  /* Violeta: enlaces y lo que está activo (el botón principal usa --z-action) */
   --z-primary: #c3b1ff;
   --z-on-primary: #25075e;
-  --z-primary-container: #362472;
+  --z-primary-container: #30226b;
   --z-on-primary-container: #ebe3ff;
   --z-primary-fixed: #e7ddff;
   --z-on-primary-fixed: #1f0656;
-  --z-secondary-container: #2e2a66;
-  --z-on-secondary-container: #e1dcff;
+  --z-secondary-container: #30255e;
+  --z-on-secondary-container: #e6dffa;
 
   --z-positive: #72d99a;
   --z-positive-container: rgb(114 217 154 / 0.14);
@@ -45,37 +44,35 @@
   /* Texto sobre --z-negative sólido (contadores, insignias) */
   --z-on-negative: #3b0b05;
   --z-on-negative-container: #ffdcd5;
-  --z-warning: #f7cf6a;
-  --z-warning-container: rgb(247 207 106 / 0.13);
-  --z-on-warning-container: #fbe6ad;
+  --z-warning: #e6cfa0;
+  --z-warning-container: rgb(230 207 160 / 0.13);
+  --z-on-warning-container: #f2e4c6;
   --z-error: #f2b8b5;
-  --z-celestial: #fdd663;
+  --z-celestial: #e6cfa0;
 
-  --z-inverse-surface: #e6e8ef;
-  --z-inverse-on-surface: #262b36;
+  --z-inverse-surface: #f4f2f7;
+  --z-inverse-on-surface: #140b33;
   --z-inverse-primary: #5a22d6;
   --z-scrim: rgb(0 0 0 / 0.55);
 
   /* Sombra suave de las tarjetas (en oscuro basta el borde) */
   --z-card-shadow: none;
-  /* Tarjeta que flota sobre la banda violeta (acciones rápidas) */
+  /* Tarjeta que flota sobre la banda principal (acciones rápidas) */
   --z-float-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.65);
 
-  /* ── Banda héroe violeta (saldo, totales) ───────────────────── */
-  --z-hero-bg:
-    radial-gradient(110% 80% at 88% 0%, rgb(176 96 255 / 0.3), transparent 62%),
-    linear-gradient(172deg, #1c0a5c 0%, #2d0f8c 52%, #4013b3 100%);
-  --z-hero-top: #1c0a5c;
+  /* ── Banda principal, en noche (saldo, totales) ──────────────── */
+  --z-hero-bg: #21174d;
+  --z-hero-top: #21174d;
   --z-on-hero: #ffffff;
-  --z-on-hero-muted: rgb(255 255 255 / 0.86);
-  --z-hero-chip: rgb(255 255 255 / 0.14);
-  --z-hero-chip-hover: rgb(255 255 255 / 0.22);
-  --z-magenta: #cf6bff;
+  --z-on-hero-muted: #bdb3d6;
+  --z-hero-chip: rgb(255 255 255 / 0.09);
+  --z-hero-chip-hover: rgb(255 255 255 / 0.15);
+  --z-magenta: #c3b1ff;
 
-  /* Dorado del XP y los logros: --z-gold para íconos sobre violeta, --z-gold-text para texto sobre superficies */
-  --z-gold: #ffc35c;
-  --z-gold-text: #ffc46b;
-  --z-gold-container: rgb(255 177 74 / 0.16);
+  /* Champán: avisos suaves, XP y logros: --z-gold para íconos sobre violeta, --z-gold-text para texto sobre superficies */
+  --z-gold: #e6cfa0;
+  --z-gold-text: #e6cfa0;
+  --z-gold-container: rgb(230 207 160 / 0.14);
 
   /* Íconos sólidos de las tarjetas por categoría */
   --z-chip-violet: #6d35f0;
@@ -84,17 +81,9 @@
   --z-chip-orange: #f26b1d;
   --z-chip-amber: #e09a00;
 
-  /* Luz ambiental del fondo */
-  --z-ambient-1: rgb(110 60 240 / 0.16);
-  --z-ambient-2: rgb(155 114 203 / 0.13);
-  --z-ambient-3: rgb(20 184 166 / 0.07);
-
-  /* Patrón de marca (destellos de Zenity) y luces de color de los fondos ilustrados */
-  --z-pattern-ink: #a98bff;
-  --z-pattern-opacity: 0.11;
-  --z-glow-violet: rgb(124 77 255 / 0.24);
-  --z-glow-pink: rgb(207 107 255 / 0.14);
-  --z-glow-gold: rgb(255 177 74 / 0.12);
+  /* Patrón de marca (símbolo de Zenity) */
+  --z-pattern-ink: #e6cfa0;
+  --z-pattern-opacity: 0.05;
 
   /* Vista previa de WhatsApp (modo oscuro de WhatsApp) */
   --z-wa-bg: #0b141a;
@@ -104,42 +93,28 @@
   --z-wa-meta: rgb(233 237 239 / 0.6);
 
   /* ── Marca / IA ──────────────────────────────────────────── */
-  --z-blue: #4285f4;
-  --z-purple: #9b72cb;
-  --z-pink: #d96570;
+  --z-blue: var(--z-primary);
+  --z-purple: var(--z-primary);
+  --z-pink: var(--z-gold);
   --z-brand-blue: #3186ff;
   --z-brand-green: #0ebc5f;
   --z-brand-yellow: #ffcc00;
   --z-brand-red: #ff4641;
 
-  --z-gradient-spark: linear-gradient(135deg, #4285f4 0%, #9b72cb 55%, #d96570 100%);
-  --z-gradient-ai-text: linear-gradient(
-    74deg,
-    #4285f4 0%,
-    #9b72cb 9%,
-    #d96570 20%,
-    #d96570 24%,
-    #9b72cb 35%,
-    #4285f4 44%,
-    #9b72cb 50%,
-    #d96570 56%,
-    var(--z-bg) 75%,
-    var(--z-bg) 100%
-  );
-  --z-gradient-border: conic-gradient(
-    from var(--z-angle, 0deg),
-    #4285f4,
-    #9b72cb,
-    #d96570,
-    #ffcc00,
-    #0ebc5f,
-    #4285f4
-  );
+  /* Símbolo: champán sobre noche, noche sobre porcelana */
+  --z-mark: #e6cfa0;
+  /* Relleno de marca, plano. Va como imagen porque también se usa en border-box */
+  --z-brand-fill: linear-gradient(#4a35a0, #4a35a0);
+  /* Botón principal: el mayor contraste de la pantalla */
+  --z-action: #f4f2f7;
+  --z-on-action: #140b33;
+  --z-on-gold: #140b33;
+  --z-gradient-border: linear-gradient(var(--z-primary), var(--z-primary));
 
   /* Skeleton loader */
-  --z-skel-1: #191e2b;
-  --z-skel-2: #2b3245;
-  --z-skel-3: #8b6cf6;
+  --z-skel-1: #1a113d;
+  --z-skel-2: #30255e;
+  --z-skel-3: #4a3c80;
 
   /* Tarjetas de cuentas (Figma): iguales en los dos temas */
   --z-card-purple: #9467d3;
@@ -152,13 +127,6 @@
   /* Íconos de app de las notificaciones simuladas (SMS y correo) */
   --z-app-sms: linear-gradient(180deg, #5cf08a 0%, #1fbf4f 100%);
   --z-app-mail: linear-gradient(180deg, #5aa9ff 0%, #1a6dff 100%);
-
-  /* Glow del fondo */
-  --z-glow-1: #1f3b9b;
-  --z-glow-2: #3186ff;
-  --z-glow-3: #9b72cb;
-  --z-glow-4: #d96570;
-  --z-glow-opacity: 0.5;
 
   /* ── Estados (Material 3) ────────────────────────────────── */
   --z-state-hover: 0.08;
@@ -186,8 +154,7 @@
   --z-dur-xlong: 800ms;
 
   /* ── Tipografía ──────────────────────────────────────────── */
-  --z-font: 'Google Sans Flex', 'Google Sans', 'Helvetica Neue', system-ui, -apple-system, 'Segoe UI', Roboto,
-    sans-serif;
+  --z-font: 'Onest', 'Helvetica Neue', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* ── Layout ──────────────────────────────────────────────── */
   --z-gutter: 16px;
@@ -206,36 +173,34 @@
 }
 
 /*
- * Tema claro «Día»: fondo gris azulado muy suave, superficies blancas con sombra leve,
- * azul de confianza y verdes, rojos y ámbar con buen contraste sobre blanco.
- * Las tarjetas de conexiones (Cards.module.css) no cambian.
+ * Tema claro: porcelana, superficies blancas con un filo muy fino y texto en noche.
  */
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --z-bg: #f5f5fa;
+  --z-bg: #f4f2f7;
   --z-surface-lowest: #ffffff;
-  --z-surface-low: #f9f9fc;
+  --z-surface-low: #faf9fc;
   --z-surface: #ffffff;
-  --z-surface-high: #f1f1f7;
-  --z-surface-highest: #e6e6f0;
-  --z-surface-glass: rgb(245 245 250 / 0.86);
+  --z-surface-high: #ece8f2;
+  --z-surface-highest: #e0daea;
+  --z-surface-glass: rgb(244 242 247 / 0.88);
 
-  --z-on-surface: #172033;
-  --z-on-surface-variant: #46506a;
-  --z-on-surface-low: #5a6380;
-  --z-outline: #7d869c;
-  --z-outline-variant: #d2d8e5;
-  --z-divider: rgb(24 40 80 / 0.08);
+  --z-on-surface: #140b33;
+  --z-on-surface-variant: #4a4263;
+  --z-on-surface-low: #5b5470;
+  --z-outline: #7d7594;
+  --z-outline-variant: #d8d2e4;
+  --z-divider: rgb(20 11 51 / 0.09);
 
   --z-primary: #5a22d6;
   --z-on-primary: #ffffff;
-  --z-primary-container: #ede6ff;
-  --z-on-primary-container: #2b0b7d;
-  --z-primary-fixed: #e6dcff;
+  --z-primary-container: #ebe5f7;
+  --z-on-primary-container: #2a1466;
+  --z-primary-fixed: #e3daf7;
   --z-on-primary-fixed: #22075f;
-  --z-secondary-container: #e6e2ff;
-  --z-on-secondary-container: #251a6b;
+  --z-secondary-container: #ebe5f7;
+  --z-on-secondary-container: #2a1466;
 
   --z-positive: #0a7a44;
   --z-positive-container: rgb(13 143 80 / 0.1);
@@ -244,36 +209,33 @@
   --z-negative-container: rgb(210 59 59 / 0.09);
   --z-on-negative: #ffffff;
   --z-on-negative-container: #8a1c1c;
-  --z-warning: #8f5200;
-  --z-warning-container: rgb(245 166 35 / 0.15);
-  --z-on-warning-container: #6b3f00;
+  --z-warning: #7a5310;
+  --z-warning-container: rgb(230 207 160 / 0.38);
+  --z-on-warning-container: #5c3e0a;
   --z-error: #b3261e;
-  --z-celestial: #f0a020;
+  --z-celestial: #b98f3a;
 
-  --z-inverse-surface: #1f2533;
-  --z-inverse-on-surface: #eef1f7;
+
+  --z-mark: #140b33;
+  --z-brand-fill: linear-gradient(#140b33, #140b33);
+  --z-action: #140b33;
+  --z-on-action: #ffffff;
+  --z-inverse-surface: #140b33;
+  --z-inverse-on-surface: #f4f2f7;
   --z-inverse-primary: #c3b1ff;
-  --z-scrim: rgb(16 22 38 / 0.38);
+  --z-scrim: rgb(20 11 51 / 0.42);
 
-  --z-card-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 18px -10px rgb(16 24 40 / 0.14);
-  --z-float-shadow: 0 22px 44px -24px rgb(43 12 140 / 0.38), 0 2px 8px rgb(16 24 40 / 0.05);
+  --z-card-shadow: 0 0 0 1px rgb(20 11 51 / 0.05);
+  --z-float-shadow: 0 20px 40px -28px rgb(20 11 51 / 0.5);
 
-  --z-hero-bg:
-    radial-gradient(110% 80% at 88% 0%, rgb(190 110 255 / 0.24), transparent 62%),
-    linear-gradient(172deg, #28098c 0%, #3b11ba 50%, #521bcc 100%);
-  --z-hero-top: #28098c;
-  --z-gold-text: #8f4d00;
-  --z-gold-container: rgb(255 159 67 / 0.16);
+  --z-hero-bg: #140b33;
+  --z-hero-top: #140b33;
+  --z-gold-text: #74531a;
+  --z-gold-container: rgb(230 207 160 / 0.4);
 
-  --z-ambient-1: rgb(90 34 214 / 0.07);
-  --z-ambient-2: rgb(155 114 203 / 0.07);
-  --z-ambient-3: rgb(20 184 166 / 0.05);
 
-  --z-pattern-ink: #6b3df0;
-  --z-pattern-opacity: 0.085;
-  --z-glow-violet: rgb(109 53 240 / 0.13);
-  --z-glow-pink: rgb(207 107 255 / 0.11);
-  --z-glow-gold: rgb(255 159 67 / 0.15);
+  --z-pattern-ink: #140b33;
+  --z-pattern-opacity: 0.035;
 
   --z-wa-bg: #efeae2;
   --z-wa-in: #ffffff;
@@ -281,24 +243,13 @@
   --z-wa-text: #111b21;
   --z-wa-meta: rgb(17 27 33 / 0.5);
 
-  --z-skel-1: #eef1f7;
-  --z-skel-2: #dfe5ef;
-  --z-skel-3: #5a22d6;
+  --z-skel-1: #ece8f2;
+  --z-skel-2: #e0daea;
+  --z-skel-3: #cbc1de;
 
-  --z-glow-1: #a9c7ff;
-  --z-glow-2: #7fa9ff;
-  --z-glow-3: #cdb2f1;
-  --z-glow-4: #f4b4ba;
-  --z-glow-opacity: 0.45;
 
   --z-shadow-1: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.05);
   --z-shadow-2: 0 2px 6px rgb(16 24 40 / 0.06), 0 8px 20px -6px rgb(16 24 40 / 0.12);
   --z-shadow-3: 0 12px 32px -8px rgb(16 24 40 / 0.2), 0 2px 6px rgb(16 24 40 / 0.06);
   --z-glow-input: 0 0 0 1px var(--z-outline-variant);
-}
-
-@property --z-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
 }

@@ -1,6 +1,6 @@
 import type { Transition, Variants } from 'motion/react'
 
-/** Curvas de Material 3 usadas por Gemini (gem-sys-motion--easing-*). */
+/** Curvas de Material 3 . */
 export const ease = {
   emphasized: [0.2, 0, 0, 1],
   decelerate: [0.05, 0.7, 0.1, 1],
@@ -14,7 +14,7 @@ export const spring = {
   bouncy: { type: 'spring', stiffness: 380, damping: 22 },
 } satisfies Record<string, Transition>
 
-/** Entrada "lm-fade-in-up" de Gemini: opacidad + desplazamiento vertical. */
+/** Entrada: opacidad + desplazamiento vertical. */
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: 24 },
   show: {

@@ -1,14 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { type KeyboardEvent, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { GradientText } from '../components/AiText'
+import { AccentText } from '../components/AiText'
 import { Amount } from '../components/Amount'
 import { BrandAvatar } from '../components/Avatars'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { Icon } from '../components/Icon'
 import { MatchCard } from '../components/MatchCard'
-import { Spark, SparkCluster } from '../components/Spark'
+import { Simbolo } from '../components/Simbolo'
 import { TopBar } from '../components/TopBar'
 import { AUTO_SAME_SCORE } from '../data/matches'
 import { CATEGORIES, type CategoryId, EXPENSE_CATEGORIES, INCOME_CATEGORIES, type PendingTransaction } from '../data/mock'
@@ -209,10 +209,10 @@ export function Review() {
         {total === 0 ? (
           <motion.div className={styles.allDone} variants={staggerContainer(0.08)} initial="hidden" animate="show">
             <motion.div variants={fadeUp}>
-              <Spark size={56} animateIn />
+              <Simbolo size={56} animateIn />
             </motion.div>
             <motion.h2 className="t-headline-m" variants={fadeUp}>
-              <GradientText>¡Todo al día!</GradientText>
+              <AccentText>¡Todo al día!</AccentText>
             </motion.h2>
             <motion.p className="t-body-l t-variant" variants={fadeUp}>
               No llegaron movimientos nuevos para clasificar ni conciliar.
@@ -239,7 +239,7 @@ export function Review() {
               <Icon name="task_alt" size={44} />
             </motion.span>
             <motion.h2 className="t-headline-m" variants={fadeUp}>
-              <GradientText>¡Todo al día!</GradientText>
+              <AccentText>¡Todo al día!</AccentText>
             </motion.h2>
             <motion.p className="t-body-l t-variant" variants={fadeUp}>
               Has revisado y aprobado todos los movimientos pendientes. Tus reportes están sincronizados.
@@ -253,7 +253,7 @@ export function Review() {
         ) : (
           <>
             <motion.div className={styles.intro} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-              <SparkCluster size={22} />
+              <Simbolo size={22} />
               <span>
                 <strong className={styles.introTitle}>{summary(classified.length, reconciled.length)}</strong>
                 {changed > 0
@@ -415,7 +415,7 @@ export function Review() {
                             </dl>
 
                             <p className={styles.why}>
-                              <SparkCluster size={22} />
+                              <Simbolo size={22} />
                               <span>
                                 <strong>
                                   Zenity eligió {CATEGORIES[tx.recommended].label} con {tx.confidence}% de confianza.
@@ -433,7 +433,7 @@ export function Review() {
                                   selected={tx.category === cat}
                                   showCheck
                                   recommended={i === 0}
-                                  icon={i === 0 && tx.category !== cat ? <Spark size={16} /> : undefined}
+                                  icon={i === 0 && tx.category !== cat ? <Simbolo size={16} /> : undefined}
                                   onClick={() => changeCategory(tx, cat)}
                                 >
                                   {CATEGORIES[cat].label}

@@ -60,7 +60,7 @@
   --tile-chip: var(--z-chip-amber);
 }
 
-/* La utilidad es la protagonista: ocupa el ancho y va sobre la banda violeta */
+/* La utilidad es la protagonista: ocupa el ancho y va sobre la banda principal */
 .total {
   grid-column: 1 / -1;
   min-height: 0;
@@ -106,7 +106,7 @@
   margin-top: 18px;
   font-size: clamp(1.0625rem, 5vw, 1.5rem);
   line-height: 2rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--tile-value);
 }
@@ -154,7 +154,7 @@
   color: inherit;
   font: inherit;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -177,7 +177,7 @@
   background: var(--delta-good-bg, var(--z-positive-container));
   color: var(--delta-good, var(--z-positive));
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25rem;
 }
 

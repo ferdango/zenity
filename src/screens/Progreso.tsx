@@ -16,7 +16,7 @@ import type { Paso, Unidad } from '../domain/progreso'
 import { celebrateFrom } from '../lib/celebrate'
 import { haptic } from '../lib/haptics'
 import { ease, fadeUp, spring, staggerContainer } from '../lib/motion'
-import { SPARK_MASK } from '../lib/sparkPath'
+import { SIMBOLO_MASK } from '../lib/marcaPath'
 import { useApp } from '../state/context'
 import { registrarLeccion } from '../state/demoStore'
 import { useIndicadores, useLecciones, useProgreso, useTuSemana } from '../state/useZen'
@@ -63,7 +63,7 @@ export function Progreso() {
   const siguiente = p.siguiente?.paso
 
   return (
-    <div className="z-page" style={{ '--destello': SPARK_MASK } as CSSProperties}>
+    <div className="z-page" style={{ '--simbolo': SIMBOLO_MASK } as CSSProperties}>
       <BrandPattern />
       <TopBar title="Aprende" subtitle={`Tu camino · ${businessName(business)}`} hideBack />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.06)} initial="hidden" animate="show">

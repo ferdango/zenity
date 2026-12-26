@@ -4,7 +4,7 @@ Brief: «Zenity — Brief para construir la primera ola en el prototipo» (F-01 
 
 ## Lo que ya existe (y se mantiene)
 
-- **Stack:** Vite 8 + React 19 + React Router 8 (`HashRouter`) + Motion + CSS Modules + oxlint. Estilo Gemini (tokens en `src/styles/tokens.css`). No se cambia.
+- **Stack:** Vite 8 + React 19 + React Router 8 (`HashRouter`) + Motion + CSS Modules + oxlint. Marca Zenity (tokens en `src/styles/tokens.css`). No se cambia.
 - **Estado:** `src/state/AppState.tsx` (contexto con negocios, conexiones, libro, toasts, hojas). Persistencia en `localStorage` (`src/lib/storage.ts`).
 - **Pantallas existentes:** registro e ingreso, Inicio, Ingresos/Egresos (`/movimientos/:tab`), Balance (`/resumen`), Chat, conexiones, «Revisado por Zenity» (bandeja tipo checklist), SUNAT·SIRE (oculto por `FEATURES`).
 - **Componentes reutilizados:** `TopBar`, `Button`, `Chip`, `BottomSheet`, `Dialog`, `SegmentedTabs`, `Amount`, `Icon`, `EmptyState`, `BarChart`, `Toaster`.

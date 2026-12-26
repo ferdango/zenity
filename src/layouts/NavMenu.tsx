@@ -5,7 +5,7 @@ import { InitialsAvatar } from '../components/Avatars'
 import { BusinessAvatar } from '../components/Business'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
-import { Spark } from '../components/Spark'
+import { Logo, Simbolo } from '../components/Simbolo'
 import { businessName } from '../data/businesses'
 import { cn } from '../lib/cn'
 import { FEATURES } from '../lib/features'
@@ -25,7 +25,7 @@ interface NavMenuProps {
 }
 
 function ItemIcon({ icon }: { icon: string }) {
-  if (icon === 'spark') return <Spark size={20} />
+  if (icon === 'spark') return <Simbolo size={20} />
   return <Icon name={icon} size={20} />
 }
 
@@ -83,8 +83,7 @@ export function NavMenu({ variant, onNavigate }: NavMenuProps) {
     <nav className={styles.menu} aria-label="Menú principal">
       {variant === 'rail' && (
         <div className={styles.brand}>
-          <Spark size={26} />
-          Zenity
+          <Logo height={24} />
         </div>
       )}
 

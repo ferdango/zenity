@@ -36,7 +36,7 @@ function BusinessScope({ id, children }: { id: string; children: ReactNode }) {
 }
 
 /**
- * Layout de la app autenticada: barra lateral en escritorio (como Gemini),
+ * Layout de la app autenticada: barra lateral en escritorio,
  * barra inferior en móvil y transiciones entre pantallas.
  */
 export function AppShell() {

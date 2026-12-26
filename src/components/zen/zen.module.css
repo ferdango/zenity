@@ -1,4 +1,4 @@
-/* Piezas compartidas de las pantallas de la primera ola (estilo Gemini, tokens de tokens.css). */
+/* Piezas compartidas de las pantallas de la primera ola (tokens de tokens.css). */
 
 .page {
   display: grid;
@@ -37,7 +37,7 @@
   text-overflow: ellipsis;
   font-size: 1.0625rem;
   line-height: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.005em;
   color: var(--z-on-surface);
 }
@@ -100,26 +100,13 @@ a.row .rowEnd {
   display: grid;
   gap: 6px;
   padding: 22px 22px 24px;
+  /* Sobre noche, la barra de avance va en champán y su riel en blanco tenue */
+  --z-bar: var(--z-gold);
+  --z-surface-highest: rgb(255 255 255 / 0.16);
   border-radius: var(--z-radius-2xl);
   background: var(--z-hero-bg);
   color: var(--z-on-hero);
   box-shadow: var(--z-float-shadow);
-}
-
-/* Barras suaves al fondo, como el gráfico de gasto del mockup */
-.hero::after {
-  content: '';
-  position: absolute;
-  right: 18px;
-  bottom: 0;
-  z-index: -1;
-  width: 132px;
-  height: 64%;
-  background: linear-gradient(to top, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02));
-  -webkit-mask: linear-gradient(90deg, #000 0 14px, transparent 14px 22px) 0 100% / 22px 100% repeat-x;
-  mask: linear-gradient(90deg, #000 0 14px, transparent 14px 22px) 0 100% / 22px 100% repeat-x;
-  clip-path: polygon(0 62%, 17% 48%, 33% 70%, 50% 30%, 67% 52%, 83% 0, 100% 38%, 100% 100%, 0 100%);
-  pointer-events: none;
 }
 
 .heroLabel {
@@ -130,9 +117,10 @@ a.row .rowEnd {
 .heroAmount {
   font-size: clamp(2.125rem, 9vw, 2.875rem);
   line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  font-variant-numeric: proportional-nums;
+  --z-num: proportional-nums;
 }
 
 .heroMeta {
@@ -140,7 +128,7 @@ a.row .rowEnd {
   color: var(--z-on-hero-muted);
 }
 
-/* Lo que va dentro de la banda violeta usa el blanco de la marca */
+/* Lo que va dentro de la banda principal usa el blanco de la marca */
 .hero .badge {
   background: var(--z-hero-chip);
   color: var(--z-on-hero);
@@ -311,7 +299,7 @@ a.row:hover {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
-  background: var(--z-gradient-spark);
+  background: var(--z-bar, var(--z-primary));
 }
 
 .banner {
@@ -360,7 +348,7 @@ a.row:hover {
   box-shadow: 0 2px 8px rgb(16 24 40 / 0.06);
 }
 
-/* Tarjeta de gráfico sobre la banda violeta (como «Spending» del mockup):
+/* Tarjeta de gráfico sobre la banda principal (como «Spending» del mockup):
    el gráfico lee sus colores de estas variables, así que basta con cambiarlas aquí */
 .chartHero {
   background: var(--z-hero-bg);
@@ -374,8 +362,8 @@ a.row:hover {
   --z-on-surface: #ffffff;
   --z-on-surface-variant: rgb(255 255 255 / 0.92);
   --z-on-surface-low: rgb(255 255 255 / 0.86);
-  --z-surface-highest: #241066;
-  --z-warning: #ffd77a;
+  --z-surface-highest: rgb(255 255 255 / 0.16);
+  --z-warning: var(--z-gold);
   --z-negative: #ffb3c1;
 }
 
@@ -559,7 +547,7 @@ textarea.input {
   border-radius: var(--z-radius-xl);
   background:
     linear-gradient(var(--z-surface), var(--z-surface)) padding-box,
-    var(--z-gradient-spark) border-box;
+    var(--z-brand-fill) border-box;
   border: 1px solid transparent;
 }
 
@@ -719,8 +707,9 @@ textarea.input {
 .reviewAmount {
   font-size: 2.25rem;
   line-height: 1.1;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  font-variant-numeric: proportional-nums;
+  --z-num: proportional-nums;
 }
 
 .suggest {
@@ -1018,7 +1007,7 @@ textarea.input {
   background: var(--z-gold-container);
   color: var(--z-gold-text);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1056,14 +1045,14 @@ textarea.input {
 
 .racha strong {
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--z-on-surface);
   font-variant-numeric: tabular-nums;
 }
 
 .racha[data-activa] {
-  background: color-mix(in srgb, #ff9f43 18%, transparent);
-  color: #ff8a1f;
+  background: var(--z-gold-container);
+  color: var(--z-gold-text);
 }
 
 .avanceTexto {
@@ -1078,20 +1067,20 @@ textarea.input {
   justify-content: space-between;
   gap: 8px;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
 .avanceXp {
   flex-shrink: 0;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--z-gold-text);
   font-variant-numeric: tabular-nums;
 }
 
 .avance .progressFill {
-  background: linear-gradient(90deg, #ffd66b, #ff9f43);
+  background: var(--z-gold);
 }
 
 /* Pago mensual a SUNAT: tarjeta pequeña que se abre para ver el desglose */
@@ -1166,7 +1155,7 @@ textarea.input {
 
 .sunatPartes dd {
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1234,7 +1223,7 @@ textarea.input {
 
 .eventDay {
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
@@ -1290,7 +1279,7 @@ textarea.input {
   padding: 6px 12px;
   border-radius: var(--z-radius-full);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   pointer-events: none;
   z-index: 2;
 }
@@ -1386,7 +1375,7 @@ textarea.input {
 .garantias strong {
   display: block;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
@@ -1438,7 +1427,7 @@ textarea.input {
 }
 
 .chartVeredicto strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Pie del gráfico de barras y el escenario pesimista, en una línea cada uno */
@@ -1466,13 +1455,13 @@ textarea.input {
   overflow: hidden;
 }
 
-/* Franja con el degradado de la marca: es lo más importante de la semana */
+/* Franja con el color de la marca: es lo más importante de la semana */
 .decision::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
   height: 4px;
-  background: var(--z-gradient-spark);
+  background: var(--z-brand-fill);
 }
 
 .decisionHead {
@@ -1487,7 +1476,7 @@ textarea.input {
   align-items: center;
   gap: 6px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--z-primary);
@@ -1496,7 +1485,7 @@ textarea.input {
 .decisionPregunta {
   font-size: 1.0625rem;
   line-height: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
@@ -1531,7 +1520,7 @@ textarea.input {
 .decisionOpcionTexto strong {
   font-size: 0.9375rem;
   line-height: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .decisionOpcionTexto span {
@@ -1547,7 +1536,7 @@ textarea.input {
   gap: 4px;
   font-size: 0.8125rem;
   line-height: 1.125rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-negative);
 }
 
@@ -1646,7 +1635,7 @@ textarea.input {
 .hoyCaja dd {
   margin: 0;
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ── Caja semana por semana: semáforo en palabras (sin ejes ni barras) ── */
@@ -1660,7 +1649,7 @@ textarea.input {
   display: grid;
   gap: 2px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .semaforoTitulo span {
@@ -1691,7 +1680,7 @@ textarea.input {
 }
 
 .semana[data-estado='justo'] {
-  --estado: #ffd27a;
+  --estado: var(--z-gold);
   background: rgb(255 210 122 / 0.12);
 }
 
@@ -1708,7 +1697,7 @@ textarea.input {
 
 .semanaFechas strong {
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .semanaFechas small {
@@ -1721,7 +1710,7 @@ textarea.input {
   justify-items: end;
   gap: 4px;
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1733,9 +1722,9 @@ textarea.input {
   padding: 2px 10px 2px 8px;
   border-radius: var(--z-radius-full);
   background: var(--estado, #7ee2a8);
-  color: #1d1240;
+  color: var(--z-on-gold);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .semanaEstado[data-estado='bien'] {
@@ -1743,7 +1732,7 @@ textarea.input {
 }
 
 .semanaEstado[data-estado='justo'] {
-  --estado: #ffd27a;
+  --estado: var(--z-gold);
 }
 
 .semanaEstado[data-estado='falta'] {

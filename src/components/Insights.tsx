@@ -8,12 +8,12 @@ import { RichTextView, SkeletonLines } from './AiText'
 import { BrandAvatar } from './Avatars'
 import { Icon } from './Icon'
 import styles from './Insights.module.css'
-import { SparkCluster } from './Spark'
+import { Simbolo } from './Simbolo'
 
 export function SectionHeader({ title, action, id, tourId }: { title: string; action?: ReactNode; id?: string; tourId?: string }) {
   return (
     <div className={styles.header} data-tour={tourId}>
-      <SparkCluster size={24} />
+      <Simbolo size={24} />
       <h2 className={styles.headerTitle} id={id}>
         {title}
       </h2>
@@ -23,7 +23,7 @@ export function SectionHeader({ title, action, id, tourId }: { title: string; ac
 }
 
 /**
- * Lista de insights de IA. Al entrar en pantalla muestra el loader de Gemini y luego
+ * Lista de insights de IA. Al entrar en pantalla muestra las barras de carga y luego
  * "escribe" el texto palabra por palabra.
  */
 export function InsightList({ insights, title, tourId }: { insights: Insight[]; title: string; tourId?: string }) {
@@ -116,7 +116,7 @@ export function ImpactList({ items }: { items: ImpactItem[] }) {
             </div>
           </div>
           <p className={styles.impactNote}>
-            <SparkCluster size={18} />
+            <Simbolo size={18} />
             <span>
               <strong className="t-strong">Nota:</strong> {item.note}
             </span>

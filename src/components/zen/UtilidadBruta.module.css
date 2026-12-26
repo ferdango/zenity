@@ -54,7 +54,7 @@
 
 .pasoMonto {
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--z-on-surface);
 }
 
@@ -68,7 +68,7 @@
   align-self: center;
   margin-top: -18px;
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--z-on-surface-low);
 }
 
@@ -81,7 +81,7 @@
 .mesTitulo {
   margin: 0 0 8px;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
@@ -133,13 +133,13 @@
 
 .leyenda dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
 .leyenda > .total dt,
 .leyenda > .total dd {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--z-on-surface);
 }
 
@@ -199,6 +199,6 @@
   border-radius: var(--z-radius-full);
   background: var(--z-primary);
   color: var(--z-on-primary);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }

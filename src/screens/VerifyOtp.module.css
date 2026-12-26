@@ -21,9 +21,9 @@
   height: 60px;
   margin-bottom: 4px;
   border-radius: 20px;
-  background: var(--z-gradient-spark);
+  background: var(--z-brand-fill);
   color: #fff;
-  box-shadow: 0 14px 36px -14px color-mix(in srgb, var(--z-purple) 85%, transparent);
+  box-shadow: var(--z-float-shadow);
   transition: box-shadow var(--z-dur-long) var(--z-ease-standard);
 }
 
@@ -39,8 +39,8 @@
 .title {
   font-size: 1.75rem;
   line-height: 2.25rem;
-  font-weight: 450;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -155,7 +155,7 @@
 .suggestionCode {
   font-size: 1.125rem;
   line-height: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.3em;
   font-variant-numeric: tabular-nums;
 }

@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { CELEBRATE_EVENT, type CelebrateOptions } from '../lib/celebrate'
 import { haptic } from '../lib/haptics'
 
-const COLORS = ['#4285f4', '#9b72cb', '#d96570', '#34a853', '#fbbc04', '#1a73e8']
+const COLORS = ['#5a22d6', '#e6cfa0', '#140b33', '#c3b1ff', '#cbb07a', '#8c6cf0']
 
 interface Piece {
   id: number

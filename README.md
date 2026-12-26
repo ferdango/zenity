@@ -1,6 +1,6 @@
 # Zenity
 
-**Conecta tus finanzas en un solo lugar.** Prototipo front-end *mobile first* de Zenity, un consolidador financiero con asistente de IA. Toma como concepto las pantallas del [Figma de Zenity](https://www.figma.com/design/AhyL5qRK94EyUsUHlr1fjU/Zenity-App?node-id=26-2) y las lleva al lenguaje visual y de movimiento de [Gemini](https://gemini.google.com/app).
+**Conecta tus finanzas en un solo lugar.** Prototipo front-end *mobile first* de Zenity, un consolidador financiero con asistente de IA. Toma como concepto las pantallas del [Figma de Zenity](https://www.figma.com/design/AhyL5qRK94EyUsUHlr1fjU/Zenity-App?node-id=26-2).
 
 <p>
   <img src="docs/screenshots/splash.jpg" width="200" alt="Bienvenida" />
@@ -45,7 +45,7 @@ npm run lint      # oxlint
 | — (nuevo) | `/registro/empresa` | Registro paso 2: el RUC va primero (con dígito verificador); la consulta a SUNAT muestra la ficha de la empresa y completa razón social, nombre comercial, **régimen tributario** e **ingreso mínimo mensual** (calculado con el SIRE) |
 | Notifications | `/notificaciones` | Hoja inferior para activar notificaciones push |
 | Home | `/inicio` | **Selector de negocio (RUC)**, saludo según la hora, ocultar saldos, periodo, carrusel de cuentas del negocio, ingresos/egresos/total, resumen de IA, **reporte del mes ya generado** y **recorrido de bienvenida** en el primer ingreso |
-| Menu | menú lateral | Drawer en móvil, barra lateral fija en escritorio (como Gemini), perfil, **tus negocios** con cambio en un toque, "Ver tutorial" |
+| Menu | menú lateral | Drawer en móvil, barra lateral fija en escritorio, perfil, **tus negocios** con cambio en un toque, "Ver tutorial" |
 | — (nuevo) | `/negocios/nuevo` | Agregar otro RUC: consulta a SUNAT con su ficha, nombre comercial y aviso si el RUC ya está agregado |
 | Add new connection | `/conexiones/nueva` | Búsqueda, filtros y conexión animada a bancos, APIs, bases de datos y archivos |
 | Conection added / error | `/conexiones/resultado` | Éxito o error con nube animada. *API externa* falla la primera vez y Zenity **reintenta sola**: el error solo se muestra si fallan los reintentos |
@@ -59,8 +59,8 @@ npm run lint      # oxlint
 ## Acceso, registro y onboarding
 
 - **Verificación con código de 4 dígitos** al iniciar sesión con correo o con Google. El código "llega" como una notificación simulada (correo o SMS) y **se escribe solo** al llegar, como el autocompletado del teclado del celular (también se puede tocar la sugerencia). Con SMS la app ya pide el código por **WebOTP**, que en Android lo entrega apenas llega el mensaje. Las casillas aceptan escribir, pegar y el autocompletado real del sistema (`autocomplete="one-time-code"`), verifican solas al completar los 4 dígitos y muestran los estados de verificando, error (con sacudida), éxito y bloqueo tras 3 intentos, con reenvío después de 30 segundos.
-- **Registro en 2 pasos** después de "Regístrate", con campos *filled* de Material 3 (etiqueta flotante, brillo de Gemini al enfocar), validación en vivo y formato automático del celular y del monto. Los datos solo viven en memoria; la app guarda únicamente el nombre y la empresa para el saludo y el menú.
-  - **Paso 1 · DNI → RENIEC**: al escribir los 8 dígitos se consulta RENIEC (barras de carga azules de Gemini) y se completan nombres, apellidos y fecha de nacimiento (bloqueados, con candado) y la dirección (editable). Faltan solo el correo y el celular.
+- **Registro en 2 pasos** después de "Regístrate", con campos *filled* de Material 3 (etiqueta flotante, borde activo al enfocar), validación en vivo y formato automático del celular y del monto. Los datos solo viven en memoria; la app guarda únicamente el nombre y la empresa para el saludo y el menú.
+  - **Paso 1 · DNI → RENIEC**: al escribir los 8 dígitos se consulta RENIEC (barras de carga) y se completan nombres, apellidos y fecha de nacimiento (bloqueados, con candado) y la dirección (editable). Faltan solo el correo y el celular.
   - **Paso 2 · RUC → SUNAT**: con el RUC completo y su dígito verificador válido se consulta SUNAT y aparece la ficha de la empresa: estado y condición, tipo de contribuyente, régimen tributario, nombre comercial, trabajadores, actividad económica (CIIU) principal y secundarias, domicilio fiscal, fechas de inscripción e inicio de actividades, sistemas de emisión y contabilidad, comercio exterior y comprobantes electrónicos. Se completan la razón social (bloqueada), el nombre comercial, el **régimen tributario** (marcado "Tu régimen según SUNAT") y el **ingreso mínimo mensual** (el mes con menos ventas del SIRE); los tres últimos se pueden cambiar, pero no hace falta tocarlos.
   - **Consultas simuladas**: no hay conexión real con RENIEC ni SUNAT. Los datos se generan a partir del número (el mismo documento siempre devuelve la misma persona o empresa) con la forma de una respuesta real, en `src/data/registry.ts`, para cambiarlas luego por una API. Para probar: cualquier DNI de 8 dígitos; un DNI con todos los dígitos iguales o `12345678` no existe. RUC de ejemplo `20123456786`; un RUC 10 con tu DNI (`10` + DNI + dígito verificador) devuelve a la misma persona como "persona natural con negocio"; un RUC con los 8 dígitos centrales iguales (p. ej. `20111111112`) no existe.
 - **Recorrido de bienvenida** en el primer ingreso: un foco animado con borde de degradado recorre cada sección del inicio (resumen, periodo, cuentas, agregar cuenta, ingresos/egresos/total, resumen con IA, reporte, notificaciones, menú) y cada opción de la barra inferior. Se puede repetir desde **Menú → Ver tutorial**.
@@ -95,22 +95,16 @@ Zenity no espera a que el usuario actúe para que sus números estén bien. Esto
 - **Agregar otro RUC** (`/negocios/nuevo`): se consulta en SUNAT y el negocio nuevo empieza sin cuentas, con un estado vacío que invita a conectar la primera. Si el RUC ya está agregado, ofrece ir a ese negocio.
 - El registro deja el RUC registrado como único negocio. Sin registro, la demo trae dos negocios de ejemplo: **Andes Market** (los datos del Figma) y **Cocina Pacífico**. Los negocios y sus cuentas se guardan en el navegador.
 
-## Paleta Midnight (solo modo oscuro)
+## Marca
 
-El fondo gris neutro (`#131314`) con tiles verde y naranja al 18 % producía tonos oliva y marrón apagados, con poco contraste entre las tarjetas y el fondo. La propuesta actual:
+- **Símbolo**: dos hojas iguales que encajan en una Z, lo que vendiste y lo que cobraste. Vive en `src/lib/marcaPath.ts` y se usa con `<Simbolo />` y `<Logo />` (`src/components/Simbolo.tsx`). Mientras Zenity piensa, las hojas se separan y vuelven a encajar.
+- **Color** (`src/styles/tokens.css`): noche `#140b33` y porcelana `#f4f2f7` ocupan casi todo; el violeta `#5a22d6` marca enlaces y lo activo; el champán `#e6cfa0`, los detalles. El botón principal usa `--z-action`. Sin degradados ni resplandores de color, salvo las tarjetas de bancos, que llevan los suyos.
+- **Tipografía**: Onest. Los montos y títulos grandes van en peso 300; la jerarquía la da el tamaño, no la negrita. Las cifras son tabulares en listas y proporcionales en los montos grandes (`--z-num`).
+- **Lema**: «Todo cuadra.»
 
-- **Fondo** negro azulado `#0b0d13` con superficies de matiz índigo y una luz ambiental muy suave (azul, violeta y turquesa) detrás de todas las pantallas.
-- **Ingresos**: degradado esmeralda con luz menta en la esquina, borde degradado y halo verde.
-- **Egresos**: degradado rosa/borgoña (en lugar de marrón) con acento coral, más legible como alerta.
-- **Total**: protagonista con el degradado de IA (azul → violeta → rosa) en el relleno y en el borde.
-- Iconos en pastillas del color del acento, montos en blanco y variación vs. mes anterior en píldoras verde/roja según sea buena o mala.
+## Movimiento y detalles
 
-## Estilo Gemini aplicado
-
-- **Tokens de Gemini** (`src/styles/tokens.css`): roles de color (`primary #a8c7fa`, contenedores, contornos), formas y curvas de movimiento, sobre la paleta Midnight.
-- **Tipografía variable Google Sans Flex** (la de Gemini) con ejes de peso, ancho y redondez; iconos **Material Symbols Rounded** (equivalente público de Google Symbols) con transición de contorno a relleno.
 - **Movimiento Material 3**: curvas `emphasized` y `decelerate`, transición de eje compartido al avanzar/volver (detecta el botón atrás del navegador) y *fade through* entre pestañas.
-- **Efectos de IA**: saludo con degradado que barre el texto, texto con brillo ("Pensando…"), barras de carga azules, texto que aparece palabra por palabra, destello que gira mientras piensa, borde cónico giratorio en el campo de entrada y resplandor de fondo animado.
 - **Detalles**: ripple y *state layers* de Material 3, montos con conteo animado, desenfoque al ocultar saldos, hojas inferiores que se cierran arrastrando, snackbars, diálogos e indicadores que se deslizan entre opciones.
 - Respeta `prefers-reduced-motion` y funciona con teclado y lectores de pantalla.
 

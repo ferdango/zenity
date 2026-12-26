@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { ShimmerText } from '../components/AiText'
-import { Aurora } from '../components/Aurora'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { Icon } from '../components/Icon'
@@ -104,7 +103,6 @@ function RegisterLayout({
 }: RegisterLayoutProps) {
   return (
     <div className="z-page">
-      <Aurora placement="top" fixed />
       <TopBar title="Crea tu cuenta" subtitle={`Paso ${step} de ${TOTAL_STEPS}`} backTo={backTo} />
       <motion.div className={styles.content} variants={staggerContainer(0.06, 0.05)} initial="hidden" animate="show">
         <motion.div variants={fadeUp}>

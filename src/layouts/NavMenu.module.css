@@ -24,7 +24,7 @@
   height: 44px;
   border-radius: 50%;
   padding: 2px;
-  background: var(--z-gradient-spark);
+  background: var(--z-brand-fill);
 }
 
 .avatarRing > span {
@@ -131,7 +131,7 @@
 .sectionLabel {
   padding: 8px 8px 0;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--z-on-surface-low);
@@ -243,6 +243,6 @@
   color: var(--z-on-negative);
   font-size: 0.75rem;
   line-height: 22px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }

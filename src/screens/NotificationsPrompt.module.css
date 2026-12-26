@@ -36,9 +36,9 @@
   width: 88px;
   height: 88px;
   border-radius: 50%;
-  background: var(--z-gradient-spark);
+  background: var(--z-brand-fill);
   color: #fff;
-  box-shadow: 0 16px 48px -12px color-mix(in srgb, var(--z-blue) 70%, transparent);
+  box-shadow: var(--z-float-shadow);
 }
 
 .sheet {

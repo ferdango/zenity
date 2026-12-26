@@ -26,7 +26,7 @@
   gap: 12px;
 }
 
-/* ── La respuesta en la banda violeta ───────────────────────────── */
+/* ── La respuesta en la banda principal ───────────────────────────── */
 .hero {
   position: relative;
   display: grid;
@@ -46,9 +46,10 @@
 .heroAmount {
   font-size: clamp(2rem, 9vw, 2.625rem);
   line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  font-variant-numeric: proportional-nums;
+  --z-num: proportional-nums;
 }
 
 .heroFrase {
@@ -67,7 +68,7 @@
   background: rgb(255 179 193 / 0.2);
   color: #ffd2db;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .heroPill[data-sube] {
@@ -104,7 +105,7 @@
 .signo {
   grid-area: signo;
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--z-on-surface-low);
   text-align: center;
 }
@@ -133,7 +134,7 @@
 .filaMonto {
   grid-area: monto;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -172,7 +173,7 @@
 
 .fila[data-tipo='subtotal'] .filaLabel,
 .fila[data-tipo='total'] .filaLabel {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .fila[data-tipo='subtotal'] .barra > span,
@@ -240,7 +241,7 @@
 }
 
 .fueraFila > span:last-child {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .fuera p {
@@ -261,7 +262,7 @@
   gap: 8px;
   padding: 14px 16px;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   list-style: none;
 }
@@ -347,7 +348,7 @@
 
 .barrasEtiquetas > span[data-elegido] {
   color: var(--z-on-surface);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .barrasNota {
@@ -391,7 +392,7 @@
 .tablaFila[data-cabecera] {
   border-top: 0;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface-low);
 }
 

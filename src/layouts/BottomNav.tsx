@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router'
 import { Icon } from '../components/Icon'
-import { Spark } from '../components/Spark'
+import { Simbolo } from '../components/Simbolo'
 import { ease, spring } from '../lib/motion'
 import { useConsejos } from '../state/useZen'
 import styles from './BottomNav.module.css'
@@ -48,7 +48,7 @@ export function BottomNav() {
                 >
                   {active && <motion.span layoutId="bottom-nav-indicator" className={styles.indicator} transition={spring.snappy} />}
                   <span className={styles.circle}>
-                    {item.icon === 'spark' ? <Spark size={24} /> : <Icon name={item.icon} size={24} fill={active} />}
+                    {item.icon === 'spark' ? <Simbolo size={21} /> : <Icon name={item.icon} size={24} fill={active} />}
                     <AnimatePresence>
                       {count > 0 && (
                         <motion.span

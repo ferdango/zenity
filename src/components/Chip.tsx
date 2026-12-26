@@ -13,7 +13,7 @@ interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: string | ReactNode
   tone?: 'neutral' | 'primary'
   size?: 'md' | 'lg'
-  /** Borde con degradado de IA para la sugerencia recomendada */
+  /** Borde de marca para la sugerencia recomendada */
   recommended?: boolean
 }
 

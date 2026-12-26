@@ -2,10 +2,9 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { SkeletonLines } from '../components/AiText'
-import { Aurora } from '../components/Aurora'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
-import { Spark } from '../components/Spark'
+import { Simbolo } from '../components/Simbolo'
 import { ease } from '../lib/motion'
 import { useApp } from '../state/context'
 import styles from './Analyzing.module.css'
@@ -43,7 +42,6 @@ export function Analyzing() {
 
   return (
     <div className={styles.screen}>
-      <Aurora placement="full" intense fixed />
 
       <div className={styles.top}>
         <Button variant="text" size="sm" onClick={skip} trailingIcon="skip_next">
@@ -61,7 +59,7 @@ export function Analyzing() {
               transition={{ duration: 2.6, repeat: Infinity, delay: i * 1.3, ease: 'easeOut' }}
             />
           ))}
-          <Spark size={96} state="thinking" animateIn />
+          <Simbolo size={96} state="thinking" animateIn />
         </div>
       </div>
 

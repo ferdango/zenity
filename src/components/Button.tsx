@@ -11,7 +11,7 @@ interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onC
   onClick?: (event: MouseEvent<HTMLElement>) => void
   variant?: ButtonVariant
   size?: 'sm' | 'md' | 'lg'
-  /** Nombre de Material Symbol o un nodo (logo, destello…) */
+  /** Nombre de Material Symbol o un nodo (logo, símbolo…) */
   icon?: string | ReactNode
   trailingIcon?: string
   loading?: boolean

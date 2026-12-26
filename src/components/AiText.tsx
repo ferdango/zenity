@@ -1,26 +1,12 @@
-import type { CSSProperties, ElementType, ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { RichText } from '../data/mock'
 import { cn } from '../lib/cn'
 import { type Segment, toSegments } from '../lib/richText'
 import styles from './AiText.module.css'
 
-/** Texto con el degradado de Gemini que "barre" al aparecer (saludo "Hola, …"). */
-export function GradientText({
-  children,
-  as: Tag = 'span',
-  animate = true,
-  className,
-}: {
-  children: ReactNode
-  as?: ElementType
-  animate?: boolean
-  className?: string
-}) {
-  return (
-    <Tag className={cn('fx-gradient-text', className)} data-animate={animate}>
-      {children}
-    </Tag>
-  )
+/** Texto destacado en el violeta de la marca (saludo «Hola, …»). */
+export function AccentText({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cn('fx-accent-text', className)}>{children}</span>
 }
 
 /** Texto con brillo que recorre las letras (estado "pensando…"). */
@@ -28,7 +14,7 @@ export function ShimmerText({ children, className }: { children: ReactNode; clas
   return <span className={cn('fx-shimmer-text', className)}>{children}</span>
 }
 
-/** Barras azules del loader de respuestas de Gemini. */
+/** Barras de carga mientras llega una respuesta. */
 export function SkeletonLines({ lines = 3, className }: { lines?: number; className?: string }) {
   const widths = ['100%', '92%', '64%', '80%', '48%']
   return (

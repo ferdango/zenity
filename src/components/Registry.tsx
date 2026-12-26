@@ -8,7 +8,7 @@ import { fadeUp, staggerContainer } from '../lib/motion'
 import { ShimmerText } from './AiText'
 import { Icon } from './Icon'
 import styles from './Registry.module.css'
-import { Spark } from './Spark'
+import { Simbolo } from './Simbolo'
 
 export type LookupState = 'idle' | 'searching' | 'verified'
 
@@ -41,13 +41,13 @@ export function LookupStatus({ state, source }: { state: LookupState; source: st
 export function LookupHint({ children }: { children: ReactNode }) {
   return (
     <div className={styles.hint}>
-      <Spark size={22} />
+      <Simbolo size={22} />
       <p>{children}</p>
     </div>
   )
 }
 
-/** Esqueleto azul de Gemini mientras responde RENIEC o SUNAT. */
+/** Esqueleto mientras responde RENIEC o SUNAT. */
 export function LookupSkeleton({ variant }: { variant: 'person' | 'company' }) {
   return (
     <div className={styles.skeleton} aria-hidden>

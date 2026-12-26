@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ShimmerText } from '../components/AiText'
-import { Aurora } from '../components/Aurora'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { NotificationBanner } from '../components/NotificationBanner'
@@ -225,7 +224,6 @@ function OtpVerification(props: VerifyState) {
 
   return (
     <div className="z-page">
-      <Aurora placement="top" fixed />
       <TopBar
         title="Verificación"
         subtitle={via === 'google' ? 'Inicio de sesión con Google' : 'Inicio de sesión con correo'}

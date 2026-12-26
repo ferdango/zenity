@@ -6,7 +6,7 @@ import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { IconButton } from '../components/IconButton'
 import { InsightList, SectionHeader } from '../components/Insights'
-import { Spark } from '../components/Spark'
+import { Simbolo } from '../components/Simbolo'
 import { Tour } from '../components/Tour'
 import { Money, ProgressBar } from '../components/zen'
 import { Consejero, TusRespuestas } from '../components/zen/Consejos'
@@ -53,7 +53,7 @@ function useScrolled() {
 }
 
 /**
- * En el celular, mientras la banda violeta sigue detrás del encabezado, este va transparente
+ * En el celular, mientras la banda principal sigue detrás del encabezado, este va transparente
  * y en blanco; al salir de la banda pasa al vidrio normal.
  */
 function useOnBand(band: RefObject<HTMLElement | null>, enabled: boolean) {
@@ -95,7 +95,7 @@ export function Home() {
     ledger,
   } = useApp()
   const scrolled = useScrolled()
-  // Saldo de la banda violeta: el de la cuenta BCP (demo) o, si no hay, el de las conexiones
+  // Saldo de la banda principal: el de la cuenta BCP (demo) o, si no hay, el de las conexiones
   const { a } = useZen()
   const saldoInicio = a ? { saldo: a.saldoActual, fecha: fmtFecha(HOY) } : null
   // En escritorio, el chat «Pregúntale a Zenity» vive a la derecha del Inicio
@@ -171,7 +171,7 @@ export function Home() {
 
         <div className={styles.layout} data-simple={!FEATURES.inicioClasico || undefined}>
           <motion.div className={styles.primary} variants={staggerContainer(0.06)} initial="hidden" animate="show">
-            {/* Banda violeta: saludo, saldo y fecha (estilo «Digital Wallet») */}
+            {/* Banda principal: saludo, saldo y fecha  */}
             <motion.section ref={bandRef} className={styles.band} variants={fadeUp} data-tour="saldo">
               <h1 className={styles.bandHello} data-tour="greeting">
                 {greeting.text}, {profile.firstName}
@@ -237,7 +237,7 @@ export function Home() {
                   }}
                 >
                   <span className={`${styles.quickIcon} ${styles[accion.tone]}`}>
-                    {accion.icon === 'spark' ? <Spark size={24} /> : <Icon name={accion.icon} size={24} />}
+                    {accion.icon === 'spark' ? <Simbolo size={22} /> : <Icon name={accion.icon} size={24} />}
                   </span>
                   {accion.label}
                 </Link>
@@ -311,7 +311,7 @@ export function Home() {
                 <InsightList key={business.id} insights={insights} title="Resumen al día de hoy" tourId="insights" />
               )}
               <div className={styles.report} hidden={ledger.empty}>
-                <Button variant="tonal" size="lg" fullWidth className={styles.reportButton} icon={<Spark size={22} />} onClick={openReport} data-tour="report">
+                <Button variant="tonal" size="lg" fullWidth className={styles.reportButton} icon={<Simbolo size={22} />} onClick={openReport} data-tour="report">
                   Ver reporte de {month.toLowerCase()}
                 </Button>
                 <p className={styles.reportNote}>

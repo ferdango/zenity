@@ -1,5 +1,5 @@
 .home {
-  /* Alto del encabezado: la banda violeta sube por detrás de él en el celular */
+  /* Alto del encabezado: la banda principal sube por detrás de él en el celular */
   --home-header: calc(64px + var(--z-safe-top));
   width: 100%;
   max-width: 1180px;
@@ -21,7 +21,7 @@
     color var(--z-dur-medium) var(--z-ease-standard);
 }
 
-/* Sobre la banda violeta (celular, sin scroll): íconos blancos */
+/* Sobre la banda principal (celular, sin scroll): íconos blancos */
 @media (max-width: 1023.98px) {
   .header[data-on-band='true'] {
     color: var(--z-on-hero);
@@ -72,20 +72,6 @@
   text-align: center;
 }
 
-/* Barras suaves al fondo de la banda (guiño al gráfico de gasto) */
-.band::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  z-index: -1;
-  height: 58%;
-  background: linear-gradient(to top, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.01));
-  -webkit-mask: linear-gradient(90deg, #000 0 22px, transparent 22px 34px) 6px 100% / 34px 100% repeat-x;
-  mask: linear-gradient(90deg, #000 0 22px, transparent 22px 34px) 6px 100% / 34px 100% repeat-x;
-  clip-path: polygon(0 55%, 9% 40%, 18% 62%, 27% 30%, 36% 52%, 45% 20%, 54% 46%, 63% 8%, 72% 36%, 81% 18%, 90% 50%, 100% 28%, 100% 100%, 0 100%);
-  pointer-events: none;
-}
-
 .bandHello {
   font-size: 0.9375rem;
   line-height: 1.375rem;
@@ -102,9 +88,10 @@
 .bandAmount {
   font-size: clamp(2.5rem, 12vw, 3.25rem);
   line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  font-variant-numeric: proportional-nums;
+  --z-num: proportional-nums;
 }
 
 .bandMeta {
@@ -181,7 +168,7 @@ button.bandPill:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -235,7 +222,7 @@ button.bandPill:hover {
   align-items: center;
   gap: 2px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-primary);
 }
 
@@ -244,7 +231,7 @@ button.bandPill:hover {
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .caminoMeta {
@@ -317,12 +304,11 @@ button.bandPill:hover {
 .qViolet {
   background: var(--z-chip-violet);
   color: #fff;
-  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--z-chip-violet) 80%, transparent);
 }
 
 .qBlue {
-  background: color-mix(in srgb, var(--z-chip-blue) 14%, transparent);
-  color: color-mix(in srgb, var(--z-chip-blue) 75%, var(--z-on-surface));
+  background: var(--z-surface-high);
+  color: var(--z-on-surface);
 }
 
 .qMagenta {
@@ -393,9 +379,7 @@ button.bandPill:hover {
   padding: 28px 20px 24px;
   border: 1.5px dashed color-mix(in srgb, var(--z-primary) 35%, transparent);
   border-radius: var(--z-radius-2xl);
-  background:
-    radial-gradient(120% 90% at 50% 0%, rgb(66 133 244 / 0.12), transparent 65%),
-    var(--z-surface-low);
+  background: var(--z-surface-low);
   text-align: center;
 }
 
@@ -405,9 +389,9 @@ button.bandPill:hover {
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  background: var(--z-gradient-spark);
+  background: var(--z-brand-fill);
   color: #fff;
-  box-shadow: 0 12px 30px -14px color-mix(in srgb, var(--z-purple) 85%, transparent);
+  box-shadow: var(--z-float-shadow);
 }
 
 .emptyTitle {
@@ -542,6 +526,6 @@ button.bandPill:hover {
 .monthTitle {
   margin: 20px var(--z-gutter) 8px;
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }

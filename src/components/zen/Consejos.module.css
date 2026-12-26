@@ -15,7 +15,7 @@
 .introTitle {
   margin: 0;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--z-on-surface);
 }
@@ -109,7 +109,7 @@
 .titulo {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   color: var(--z-on-surface);
 }
@@ -161,7 +161,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .duoItem[data-tono='bien'] .duoKicker {
@@ -174,7 +174,7 @@
 
 .duoTitulo {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
 }
 
@@ -209,7 +209,7 @@
   min-width: 0;
   display: grid;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
@@ -222,7 +222,7 @@
 .barraValor {
   text-align: right;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
   white-space: nowrap;
 }
@@ -262,7 +262,7 @@
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   background: var(--z-positive-container);
   color: var(--z-positive);
 }
@@ -302,7 +302,7 @@
   background: none;
   font: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-primary);
   cursor: pointer;
 }
@@ -319,14 +319,14 @@
 
 .cifra .cifraValor {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--tono);
 }
 
 .cifraGrande .cifraValor {
   font-size: 32px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--tono);
@@ -357,7 +357,7 @@
 .kicker {
   flex-basis: 100%;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--tono);
@@ -374,7 +374,7 @@
   border-radius: 12px;
   background: var(--tono-bg);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
   color: var(--z-on-surface);
 }
@@ -432,7 +432,7 @@
 
 .tareaTexto strong {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
 }
 

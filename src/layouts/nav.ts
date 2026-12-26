@@ -5,7 +5,7 @@ export interface NavItem {
   label: string
   /** Etiqueta corta (barra inferior) */
   short: string
-  /** Material Symbol, o "spark" para el destello de Zenity */
+  /** Material Symbol, o "spark" para el símbolo de Zenity */
   icon: string
   to: string
   match: (path: string) => boolean

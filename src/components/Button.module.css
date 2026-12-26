@@ -66,10 +66,10 @@
   width: 100%;
 }
 
-/* Variantes (roles de Material 3 / Gemini) */
+/* Variantes (roles de Material 3) */
 .filled {
-  --btn-bg: var(--z-primary);
-  --btn-fg: var(--z-on-primary);
+  --btn-bg: var(--z-action);
+  --btn-fg: var(--z-on-action);
 }
 
 .tonal {

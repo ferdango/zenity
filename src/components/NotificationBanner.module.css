@@ -61,7 +61,7 @@
 .title {
   font-size: 0.9375rem;
   line-height: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .body {
@@ -72,7 +72,7 @@
 
 .body strong {
   color: var(--z-on-surface);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.06em;
 }
 
