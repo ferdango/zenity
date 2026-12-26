@@ -30,7 +30,7 @@
 }
 
 .selected {
-  background: var(--z-surface-high);
+  background: var(--z-selected);
   box-shadow: inset 0 0 0 1px transparent;
 }
 

@@ -195,7 +195,7 @@ button.bandPill:hover {
   padding: 14px 14px 14px 16px;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   color: var(--z-on-surface);
 }
 
@@ -250,7 +250,7 @@ button.bandPill:hover {
   padding: 18px 6px 14px;
   border-radius: var(--z-radius-2xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-float-shadow);
 }
 

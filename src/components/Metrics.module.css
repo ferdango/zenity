@@ -22,7 +22,7 @@
   padding: 16px;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
   text-align: left;
   color: var(--z-on-surface);
@@ -202,6 +202,12 @@
 .metricOutlined {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--z-outline-variant);
+}
+
+/* En oscuro, todas las tarjetas son del mismo tipo: con fondo y sin contorno */
+:global(:root[data-theme='dark']) .metricOutlined {
+  background: var(--z-surface);
+  box-shadow: none;
 }
 
 .metricLarge {

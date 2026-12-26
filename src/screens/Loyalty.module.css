@@ -107,7 +107,7 @@
   padding: 14px;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
 }
 
@@ -167,7 +167,7 @@
   display: grid;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
 }
 
 .canje {
@@ -299,7 +299,7 @@
   padding: 14px;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
 }
 

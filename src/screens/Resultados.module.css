@@ -95,7 +95,7 @@
   padding: 6px 0;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
   overflow: hidden;
 }
@@ -266,7 +266,7 @@
 .como {
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
 }
 
 .como summary {
@@ -324,7 +324,7 @@
   padding: 12px 8px 10px;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
 }
 
 .barras svg {
@@ -374,7 +374,7 @@
   display: grid;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   overflow: hidden;
 }
 

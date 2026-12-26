@@ -8,7 +8,7 @@ import { readStorage, writeStorage } from './storage'
 export type ThemePref = 'light' | 'dark' | 'system'
 
 const KEY = 'zenity.theme'
-const META_COLOR = { light: '#f4f2f7', dark: '#0e0826' } as const
+const META_COLOR = { light: '#f4f2f7', dark: '#0d0a18' } as const
 
 let pref: ThemePref = readStorage<ThemePref>(KEY, 'light')
 const listeners = new Set<() => void>()

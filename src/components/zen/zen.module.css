@@ -60,7 +60,7 @@
   padding: 16px;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
 }
 
@@ -468,12 +468,15 @@ a.row:hover {
 
 .bannerWarn {
   composes: banner;
+  /* Los botones de texto de adentro usan la tinta del aviso, no la del tema */
+  --z-on-surface: var(--z-on-chip-gold);
   background: var(--z-chip-gold);
   color: var(--z-on-chip-gold);
 }
 
 .bannerDanger {
   composes: banner;
+  --z-on-surface: #fff;
   background: var(--z-chip-red);
   color: #fff;
 }
@@ -486,7 +489,7 @@ a.row:hover {
   width: 42px;
   height: 42px;
   border-radius: var(--z-radius-full);
-  background: var(--z-surface);
+  background: var(--z-on-block);
   box-shadow: 0 2px 8px rgb(16 24 40 / 0.06);
 }
 
@@ -496,7 +499,7 @@ a.row:hover {
   flex-shrink: 0;
   padding: 10px;
   border-radius: var(--z-radius-full);
-  background: var(--z-surface);
+  background: var(--z-on-block);
   box-shadow: 0 2px 8px rgb(16 24 40 / 0.06);
 }
 
@@ -552,7 +555,7 @@ a.row:hover {
   padding: 14px;
   border-radius: var(--z-radius-lg);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
   text-align: left;
 }
@@ -604,7 +607,7 @@ button.stat:hover {
 .tableWrap {
   overflow-x: auto;
   border-radius: var(--z-radius-lg);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   background: var(--z-surface);
   box-shadow: var(--z-card-shadow);
 }
@@ -1181,7 +1184,7 @@ textarea.input {
   padding: 14px 12px 14px 14px;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
   color: var(--z-on-surface-variant);
   transition: transform var(--z-dur-short) var(--z-ease-standard);
@@ -1247,7 +1250,7 @@ textarea.input {
 .sunat {
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
   overflow: hidden;
 }
@@ -1610,7 +1613,7 @@ textarea.input {
   padding: 18px 16px 16px;
   border-radius: var(--z-radius-xl);
   background: var(--z-surface);
-  border: 1px solid var(--z-divider);
+  border: 1px solid var(--z-card-border);
   box-shadow: var(--z-card-shadow);
   overflow: hidden;
 }

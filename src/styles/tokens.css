@@ -9,31 +9,35 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* ── Superficies (tema oscuro): noche con matiz violeta ────── */
-  --z-bg: #0e0826;
-  --z-surface-lowest: #0a051c;
-  --z-surface-low: #150d35;
-  --z-surface: #1a113d;
-  --z-surface-high: #241a4d;
-  --z-surface-highest: #30255e;
-  --z-surface-glass: rgb(14 8 38 / 0.8);
+  /*
+   * ── Superficies (tema oscuro) ───────────────────────────────
+   * Noche casi neutra: el violeta queda para lo que importa. Cada nivel es más claro que el anterior,
+   * así las tarjetas se separan del fondo por su tono, sin necesidad de bordes.
+   */
+  --z-bg: #0d0a18;
+  --z-surface-lowest: #08060f;
+  --z-surface-low: #151122;
+  --z-surface: #1e192e;
+  --z-surface-high: #292340;
+  --z-surface-highest: #383152;
+  --z-surface-glass: rgb(13 10 24 / 0.86);
 
-  --z-on-surface: #f4f2f7;
-  --z-on-surface-variant: #cfc7e0;
-  --z-on-surface-low: #a99fc4;
-  --z-outline: #8c84a6;
-  --z-outline-variant: #3b2f63;
-  --z-divider: rgb(225 218 245 / 0.1);
+  --z-on-surface: #f0edf6;
+  --z-on-surface-variant: #cdc7da;
+  --z-on-surface-low: #aaa2bb;
+  --z-outline: #978fac;
+  --z-outline-variant: #4a4263;
+  --z-divider: rgb(232 226 246 / 0.1);
 
   /* ── Roles de color ──────────────────────────────────────── */
   /* Violeta: enlaces y lo que está activo (el botón principal usa --z-action) */
   --z-primary: #c3b1ff;
   --z-on-primary: #25075e;
-  --z-primary-container: #30226b;
+  --z-primary-container: #2f2659;
   --z-on-primary-container: #ebe3ff;
   --z-primary-fixed: #e7ddff;
   --z-on-primary-fixed: #1f0656;
-  --z-secondary-container: #30255e;
+  --z-secondary-container: #383152;
   --z-on-secondary-container: #e6dffa;
 
   --z-positive: #72d99a;
@@ -53,20 +57,30 @@
   --z-inverse-surface: #f4f2f7;
   --z-inverse-on-surface: #140b33;
   --z-inverse-primary: #5a22d6;
-  --z-scrim: rgb(0 0 0 / 0.55);
+  --z-scrim: rgb(4 2 10 / 0.68);
 
-  /* Sombra suave de las tarjetas (en oscuro basta el borde) */
+  /* Sombra y borde de las tarjetas (en oscuro basta el tono) */
   --z-card-shadow: none;
+  --z-card-border: transparent;
   /* Tarjeta que flota sobre la banda principal (acciones rápidas) */
   --z-float-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.65);
 
   /* ── Banda principal, en noche (saldo, totales) ──────────────── */
-  --z-hero-bg: #21174d;
-  --z-hero-top: #21174d;
-  --z-on-hero: #ffffff;
-  --z-on-hero-muted: #bdb3d6;
-  --z-hero-chip: rgb(255 255 255 / 0.09);
-  --z-hero-chip-hover: rgb(255 255 255 / 0.15);
+  --z-hero-bg: #261c57;
+  --z-hero-top: #261c57;
+  --z-on-hero: #f8f6fc;
+  --z-on-hero-muted: #c4bbdc;
+  --z-hero-chip: rgb(255 255 255 / 0.1);
+  --z-hero-chip-hover: rgb(255 255 255 / 0.16);
+  /* Botón o ícono dentro de un bloque de color: se aclara, nunca se ve como un hueco */
+  --z-on-block: rgb(255 255 255 / 0.13);
+  --z-on-block-ink: #f8f6fc;
+  /* Pestaña o filtro elegido, y barra inferior */
+  --z-selected: #43358c;
+  --z-nav-bg: #151122;
+  /* Barras de «dónde ganas y dónde pierdes»: tonos claros, que sobre noche se distinguen mejor */
+  --z-bar-green: #72d99a;
+  --z-bar-red: #ff9585;
   --z-magenta: #c3b1ff;
 
   /* Champán: avisos suaves, XP y logros: --z-gold para íconos sobre violeta, --z-gold-text para texto sobre superficies */
@@ -79,12 +93,12 @@
    * violeta = te toca responder o tocar · verde = ganas o va bien · rojo = urgente o pierdes ·
    * champán = cuidado o por cobrar · noche = tu plata. Sobre champán el texto va en noche; en el resto, blanco.
    */
-  --z-chip-violet: #6a35e6;
-  --z-chip-green: #0a7a44;
-  --z-chip-red: #b42828;
-  --z-chip-gold: #e6cfa0;
+  --z-chip-violet: #6236d6;
+  --z-chip-green: #12804a;
+  --z-chip-red: #c0362f;
+  --z-chip-gold: #dcc38f;
   --z-on-chip-gold: #140b33;
-  --z-chip-night: #3a2a80;
+  --z-chip-night: #43358c;
 
   /* Patrón de marca (símbolo de Zenity) */
   --z-pattern-ink: #e6cfa0;
@@ -111,15 +125,15 @@
   /* Relleno de marca, plano. Va como imagen porque también se usa en border-box */
   --z-brand-fill: linear-gradient(#4a35a0, #4a35a0);
   /* Botón principal: el mayor contraste de la pantalla */
-  --z-action: #f4f2f7;
+  --z-action: #e6def8;
   --z-on-action: #140b33;
   --z-on-gold: #140b33;
   --z-gradient-border: linear-gradient(var(--z-primary), var(--z-primary));
 
   /* Skeleton loader */
-  --z-skel-1: #1a113d;
-  --z-skel-2: #30255e;
-  --z-skel-3: #4a3c80;
+  --z-skel-1: #1e192e;
+  --z-skel-2: #383152;
+  --z-skel-3: #4a4263;
 
   /* Tarjetas de cuentas (Figma): iguales en los dos temas */
   --z-card-purple: #9467d3;
@@ -220,9 +234,16 @@
   --z-error: #b3261e;
   --z-celestial: #b98f3a;
 
-
   --z-chip-violet: #5a22d6;
+  --z-chip-green: #0a7a44;
+  --z-chip-red: #b42828;
+  --z-chip-gold: #e6cfa0;
   --z-chip-night: #140b33;
+
+  --z-on-hero: #ffffff;
+  --z-on-hero-muted: #bdb3d6;
+  --z-hero-chip: rgb(255 255 255 / 0.09);
+  --z-hero-chip-hover: rgb(255 255 255 / 0.15);
 
   --z-mark: #140b33;
   --z-brand-fill: linear-gradient(#140b33, #140b33);
@@ -234,13 +255,19 @@
   --z-scrim: rgb(20 11 51 / 0.42);
 
   --z-card-shadow: 0 0 0 1px rgb(20 11 51 / 0.05);
+  --z-card-border: var(--z-divider);
+  --z-on-block: var(--z-surface);
+  --z-on-block-ink: var(--z-on-surface);
+  --z-selected: var(--z-surface-high);
+  --z-nav-bg: var(--z-surface);
+  --z-bar-green: var(--z-chip-green);
+  --z-bar-red: var(--z-chip-red);
   --z-float-shadow: 0 20px 40px -28px rgb(20 11 51 / 0.5);
 
   --z-hero-bg: #140b33;
   --z-hero-top: #140b33;
   --z-gold-text: #74531a;
   --z-gold-container: rgb(230 207 160 / 0.4);
-
 
   --z-pattern-ink: #140b33;
   --z-pattern-opacity: 0.035;
@@ -254,7 +281,6 @@
   --z-skel-1: #ece8f2;
   --z-skel-2: #e0daea;
   --z-skel-3: #cbc1de;
-
 
   --z-shadow-1: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.05);
   --z-shadow-2: 0 2px 6px rgb(16 24 40 / 0.06), 0 8px 20px -6px rgb(16 24 40 / 0.12);
