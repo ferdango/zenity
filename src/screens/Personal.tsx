@@ -26,9 +26,9 @@ export function Personal() {
   if (!a) {
     return (
       <div className="z-page">
-        <TopBar title="Personal vs negocio" subtitle={businessName(business)} />
+        <TopBar title="Gasto personal" subtitle={businessName(business)} />
         <div className="z-container z-gutter">
-          <NoDemoData feature="Personal vs negocio" />
+          <NoDemoData feature="Gasto personal" />
         </div>
       </div>
     )
@@ -58,41 +58,35 @@ export function Personal() {
 
   return (
     <div className="z-page">
-      <TopBar title="Personal vs negocio" subtitle={businessName(business)} />
+      <TopBar title="Gasto personal" subtitle={businessName(business)} />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
         <motion.section className={styles.hero} variants={fadeUp}>
-          <span className={styles.heroLabel}>Este mes salieron del negocio para gastos personales</span>
+          <span className={styles.heroLabel}>Este mes sacaste para ti</span>
           <Money animated value={total} className={styles.heroAmount} />
           <span className={styles.heroMeta}>
-            {lista.length} movimiento{lista.length === 1 ? '' : 's'} · Si baja mes a mes, estás separando mejor tus cuentas.
+            {lista.length} movimiento{lista.length === 1 ? '' : 's'}. Mientras más bajo, mejor.
           </span>
         </motion.section>
 
         <motion.div className={styles.card} variants={fadeUp}>
-          <SectionHead title="Últimos 3 meses" hint={serie.length > 1 && serie[2].value < serie[1].value ? 'Vas bajando 👏' : undefined} />
+          <SectionHead title="Últimos 3 meses" hint={serie.length > 1 && serie[2].value < serie[1].value ? 'Vas bajando' : undefined} />
           <BarChart label="Gasto personal de los últimos 3 meses" data={serie} selected={serie.length - 1} onSelect={() => {}} formatValue={formatCompactMoney} />
         </motion.div>
 
-        <motion.div variants={fadeUp}>
-          <div className={styles.stat}>
-            <span className={styles.statLabel}>
-              <Icon name="emoji_events" size={16} /> Reto 30 días
-            </span>
-            <span className={styles.statValue}>
-              {reto.dias}/{RETO_DIAS}
-            </span>
-            <ProgressBar value={reto.dias / RETO_DIAS} label="Reto 30 días con cuentas separadas" />
-          </div>
-        </motion.div>
-
-        <motion.div className={styles.card} variants={fadeUp}>
-          <SectionHead title="Reto «30 días con cuentas separadas»" />
+        <motion.div className={styles.stat} variants={fadeUp}>
+          <span className={styles.statLabel}>
+            <Icon name="emoji_events" size={16} /> Reto: {RETO_DIAS} días con cuentas separadas
+          </span>
+          <span className={styles.statValue}>
+            {reto.dias} de {RETO_DIAS} días
+          </span>
+          <ProgressBar value={reto.dias / RETO_DIAS} label={`Reto de ${RETO_DIAS} días con cuentas separadas`} />
           <p className={styles.small}>
             {reto.dias >= RETO_DIAS
-              ? 'Listo. 30 días sin pagar gastos personales con la plata del negocio.'
+              ? 'Listo. 30 días sin pagar lo tuyo con la plata del negocio.'
               : reto.reinicio
-                ? `Se reinició el ${fmtDiaMes(reto.reinicio.fecha)} por «${tituloMovimiento(reto.reinicio)}», un gasto personal pagado con la cuenta del negocio.`
-                : `Llevas ${reto.dias} días sin pagar gastos personales con la cuenta del negocio. Sigue así hasta llegar a 30.`}
+                ? `Volvió a empezar el ${fmtDiaMes(reto.reinicio.fecha)} por «${tituloMovimiento(reto.reinicio)}».`
+                : 'No pagues lo tuyo con la cuenta del negocio.'}
           </p>
         </motion.div>
 
@@ -108,7 +102,7 @@ export function Personal() {
               const senales = a.personal.get(m.id)?.senales ?? []
               return (
                 <div key={m.id} className={styles.card} style={{ gap: 10 }}>
-                  <div className={styles.row} style={{ padding: 0, background: 'none', minHeight: 0 }}>
+                  <div className={styles.rowPlain}>
                     <span className={styles.rowIcon}>
                       <Icon name="person" size={20} />
                     </span>
@@ -127,10 +121,10 @@ export function Personal() {
                   {!confirmado && (
                     <div className={styles.actions}>
                       <Button size="sm" variant="tonal" icon="check" onClick={() => marcar(m, true)}>
-                        Sí, es personal
+                        Sí, es mío
                       </Button>
                       <Button size="sm" variant="text" icon="storefront" onClick={() => marcar(m, false)}>
-                        No, es del negocio
+                        Del negocio
                       </Button>
                     </div>
                   )}

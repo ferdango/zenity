@@ -34,7 +34,7 @@ export function CashChart({ serie, colchon }: { serie: CashPoint[]; colchon: num
       <figcaption className={styles.semaforoTitulo}>
         Lo mínimo que tendrás cada semana
         <span>
-          «Bien»: te alcanza. «Ajustado»: alcanza, pero te queda menos de una semana de gastos (<span style={{ whiteSpace: 'nowrap' }}>{fmtSolesCorto(Math.round(colchon))}</span>).
+          «Ajustado»: te queda menos de una semana de gastos (<span style={{ whiteSpace: 'nowrap' }}>{fmtSolesCorto(Math.round(colchon))}</span>).
         </span>
       </figcaption>
       <ol className={styles.semaforoLista}>
@@ -43,10 +43,7 @@ export function CashChart({ serie, colchon }: { serie: CashPoint[]; colchon: num
           const e = estado(v)
           return (
             <motion.li key={s.desde} className={styles.semana} data-estado={e} variants={fadeUp}>
-              <span className={styles.semanaFechas}>
-                <strong>{i === 0 && s.desde === HOY ? 'Esta semana' : `Semana del ${dia(s.desde)}`}</strong>
-                <small>{rango(s.desde, s.hasta)}</small>
-              </span>
+              <strong className={styles.semanaFechas}>{i === 0 && s.desde === HOY ? 'Esta semana' : rango(s.desde, s.hasta)}</strong>
               <span className={styles.semanaMonto}>
                 {v < 0 ? `−${fmtSolesCorto(Math.round(-v))}` : fmtSolesCorto(Math.round(v))}
                 <span className={styles.semanaEstado} data-estado={e}>

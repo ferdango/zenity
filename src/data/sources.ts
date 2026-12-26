@@ -2,7 +2,7 @@ import excel from '../assets/brands/excel.svg'
 import googleSheets from '../assets/brands/google-sheets.svg'
 import type { Source } from './mock'
 
-const BANK_COPY = 'Conecta tu cuenta bancaria con Zenity para consolidar tu balance'
+const BANK_COPY = 'Lee tu saldo y tus movimientos'
 
 export const SOURCES: Source[] = [
   {
@@ -44,7 +44,7 @@ export const SOURCES: Source[] = [
   {
     id: 'yape',
     name: 'Yape',
-    description: 'Consolida los cobros con QR y celular de tu negocio',
+    description: 'Tus cobros con QR y celular',
     kind: 'wallet',
     badge: { label: 'Nuevo', tone: 'pink' },
     logo: { type: 'monogram', text: 'yape', theme: 'yape' },
@@ -55,7 +55,7 @@ export const SOURCES: Source[] = [
   {
     id: 'plin',
     name: 'Plin',
-    description: 'Consolida los cobros con Plin que llegan a tu banco',
+    description: 'Tus cobros con Plin',
     kind: 'wallet',
     badge: { label: 'Nuevo', tone: 'pink' },
     logo: { type: 'monogram', text: 'plin', theme: 'plin' },
@@ -66,7 +66,7 @@ export const SOURCES: Source[] = [
   {
     id: 'api',
     name: 'API externa',
-    description: 'Conecta una API a tu consolidado financiero para el seguimiento diario',
+    description: 'Conecta tu sistema de ventas',
     kind: 'api',
     logo: { type: 'icon', icon: 'api', tile: 'var(--z-card-purple)' },
     simulateError: true,
@@ -75,7 +75,7 @@ export const SOURCES: Source[] = [
   {
     id: 'excel',
     name: 'Excel como base de datos',
-    description: 'Importa tus hojas de cálculo y mantén tu balance al día',
+    description: 'Sube tus hojas de cálculo',
     kind: 'file',
     logo: { type: 'image', src: excel },
     upload: { label: 'Importar Excel', accept: '.xlsx,.xls,.csv' },
@@ -89,7 +89,7 @@ export const SOURCES: Source[] = [
   {
     id: 'google-sheets',
     name: 'Google Sheets',
-    description: 'Sincroniza tus hojas de cálculo de Google con Zenity',
+    description: 'Lee tus hojas de cálculo de Google',
     kind: 'file',
     logo: { type: 'image', src: googleSheets },
     autoImport: {
@@ -102,7 +102,7 @@ export const SOURCES: Source[] = [
   {
     id: 'pdf',
     name: 'Archivo PDF',
-    description: 'Carga estados de cuenta y comprobantes en PDF',
+    description: 'Sube estados de cuenta y comprobantes',
     kind: 'file',
     logo: { type: 'icon', icon: 'picture_as_pdf', tile: '#e5322d' },
     avatar: 'pdf',

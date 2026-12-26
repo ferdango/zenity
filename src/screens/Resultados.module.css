@@ -38,6 +38,19 @@
   box-shadow: var(--z-float-shadow);
 }
 
+/* Verde si ganó, rojo si perdió: el mismo color del bloque de Mi dinero */
+.hero[data-color='verde'] {
+  background: var(--z-chip-green);
+}
+
+.hero[data-color='rojo'] {
+  background: var(--z-chip-red);
+}
+
+.hero[data-color] .heroLabel {
+  color: inherit;
+}
+
 .heroLabel {
   font-size: 0.875rem;
   color: var(--z-on-hero-muted);
@@ -65,15 +78,15 @@
   margin-top: 4px;
   padding: 4px 10px;
   border-radius: var(--z-radius-full);
-  background: rgb(255 179 193 / 0.2);
-  color: #ffd2db;
+  background: rgb(0 0 0 / 0.22);
+  color: #fff;
   font-size: 0.8125rem;
   font-weight: 500;
 }
 
 .heroPill[data-sube] {
-  background: rgb(159 240 192 / 0.18);
-  color: #b9f5d2;
+  background: rgb(0 0 0 / 0.22);
+  color: #fff;
 }
 
 /* ── La cascada ─────────────────────────────────────────────────── */

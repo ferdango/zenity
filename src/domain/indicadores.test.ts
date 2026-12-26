@@ -24,14 +24,14 @@ describe('indicadores del camino', () => {
   })
 
   test('separa: la meta es no pagar gastos personales con la cuenta del negocio', () => {
-    assert.equal(indicadores(base).separa.texto, 'S/ 850 de gasto personal este mes')
+    assert.equal(indicadores(base).separa.texto, 'S/\u00A0850 de gasto personal este mes')
     assert.equal(indicadores(base).separa.logrado, false)
     assert.equal(indicadores({ ...base, gastoPersonalMes: 0 }).separa.logrado, true)
   })
 
   test('cobra: lo vencido baja el avance; sin vencidos, logrado', () => {
     const i = indicadores(base).cobra
-    assert.equal(i.texto, 'S/ 4,130 vencido')
+    assert.equal(i.texto, 'S/\u00A04,130 vencido')
     assert.ok(Math.abs(i.progreso! - (1 - 4130 / 9300)) < 1e-9)
     const sinVencidos = indicadores({ ...base, vencido: 0 }).cobra
     assert.equal(sinVencidos.texto, 'nada vencido')
@@ -40,17 +40,17 @@ describe('indicadores del camino', () => {
 
   test('anticipa: el punto más bajo de la caja contra el colchón', () => {
     const i = indicadores(base).anticipa
-    assert.equal(i.texto, 'tu caja baja a S/ 4,733.81')
+    assert.equal(i.texto, 'tu caja baja a S/\u00A04,733.81')
     assert.equal(i.logrado, false)
     const ok = indicadores({ ...base, caja: { minimo: 8000, colchon: 7659 } }).anticipa
-    assert.equal(ok.texto, 'tu caja no baja de S/ 8,000')
+    assert.equal(ok.texto, 'tu caja no baja de S/\u00A08,000')
     assert.equal(ok.logrado, true)
     assert.equal(indicadores({ ...base, caja: { minimo: -500, colchon: 7659 } }).anticipa.progreso, 0)
   })
 
   test('sunat: cuánto y cuándo, sin barra de avance', () => {
     const i = indicadores(base).sunat
-    assert.equal(i.texto, 'S/ 2,783.37 a pagar')
+    assert.equal(i.texto, 'S/\u00A02,783.37 a pagar')
     assert.equal(i.meta, 'vence el 16/12 (28 días)')
     assert.equal(i.progreso, null)
   })
@@ -64,8 +64,8 @@ describe('tu semana: qué cambió en los números', () => {
       c.map((x) => [x.etiqueta, x.antes, x.ahora, x.mejoro]),
       [
         ['Conciliado del mes', '62%', '70%', true],
-        ['Vencido por cobrar', 'S/ 4,130', 'S/ 1,180', true],
-        ['Punto más bajo de tu caja', 'S/ 4,734', 'S/ 7,684', true],
+        ['Vencido por cobrar', 'S/\u00A04,130', 'S/\u00A01,180', true],
+        ['Punto más bajo de tu caja', 'S/\u00A04,734', 'S/\u00A07,684', true],
       ],
     )
   })

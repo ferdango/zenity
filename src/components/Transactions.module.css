@@ -17,9 +17,11 @@
 .rowTitle {
   font-size: 1rem;
   line-height: 1.375rem;
-  white-space: nowrap;
+  /* Hasta dos líneas: el nombre de la empresa es lo que ayuda a reconocer el pago */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .rowSubtitle {

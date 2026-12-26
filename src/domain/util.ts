@@ -84,17 +84,19 @@ export function fmtDiaTexto(iso: string): string {
 const soles = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const solesEnteros = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 0 })
 
+/* «S/» va unido a su monto con un espacio que no se corta al final de la línea */
+
 /** 1760 → "S/ 1,760.00"; negativos con signo: "S/ −1,850.00" */
 export function fmtSoles(n: number): string {
   const abs = soles.format(Math.abs(n))
-  return n < 0 ? `S/ −${abs}` : `S/ ${abs}`
+  return n < 0 ? `S/\u00A0−${abs}` : `S/\u00A0${abs}`
 }
 
 /** 9300 → "S/ 9,300" (sin decimales si son cero) */
 export function fmtSolesCorto(n: number): string {
   const r = round2(n)
   const abs = Number.isInteger(r) ? solesEnteros.format(Math.abs(r)) : soles.format(Math.abs(r))
-  return r < 0 ? `S/ −${abs}` : `S/ ${abs}`
+  return r < 0 ? `S/\u00A0−${abs}` : `S/\u00A0${abs}`
 }
 
 export function fmtPct(n: number): string {

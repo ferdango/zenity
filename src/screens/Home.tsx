@@ -35,10 +35,10 @@ const CHAT_PANEL_QUERY = '(min-width: 1180px)'
 
 /** Atajos del dueño: preguntar, ver su mes, dónde gana y cobrar. */
 const ACCIONES = [
-  { to: '/chat', icon: 'spark', label: 'Pregúntale', tone: 'qMagenta' },
-  { to: '/resultados', icon: 'receipt_long', label: 'Mi mes', tone: 'qBlue' },
-  { to: '/rentabilidad', icon: 'emoji_events', label: 'Dónde gano', tone: 'qViolet' },
-  { to: '/cobrar', icon: 'payments', label: 'Cobrar', tone: 'qGray' },
+  { to: '/chat', icon: 'spark', label: 'Pregúntale', tone: 'qViolet' },
+  { to: '/resultados', icon: 'receipt_long', label: 'Mi mes', tone: 'qNoche' },
+  { to: '/rentabilidad', icon: 'emoji_events', label: 'Dónde gano', tone: 'qVerde' },
+  { to: '/cobrar', icon: 'payments', label: 'Cobrar', tone: 'qChampan' },
 ] as const
 
 function useScrolled() {
@@ -142,6 +142,13 @@ export function Home() {
     )
   }
 
+  // Ocultar o mostrar los montos, al lado de la cifra principal
+  const ojo = (
+    <button type="button" className={styles.bandHide} onClick={toggleHideBalances} aria-pressed={hideBalances} aria-label={hideBalances ? 'Mostrar saldos' : 'Ocultar saldos'}>
+      <Icon name={hideBalances ? 'visibility' : 'visibility_off'} size={20} />
+    </button>
+  )
+
   // El reporte de cada mes ya está hecho: Zenity lo genera al cierre y lo mantiene al día
   const openReport = () => {
     track('reporte_abierto')
@@ -179,12 +186,18 @@ export function Home() {
               {ganancia ? (
                 <>
                   {/* Lo que el banco no te dice: cuánto estás ganando (ventas menos lo que te costó lo vendido) */}
-                  <span className={styles.bandLabel}>{gananciaTitulo}</span>
+                  <span className={styles.bandLabel}>
+                    {gananciaTitulo}
+                    {ojo}
+                  </span>
                   <Money animated value={Math.abs(gananciaMonto)} className={styles.bandAmount} />
                 </>
               ) : (
                 <>
-                  <span className={styles.bandLabel}>{saldoInicio ? 'Saldo actual · BCP cuenta corriente' : 'Saldo en tus cuentas'}</span>
+                  <span className={styles.bandLabel}>
+                    {saldoInicio ? 'Saldo actual · BCP cuenta corriente' : 'Saldo en tus cuentas'}
+                    {ojo}
+                  </span>
                   <Money animated value={saldoInicio?.saldo ?? saldoConexiones} className={styles.bandAmount} />
                 </>
               )}
@@ -214,10 +227,6 @@ export function Home() {
                   </div>
                 )
               )}
-              <button type="button" className={styles.bandHide} onClick={toggleHideBalances} aria-pressed={hideBalances}>
-                <Icon name={hideBalances ? 'visibility' : 'visibility_off'} size={16} />
-                {hideBalances ? 'Mostrar saldos' : 'Ocultar saldos'}
-              </button>
             </motion.section>
 
             {/* Acciones rápidas: tarjeta que flota sobre la banda */}
@@ -290,8 +299,11 @@ export function Home() {
                     <span className={styles.caminoTitle}>{camino.siguiente ? camino.siguiente.paso.titulo : camino.nivel.nombre}</span>
                     <ProgressBar value={camino.nivel.pct} label={`Avance del nivel ${camino.nivel.numero}`} />
                     <span className={styles.caminoMeta}>
-                      {camino.nivel.hasta ? `Te faltan ${camino.nivel.faltan} XP para subir de nivel` : 'Llegaste al nivel más alto'}
-                      {camino.porReclamar > 0 ? ` · ${camino.porReclamar} recompensa${camino.porReclamar === 1 ? '' : 's'} por reclamar` : ` · ${camino.puntos} puntos`}
+                      {camino.porReclamar > 0
+                        ? `Tienes ${camino.porReclamar} recompensa${camino.porReclamar === 1 ? '' : 's'} por reclamar`
+                        : camino.nivel.hasta
+                          ? `Te faltan ${camino.nivel.faltan} XP para subir de nivel`
+                          : 'Llegaste al nivel más alto'}
                     </span>
                   </span>
                   <Icon name="chevron_right" size={22} />

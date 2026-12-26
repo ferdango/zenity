@@ -23,7 +23,7 @@ describe('decisión de la semana', () => {
     assert.equal(d.id, 'caja@2026-11-16')
     assert.match(d.pregunta, /¿Qué haces\?$/)
     const cobrar = d.opciones.find((o) => o.id === 'cobrar')!
-    assert.match(cobrar.efecto, /^Tu caja (no baja de|baja a) S\/ /)
+    assert.match(cobrar.efecto, /^Tu caja (no baja de|baja a) S\/\s/)
     // Solo una opción es la mejor, y nunca el préstamo ni esperar
     assert.equal(d.opciones.filter((o) => o.mejor).length, 1)
     assert.ok(!d.opciones.find((o) => o.id === 'prestamo')!.mejor)

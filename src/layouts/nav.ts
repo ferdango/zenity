@@ -58,7 +58,7 @@ export const BOTTOM_NAV: NavItem[] = [CONSEJOS, NEGOCIO, ZENITY, APRENDE, MAS]
 
 /** Herramientas del dueño (menú lateral): solo lo que usa en el día a día. */
 export const TOOLS_NAV: NavItem[] = [
-  { id: 'resultados', label: 'Estado de resultados', short: 'Resultados', icon: 'receipt_long', to: '/resultados', match: (p) => p === '/resultados' },
+  { id: 'resultados', label: 'Mi mes', short: 'Mi mes', icon: 'receipt_long', to: '/resultados', match: (p) => p === '/resultados' },
   { id: 'progreso', label: 'Aprende · Tu camino', short: 'Aprende', icon: 'school', to: '/progreso', match: (p) => p === '/progreso' },
   { id: 'tienda', label: 'Tienda de puntos', short: 'Tienda', icon: 'storefront', to: '/tienda', match: (p) => p === '/tienda' },
   { id: 'recompensas', label: 'Recompensas', short: 'Recompensas', icon: 'redeem', to: '/recompensas', match: (p) => p === '/recompensas' },

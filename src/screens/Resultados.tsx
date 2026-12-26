@@ -50,7 +50,7 @@ export function Resultados() {
   if (!a || !historico.length) {
     return (
       <div className="z-page">
-        <TopBar title="Estado de resultados" subtitle={businessName(business)} backTo="/negocio" />
+        <TopBar title="Mi mes" subtitle={businessName(business)} backTo="/negocio" />
         <div className="z-container" style={{ padding: '0 var(--z-gutter)' }}>
           <NoDemoData feature="El estado de resultados" />
         </div>
@@ -70,7 +70,7 @@ export function Resultados() {
 
   return (
     <div className="z-page" ref={arriba}>
-      <TopBar title="Estado de resultados" subtitle={businessName(business)} backTo="/negocio" />
+      <TopBar title="Mi mes" subtitle={businessName(business)} backTo="/negocio" />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
         <motion.div ref={chips} className={styles.meses} variants={fadeUp} role="tablist" aria-label="Mes">
           {[...historico].reverse().map((h) => (
@@ -120,7 +120,7 @@ function Resumen({ e, anterior }: { e: EstadoResultados; anterior: EstadoResulta
   const gano = e.utilidadNeta >= 0
   const diferencia = anterior && !e.enCurso ? e.utilidadNeta - anterior.utilidadNeta : null
   return (
-    <section className={styles.hero} aria-live="polite">
+    <section className={styles.hero} data-color={gano ? 'verde' : 'rojo'} aria-live="polite">
       <span className={styles.heroLabel}>
         {e.utilidadNeta >= 0 ? 'Lo que ganaste' : 'Lo que perdiste'} en {nombreMes(e.mes)}
         {e.enCurso ? ' (hasta hoy)' : ''}
@@ -130,9 +130,9 @@ function Resumen({ e, anterior }: { e: EstadoResultados; anterior: EstadoResulta
         {e.ventas.total <= 0
           ? 'Este mes no hay ventas registradas.'
           : gano
-            ? `Vendiste ${redondo(e.ventas.total)} sin IGV y, después de pagar todo, te quedaron S/ ${Math.round((e.margenNeto ?? 0) * 100)} de cada S/ 100.`
+            ? `Vendiste ${redondo(e.ventas.total)} y, después de pagar todo, te quedaron S/ ${Math.round((e.margenNeto ?? 0) * 100)} de cada S/ 100.`
             : `Vendiste ${redondo(e.ventas.total)} sin IGV, pero tus costos y gastos fueron ${redondo(-e.utilidadNeta)} más.`}
-        {e.enCurso ? ' El mes aún no termina: faltan pagos como la planilla, así que la cifra puede bajar.' : ''}
+        {e.enCurso ? ' El mes no termina: faltan pagos, puede bajar.' : ''}
       </p>
       {diferencia !== null && anterior && (
         <span className={styles.heroPill} data-sube={diferencia >= 0 || undefined}>
@@ -158,8 +158,8 @@ function Cascada({ e, nrus }: { e: EstadoResultados; nrus: boolean }) {
       tipo: 'base',
       nota: e.ventas.sinComprobante > 0 ? `${redondo(e.ventas.conComprobante)} con comprobante · ${redondo(e.ventas.sinComprobante)} sin comprobante` : 'Todas con comprobante',
     },
-    { signo: '−', label: 'Lo que te costó lo que vendiste', monto: e.costoVentas, tipo: 'resta', nota: 'Mercadería e insumos' },
-    { signo: '=', label: 'Lo que te queda de vender (utilidad bruta)', monto: e.utilidadBruta, tipo: 'subtotal', nota: `S/ ${Math.round((e.margenBruto ?? 0) * 100)} de cada S/ 100` },
+    { signo: '−', label: 'Lo que te costó', monto: e.costoVentas, tipo: 'resta', nota: 'Mercadería e insumos' },
+    { signo: '=', label: 'Te queda de vender (utilidad bruta)', monto: e.utilidadBruta, tipo: 'subtotal', nota: `S/ ${Math.round((e.margenBruto ?? 0) * 100)} de cada S/ 100` },
     'gastos',
     { signo: '=', label: 'Después de tus gastos (utilidad operativa)', monto: e.utilidadOperativa, tipo: 'subtotal' },
     ...(e.otrosIngresos > 0 ? [{ signo: '+', label: 'Otros ingresos', monto: e.otrosIngresos, tipo: 'suma' } as Fila] : []),
@@ -316,6 +316,12 @@ function Historico({ historico, elegido, onElegir, negocio }: { historico: Estad
         </p>
       )}
       <BarrasUtilidad historico={historico} elegido={elegido} onElegir={onElegir} />
+      <details className={styles.como}>
+        <summary>
+          <Icon name="receipt_long" size={20} />
+          Ver la tabla y descargarla
+          <Icon name="expand_more" size={20} />
+        </summary>
       <div className={styles.tabla} role="table" aria-label="Histórico del estado de resultados">
         <div className={styles.tablaFila} role="row" data-cabecera="">
           <span role="columnheader">Mes</span>
@@ -340,6 +346,7 @@ function Historico({ historico, elegido, onElegir, negocio }: { historico: Estad
       <Button variant="tonal" icon="download" onClick={descargar}>
         Descargar para tu contador (CSV)
       </Button>
+      </details>
     </motion.section>
   )
 }

@@ -42,7 +42,7 @@ describe('pagos en partes (regla PARCIAL)', () => {
     assert.equal(match.regla, 'PARCIAL')
     assert.equal(match.pendiente, 1475)
     assert.equal(match.confianza, 0.7)
-    assert.match(match.motivo, /Pago a cuenta .* Faltan S\/ 1,475\.00 de S\/ 2,950\.00/)
+    assert.match(match.motivo, /Pago a cuenta .* Faltan S\/\s1,475\.00 de S\/\s2,950\.00/)
     assert.equal(a.comprobanteEstado.get(rimac.id), 'COMPROBANTE_SIN_COBRO')
     assert.equal(saldoPendiente(a, rimac), 1475)
     // Cobrar y la caja usan lo que falta, no el total
@@ -60,7 +60,7 @@ describe('pagos en partes (regla PARCIAL)', () => {
     assert.equal(match.regla, 'PARCIAL')
     assert.equal(match.movementIds.length, 2)
     assert.equal(match.pendiente, 0)
-    assert.match(match.motivo, /en 2 abonos que suman S\/ 2,950\.00/)
+    assert.match(match.motivo, /en 2 abonos que suman S\/\s2,950\.00/)
     assert.equal(a.comprobanteEstado.get(rimac.id), 'CONCILIADO')
     assert.equal(totalCobranzas(porCobrar(a, [], HOY)), 9300 - 2950)
   })

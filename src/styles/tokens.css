@@ -74,10 +74,17 @@
   --z-gold-text: #e6cfa0;
   --z-gold-container: rgb(230 207 160 / 0.14);
 
-  /* Íconos sólidos por categoría, con ícono blanco: violeta, ingreso y egreso de la marca */
-  --z-chip-violet: #5a22d6;
+  /*
+   * Colores sólidos que guían la vista, cada uno con un solo significado:
+   * violeta = te toca responder o tocar · verde = ganas o va bien · rojo = urgente o pierdes ·
+   * champán = cuidado o por cobrar · noche = tu plata. Sobre champán el texto va en noche; en el resto, blanco.
+   */
+  --z-chip-violet: #6a35e6;
   --z-chip-green: #0a7a44;
   --z-chip-red: #b42828;
+  --z-chip-gold: #e6cfa0;
+  --z-on-chip-gold: #140b33;
+  --z-chip-night: #3a2a80;
 
   /* Patrón de marca (símbolo de Zenity) */
   --z-pattern-ink: #e6cfa0;
@@ -213,6 +220,9 @@
   --z-error: #b3261e;
   --z-celestial: #b98f3a;
 
+
+  --z-chip-violet: #5a22d6;
+  --z-chip-night: #140b33;
 
   --z-mark: #140b33;
   --z-brand-fill: linear-gradient(#140b33, #140b33);

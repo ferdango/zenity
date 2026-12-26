@@ -28,36 +28,64 @@ function Cifra({ consejo, grande }: { consejo: Consejo; grande?: boolean }) {
   )
 }
 
-/**
- * Un aviso de Zenity, corto y simple: cuándo, qué pasa, la cifra y qué hacer en una frase. El porqué
- * queda a un toque («¿Por qué?»). Es informativo: no lleva botones. `destacado` es el de arriba.
- */
-export function ConsejoCard({ consejo, destacado = false }: { consejo: Consejo; destacado?: boolean }) {
-  const [abierto, setAbierto] = useState(false)
-  return (
-    <motion.article className={destacado ? styles.destacado : styles.card} data-tono={consejo.tono} variants={fadeUp} aria-label={consejo.titulo}>
-      <div className={styles.cabeza}>
-        <span className={styles.icon} aria-hidden>
-          <Icon name={consejo.icon} size={destacado ? 24 : 20} fill />
-        </span>
-        <span className={styles.meta}>
-          {destacado && <span className={styles.kicker}>Lo más importante</span>}
-          <span className={styles.cuando}>{consejo.cuando}</span>
-        </span>
-      </div>
+/** Con los saldos ocultos, los montos dentro de un texto también se tapan. */
+const sinMontos = (texto: string) => texto.replace(/S\/\s−?[\d.,]*\d/g, 'S/\u00A0••••')
 
+/**
+ * Lo más importante ahora, en un bloque del color de su tono: qué pasa, la cifra y qué hacer en una
+ * frase. El porqué queda a un toque («¿Por qué?»). Es informativo: no lleva botones de acción.
+ */
+export function ConsejoCard({ consejo }: { consejo: Consejo }) {
+  const [abierto, setAbierto] = useState(false)
+  const { hideBalances } = useApp()
+  return (
+    <motion.article className={styles.destacado} data-tono={consejo.tono} variants={fadeUp} aria-label={consejo.titulo}>
+      <span className={styles.kicker}>
+        <Icon name={consejo.icon} size={20} fill />
+        Lo más importante · {consejo.cuando}
+      </span>
       <h3 className={styles.titulo}>{consejo.titulo}</h3>
-      <Cifra consejo={consejo} grande={destacado} />
+      <Cifra consejo={consejo} grande />
       <p className={styles.indicacion}>
-        <Icon name="arrow_forward" size={18} />
+        <Icon name="arrow_forward" size={20} />
         <span>{consejo.indicacion}</span>
       </p>
-      {abierto && <p className={styles.dato}>{consejo.dato}</p>}
+      {abierto && <p className={styles.dato}>{hideBalances ? sinMontos(consejo.dato) : consejo.dato}</p>}
       <button type="button" className={styles.verMas} onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
         {abierto ? 'Ocultar' : '¿Por qué?'}
         <Icon name={abierto ? 'expand_less' : 'expand_more'} size={18} />
       </button>
     </motion.article>
+  )
+}
+
+/** Los demás avisos: una fila cada uno (qué pasa, qué hacer y la cifra). Al tocarla se ve el porqué. */
+function AvisoFila({ consejo }: { consejo: Consejo }) {
+  const [abierto, setAbierto] = useState(false)
+  const { hideBalances } = useApp()
+  const c = consejo.cifra
+  const valor = !c ? null : c.monto === undefined ? c.texto : hideBalances ? 'S/ ••••' : fmtSolesCorto(c.monto)
+  return (
+    <motion.li className={styles.aviso} data-tono={consejo.tono} variants={fadeUp}>
+      <button type="button" className={styles.avisoFila} onClick={() => setAbierto(!abierto)} aria-expanded={abierto} data-ripple="">
+        <span className={styles.icon} aria-hidden>
+          <Icon name={consejo.icon} size={20} fill />
+        </span>
+        <strong className={styles.avisoTitulo}>{consejo.titulo}</strong>
+        <span className={styles.avisoFin}>
+          {valor && <strong>{valor}</strong>}
+          <Icon name={abierto ? 'expand_less' : 'expand_more'} size={20} />
+        </span>
+        <span className={styles.avisoIndicacion}>{consejo.indicacion}</span>
+      </button>
+      {abierto && (
+        <p className={styles.avisoDato}>
+          {/* Si el texto ya dice la cifra, no se repite */}
+          {c && valor && !hideBalances && !consejo.dato.includes(valor) && <strong>{`${valor} ${c.etiqueta}. `}</strong>}
+          {hideBalances ? sinMontos(consejo.dato) : consejo.dato}
+        </p>
+      )}
+    </motion.li>
   )
 }
 
@@ -71,7 +99,12 @@ export function TusRespuestas() {
   if (!tareas.length) return null
   return (
     <motion.section className={styles.tareas} variants={fadeUp} aria-label="Necesito tu respuesta">
-      <h2 className={styles.introTitle}>Necesito tu respuesta</h2>
+      <h2 className={styles.tareasTitulo}>
+        Necesito tu respuesta
+        <span className={styles.tareasCuenta} aria-label={`${tareas.length} pendientes`}>
+          {tareas.length}
+        </span>
+      </h2>
       <div className={styles.tareasLista}>
         {tareas.map((t) => (
           <Link key={t.id} to={t.opciones[0]?.to ?? '/inicio'} className={styles.tarea} data-ripple="">
@@ -91,8 +124,8 @@ export function TusRespuestas() {
 }
 
 /**
- * Zenity asesor (Hoy): «Lo que va pasando», un aviso por tarjeta, ordenados por importancia. Arriba
- * lo más importante. Lo que necesita la respuesta del dueño va aparte, en «Necesito tu respuesta».
+ * Zenity asesor (Hoy): «Lo que va pasando», ordenado por importancia. Arriba lo más importante en un
+ * bloque de color; debajo, el resto en una lista corta. Lo que necesita la respuesta del dueño va aparte, en «Necesito tu respuesta».
  */
 export function Consejero() {
   const todos = useConsejos()
@@ -111,10 +144,14 @@ export function Consejero() {
         <p className={styles.introText}>{resumenConsejero(lista)}</p>
       </motion.div>
 
-      {principal && <ConsejoCard consejo={principal} destacado />}
-      {resto.map((c) => (
-        <ConsejoCard key={c.id} consejo={c} />
-      ))}
+      {principal && <ConsejoCard consejo={principal} />}
+      {resto.length > 0 && (
+        <ul className={styles.avisos}>
+          {resto.map((c) => (
+            <AvisoFila key={c.id} consejo={c} />
+          ))}
+        </ul>
+      )}
 
       {!lista.length && (
         <div className={styles.vacio}>
@@ -138,7 +175,7 @@ export function DondeGanasResumen({ datos }: { datos?: Rentabilidad | null }) {
       <Link to="/rentabilidad" className={styles.duoItem} data-tono="bien" data-ripple="">
         <span className={styles.duoKicker}>
           <Icon name="emoji_events" size={16} fill />
-          Más ganancia te deja
+          Te deja más
         </span>
         <span className={styles.duoTitulo}>{r.mejorOperacion.label}</span>
         <span className={styles.duoDato}>
@@ -148,7 +185,7 @@ export function DondeGanasResumen({ datos }: { datos?: Rentabilidad | null }) {
       <Link to="/rentabilidad" className={styles.duoItem} data-tono="atencion" data-ripple="">
         <span className={styles.duoKicker}>
           <Icon name="trending_down" size={16} />
-          {pierde ? 'Más te hace perder' : 'Tu gasto más grande'}
+          {pierde ? 'Te hace perder' : 'Tu mayor gasto'}
         </span>
         <span className={styles.duoTitulo}>{(pierde ?? pesa)?.label ?? 'Sin gastos que revisar'}</span>
         <span className={styles.duoDato}>
