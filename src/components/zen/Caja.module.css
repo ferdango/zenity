@@ -1,0 +1,319 @@
+/* Caja consolidada: saldo de hoy, un gráfico por mes y los totales de lo que viene */
+
+/* ── Aviso dentro de la banda principal: sólido, del color de su significado ── */
+.aviso {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--z-radius-lg);
+  background: var(--z-chip-green);
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1.3rem;
+}
+
+.aviso[data-estado='justo'] {
+  background: var(--z-chip-gold);
+  color: var(--z-on-chip-gold);
+}
+
+.aviso[data-estado='falta'] {
+  background: var(--z-chip-red);
+}
+
+.aviso strong {
+  font-size: 1rem;
+  line-height: 1.4rem;
+  font-weight: 500;
+}
+
+.aviso > :last-child {
+  grid-column: 2;
+}
+
+/* ── Mes a mes ─────────────────────────────────────────────────── */
+.meses {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.leyenda {
+  display: flex;
+  gap: 16px;
+  font-size: 0.8125rem;
+  color: var(--z-on-surface-variant);
+}
+
+.leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leyenda span::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--z-bar-green);
+}
+
+.leyenda span[data-tipo='estimado']::before,
+.barraEstimada {
+  border: 1.5px dashed var(--z-bar-green);
+  background: color-mix(in srgb, var(--z-bar-green) 18%, transparent);
+}
+
+.columnas {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.columna {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 2px;
+  border-radius: var(--z-radius-md);
+  color: var(--z-on-surface-variant);
+  transition: background-color var(--z-dur-short) var(--z-ease-standard);
+}
+
+.columna[aria-pressed='true'] {
+  background: var(--z-surface-high);
+  color: var(--z-on-surface);
+}
+
+/* La cifra va encima de la barra, así que la pista le reserva su lugar arriba */
+.pista {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 150px;
+  padding-top: 22px;
+}
+
+.valor {
+  flex-shrink: 0;
+  height: 22px;
+  margin-top: -22px;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.barraReal,
+.barraEstimada {
+  width: min(34px, 68%);
+  min-height: 3px;
+  flex-shrink: 0;
+}
+
+.barraReal {
+  border-radius: 0 0 6px 6px;
+  background: var(--z-bar-green);
+}
+
+.barraEstimada {
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.barraReal[data-sola] {
+  border-radius: 8px 8px 6px 6px;
+}
+
+.barraEstimada[data-sola] {
+  border-bottom: 1.5px dashed var(--z-bar-green);
+  border-radius: 8px 8px 6px 6px;
+}
+
+.mes {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.columna[aria-pressed='true'] .mes {
+  font-weight: 500;
+}
+
+.detalle {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--z-divider);
+}
+
+.detalleTitulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.detalleTitulo span {
+  padding: 1px 8px;
+  border-radius: var(--z-radius-full);
+  background: var(--z-surface-highest);
+  font-size: 0.75rem;
+  color: var(--z-on-surface-variant);
+}
+
+.detalle dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.detalle dt {
+  display: grid;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  color: var(--z-on-surface-variant);
+}
+
+.detalle small {
+  font-size: 0.8125rem;
+  color: var(--z-on-surface-low);
+}
+
+.detalle dd {
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.detalle dl > div[data-total] {
+  border-top: 1px solid var(--z-divider);
+}
+
+.detalle div[data-total] dt {
+  color: var(--z-on-surface);
+  font-weight: 500;
+}
+
+.detalle div[data-total] dd {
+  font-size: 1.125rem;
+}
+
+/* ── Lo que viene, en pocas líneas ─────────────────────────────── */
+.resumen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.grupo {
+  display: grid;
+  gap: 4px;
+}
+
+.grupoTitulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 500;
+}
+
+.grupoTitulo strong {
+  font-size: 1.125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.grupo[data-tipo='entra'] .grupoTitulo strong {
+  color: var(--z-positive);
+}
+
+.grupo[data-tipo='sale'] .grupoTitulo strong {
+  color: var(--z-negative);
+}
+
+.grupo + .grupo {
+  padding-top: 14px;
+  border-top: 1px solid var(--z-divider);
+}
+
+.final {
+  display: flex;
+}
+
+.linea {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+}
+
+.lineaIcono {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--z-radius-full);
+  background: var(--z-surface-highest);
+  color: var(--z-on-surface-variant);
+}
+
+.lineaTexto {
+  display: grid;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+
+.lineaTexto small {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--z-on-surface-low);
+}
+
+.lineaMonto {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fechas de cobros y pagos: plegadas, para quien quiera el detalle */
+.fechas {
+  display: grid;
+}
+
+.fechas li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 4px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--z-on-surface);
+}
+
+.fechas li + li {
+  border-top: 1px solid var(--z-divider);
+}
+
+.fechas time {
+  color: var(--z-on-surface-low);
+  white-space: nowrap;
+}
+
+.fechas strong {
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

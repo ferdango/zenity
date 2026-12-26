@@ -516,25 +516,6 @@ a.row:hover {
   color: var(--z-chip-red);
 }
 
-/* Tarjeta de gráfico sobre la banda principal (como «Spending» del mockup):
-   el gráfico lee sus colores de estas variables, así que basta con cambiarlas aquí */
-.chartHero {
-  background: var(--z-hero-bg);
-  border-color: transparent;
-  box-shadow: var(--z-float-shadow);
-  color: var(--z-on-hero);
-  --z-primary: #ffffff;
-  --z-chart-band: #e6d6ff;
-  --z-divider: rgb(255 255 255 / 0.12);
-  --z-outline: rgb(255 255 255 / 0.45);
-  --z-on-surface: #ffffff;
-  --z-on-surface-variant: rgb(255 255 255 / 0.92);
-  --z-on-surface-low: rgb(255 255 255 / 0.86);
-  --z-surface-highest: rgb(255 255 255 / 0.16);
-  --z-warning: var(--z-gold);
-  --z-negative: #ffb3c1;
-}
-
 .bannerTitle {
   display: block;
   font-size: 1rem;
@@ -1364,38 +1345,6 @@ textarea.input {
   border-left: 4px solid var(--z-outline-variant);
 }
 
-/* Lista de eventos de caja agrupada por mes */
-.monthHead {
-  padding: 8px 4px 2px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--z-on-surface-low);
-}
-
-.eventDate {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--z-radius-md);
-  background: var(--z-surface-high);
-  line-height: 1;
-}
-
-.eventDay {
-  font-size: 1.0625rem;
-  font-weight: 500;
-  color: var(--z-on-surface);
-}
-
-.eventMonth {
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  color: var(--z-on-surface-low);
-}
-
 /* Pila de revisión: la siguiente tarjeta asoma detrás de la actual */
 .reviewStack {
   position: relative;
@@ -1556,53 +1505,6 @@ textarea.input {
   flex-shrink: 0;
   margin-top: 1px;
   color: var(--z-positive);
-}
-
-/* Acción con texto en la barra superior: en celulares angostos queda solo el ícono para no cortarse */
-@media (max-width: 374.98px) {
-  .topAction {
-    padding-inline: 10px;
-  }
-
-  .topAction > :not(:global(.z-icon)) {
-    display: none;
-  }
-}
-
-/* Gráfico de caja: la respuesta en una frase, antes de la línea */
-.chartVeredicto {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 1.0625rem;
-  line-height: 1.5rem;
-  font-weight: 500;
-}
-
-.chartVeredicto > :global(.z-icon) {
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: #9ff0c0;
-}
-
-.chartVeredicto[data-riesgo] > :global(.z-icon) {
-  color: var(--z-negative);
-}
-
-.chartVeredicto strong {
-  font-weight: 500;
-}
-
-/* Pie del gráfico de barras y el escenario pesimista, en una línea cada uno */
-.chartPie,
-.chartNota {
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  color: var(--z-on-surface-low);
-}
-
-.chartNota strong {
-  color: var(--z-on-surface);
 }
 
 /* ── Decisión de la semana (Inicio) ───────────────────────────── */
@@ -1773,119 +1675,4 @@ textarea.input {
 .decisionLograda > :global(.z-icon) {
   flex-shrink: 0;
   margin-top: 1px;
-}
-
-/* Caja · Hoy: cómo empezó el día, qué entró y qué salió */
-.hoyCaja {
-  display: grid;
-  margin: 12px 0 4px;
-}
-
-.hoyCaja > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid rgb(255 255 255 / 0.16);
-}
-
-.hoyCaja dt {
-  font-size: 0.9375rem;
-  color: var(--z-on-hero-muted);
-}
-
-.hoyCaja dd {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 500;
-}
-
-/* ── Caja semana por semana: semáforo en palabras (sin ejes ni barras) ── */
-.semaforo {
-  display: grid;
-  gap: 12px;
-  margin: 4px 0 0;
-}
-
-.semaforoTitulo {
-  display: grid;
-  gap: 2px;
-  font-size: 1rem;
-  font-weight: 500;
-}
-
-.semaforoTitulo span {
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--z-on-surface-variant);
-}
-
-.semaforoLista {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.semana {
-  --estado: var(--z-chip-green);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 48px;
-  padding: 8px 10px 8px 12px;
-  border-radius: var(--z-radius-lg);
-  background: rgb(255 255 255 / 0.08);
-}
-
-.semana[data-estado='justo'] {
-  background: rgb(230 207 160 / 0.2);
-}
-
-.semana[data-estado='falta'] {
-  background: rgb(255 110 110 / 0.24);
-}
-
-.semanaFechas {
-  min-width: 0;
-  white-space: nowrap;
-  font-size: clamp(0.8125rem, 3.7vw, 0.9375rem);
-  font-weight: 500;
-}
-
-.semanaMonto {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: clamp(0.875rem, 4vw, 1rem);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.semanaEstado {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px 2px 8px;
-  border-radius: var(--z-radius-full);
-  background: var(--estado, #7ee2a8);
-  color: var(--z-on-gold);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.semanaEstado[data-estado='bien'] {
-  --estado: #7ee2a8;
-}
-
-.semanaEstado[data-estado='justo'] {
-  --estado: var(--z-gold);
-}
-
-.semanaEstado[data-estado='falta'] {
-  --estado: #ff9b9b;
 }
