@@ -107,7 +107,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--z-radius-md);
+  border-radius: var(--z-radius-full);
   background: var(--z-card-green);
   color: #fff;
 }

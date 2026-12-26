@@ -205,7 +205,7 @@ button.bandPill:hover {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--z-radius-lg);
+  border-radius: var(--z-radius-full);
   background: var(--z-chip-violet);
   color: #fff;
 }
@@ -390,7 +390,7 @@ button.bandPill:hover {
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 18px;
+  border-radius: var(--z-radius-full);
   background: var(--z-brand-fill);
   color: #fff;
   box-shadow: var(--z-float-shadow);

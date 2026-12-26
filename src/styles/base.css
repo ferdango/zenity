@@ -191,26 +191,26 @@ ol {
   color: var(--z-on-surface);
 }
 
-/* ── Iconos: Material Symbols Rounded ── */
+/* ── Iconos: familia Solar, de esquinas redondeadas (src/lib/iconos.ts) ── */
 .z-icon {
-  font-family: 'Material Symbols Rounded';
-  font-weight: normal;
-  font-style: normal;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
   user-select: none;
-  overflow: hidden;
-  transition: font-variation-settings var(--z-dur-medium) var(--z-ease-emphasized);
+}
+
+.z-icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.z-icon > svg [stroke-width='1.5'] {
+  stroke-width: var(--z-trazo, 1.75);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .z-icon--gradient {

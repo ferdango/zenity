@@ -17,7 +17,7 @@ export function BusinessAvatar({ business, size = 40, className }: { business: B
     <span
       className={cn(styles.avatar, className)}
       data-tone={business.tone}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.38), borderRadius: Math.round(size * 0.32) }}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.38), borderRadius: '50%' }}
       aria-hidden
     >
       {businessInitials(business)}

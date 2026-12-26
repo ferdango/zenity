@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { HOJA_ABAJO, HOJA_ARRIBA, LOGO_NOMBRE, LOGO_NOMBRE_X, LOGO_VIEWBOX } from '../lib/marcaPath'
+import { HOJA_ABAJO, HOJA_ABAJO_SUAVE, HOJA_ARRIBA, HOJA_ARRIBA_SUAVE, HOJA_BORDE, LOGO_NOMBRE, LOGO_NOMBRE_X, LOGO_VIEWBOX } from '../lib/marcaPath'
 
 interface SimboloProps {
   size?: number
@@ -11,7 +11,10 @@ interface SimboloProps {
   title?: string
 }
 
-/** Símbolo de Zenity: dos hojas iguales que encajan en una Z. El color sale de `--z-mark`. */
+/**
+ * La Z de Zenity como ícono dentro de la app: dos hojas que encajan, con esquinas suaves como el resto
+ * de los íconos. El logo y la bienvenida conservan el trazo original. El color sale de `--z-mark`.
+ */
 export function Simbolo({ size = 24, state = 'idle', animateIn = false, className, title }: SimboloProps) {
   const reduceMotion = useReducedMotion()
   const thinking = state === 'thinking' && !reduceMotion
@@ -35,10 +38,13 @@ export function Simbolo({ size = 24, state = 'idle', animateIn = false, classNam
       aria-hidden={title ? undefined : true}
       aria-label={title}
       fill="var(--z-mark)"
+      stroke="var(--z-mark)"
+      strokeWidth={HOJA_BORDE}
+      strokeLinejoin="round"
       style={{ overflow: 'visible', flexShrink: 0 }}
     >
-      <motion.path d={HOJA_ARRIBA} {...hoja(-1)} />
-      <motion.path d={HOJA_ABAJO} {...hoja(1)} />
+      <motion.path d={HOJA_ARRIBA_SUAVE} {...hoja(-1)} />
+      <motion.path d={HOJA_ABAJO_SUAVE} {...hoja(1)} />
     </svg>
   )
 }

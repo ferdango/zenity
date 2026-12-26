@@ -26,7 +26,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--z-radius-full);
   background: var(--z-positive-container);
   color: var(--z-positive);
 }
