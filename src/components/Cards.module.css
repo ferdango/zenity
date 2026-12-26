@@ -284,7 +284,7 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--z-radius-full);
   background: rgb(255 255 255 / 0.16);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
 }

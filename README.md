@@ -135,3 +135,7 @@ src/
 ## Despliegue
 
 El workflow `.github/workflows/deploy.yml` compila y valida cada push y pull request. Si **GitHub Pages** está habilitado en el repositorio (*Settings → Pages → Source: GitHub Actions*), también publica la demo en cada push a `master`. El build usa rutas relativas y `HashRouter`, así que funciona desde cualquier subruta.
+
+## Créditos
+
+Íconos: [Solar](https://www.figma.com/community/file/1166831539721848736), de 480 Design, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se generan con `scripts/iconos.mjs`, que explica cómo agregar uno nuevo; se ajustó el grosor del trazo.

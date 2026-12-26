@@ -115,7 +115,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--z-radius-full);
   background: var(--tono);
   color: var(--tono-on);
 }
@@ -218,7 +218,7 @@
   flex-shrink: 0;
   box-sizing: content-box;
   padding: 6px;
-  border-radius: 9px;
+  border-radius: var(--z-radius-full);
   color: #fff;
 }
 

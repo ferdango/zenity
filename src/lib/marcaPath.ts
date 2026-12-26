@@ -5,6 +5,11 @@ export const HOJA_ARRIBA = 'M0 0H92C90 30 58 43.8 0 43.8Z'
 /** Hoja de abajo: lo que cobraste. Es la misma pieza girada media vuelta. */
 export const HOJA_ABAJO = 'M92 90H0C2 60 34 46.2 92 46.2Z'
 
+/** Las mismas hojas para usar la Z como ícono pequeño: se dibujan con un borde de unión redonda (`HOJA_BORDE`) que suaviza las esquinas. */
+export const HOJA_BORDE = 12
+export const HOJA_ARRIBA_SUAVE = 'M6 6H86C84.26 27.78 56.43 37.8 6 37.8Z'
+export const HOJA_ABAJO_SUAVE = 'M86 84H6C7.74 62.22 35.57 52.2 86 52.2Z'
+
 /** Logo completo (símbolo y nombre) en el mismo lienzo. */
 export const LOGO_VIEWBOX = '0 0 474.0 119.5'
 export const LOGO_NOMBRE_X = 120.40
