@@ -41,11 +41,11 @@
 }
 
 .venta {
-  background: var(--z-chip-blue);
+  background: var(--z-chip-violet);
 }
 
 .costo {
-  background: var(--z-chip-orange);
+  background: var(--z-chip-red);
 }
 
 .bruta {
@@ -54,7 +54,7 @@
 
 .pasoMonto {
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
@@ -68,7 +68,7 @@
   align-self: center;
   margin-top: -18px;
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface-low);
 }
 
@@ -98,7 +98,7 @@
 }
 
 .barraCosto {
-  background: var(--z-chip-orange);
+  background: var(--z-chip-red);
 }
 
 .barraBruta {
@@ -139,7 +139,7 @@
 
 .leyenda > .total dt,
 .leyenda > .total dd {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-on-surface);
 }
 
@@ -147,11 +147,11 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--z-chip-blue);
+  background: var(--z-chip-violet);
 }
 
 .punto[data-tono='costo'] {
-  background: var(--z-chip-orange);
+  background: var(--z-chip-red);
 }
 
 .punto[data-tono='bruta'] {

@@ -302,8 +302,8 @@ button.bandPill:hover {
 }
 
 .qViolet {
-  background: var(--z-chip-violet);
-  color: #fff;
+  background: var(--z-surface-high);
+  color: var(--z-on-surface);
 }
 
 .qBlue {
@@ -312,7 +312,7 @@ button.bandPill:hover {
 }
 
 .qMagenta {
-  background: color-mix(in srgb, var(--z-magenta) 16%, transparent);
+  background: var(--z-surface-high);
   color: var(--z-on-surface);
 }
 
@@ -420,7 +420,7 @@ button.bandPill:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  padding: 4px var(--z-gutter) 8px;
+  padding: 0;
 }
 
 .tiles > * {

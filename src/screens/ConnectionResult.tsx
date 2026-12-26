@@ -85,7 +85,7 @@ export function ConnectionResult() {
         </div>
 
         <motion.p className={styles.kicker} variants={fadeUp}>
-          {ok ? '¡Genial!' : 'Credenciales inválidas'}
+          {ok ? 'Listo' : 'Credenciales inválidas'}
         </motion.p>
         <motion.h1 className={styles.title} variants={fadeUp}>
           {ok ? 'Conexión agregada con éxito' : 'No pudimos agregar la conexión'}

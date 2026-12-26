@@ -201,7 +201,7 @@
 
 /* Wordmark de Yape y Plin en la esquina de la tarjeta */
 .wordmark {
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--card-fg);

@@ -34,7 +34,7 @@ export function CashChart({ serie, colchon }: { serie: CashPoint[]; colchon: num
       <figcaption className={styles.semaforoTitulo}>
         Lo mínimo que tendrás cada semana
         <span>
-          Verde: te alcanza bien. Ámbar: alcanza, pero te queda menos de una semana de gastos ({fmtSolesCorto(Math.round(colchon))}).
+          «Bien»: te alcanza. «Ajustado»: alcanza, pero te queda menos de una semana de gastos (<span style={{ whiteSpace: 'nowrap' }}>{fmtSolesCorto(Math.round(colchon))}</span>).
         </span>
       </figcaption>
       <ol className={styles.semaforoLista}>

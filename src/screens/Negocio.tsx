@@ -114,7 +114,7 @@ export function Negocio() {
                   title={cerrado.utilidadNeta >= 0 ? `Ganaste en ${mesCerrado}` : `Perdiste en ${mesCerrado}`}
                   sub={
                     cerrado.margenNeto !== null && cerrado.utilidadNeta >= 0
-                      ? `S/ ${Math.round(cerrado.margenNeto * 100)} de cada S/ 100 vendidos`
+                      ? `S/ ${Math.round(cerrado.margenNeto * 100)} de cada S/ 100`
                       : 'Después de pagar todo'
                   }
                   end={<Money value={Math.abs(cerrado.utilidadNeta)} />}

@@ -55,7 +55,7 @@ export function Rentabilidad() {
 
   return (
     <div className="z-page">
-      <TopBar title="Dónde ganas y pierdes" subtitle={`${businessName(business)} · del ${fmtDiaMes(r.desde)} al ${fmtDiaMes(r.hasta)}`} backTo="/negocio" />
+      <TopBar title="Dónde ganas y pierdes" subtitle={`Del ${fmtDiaMes(r.desde)} al ${fmtDiaMes(r.hasta)}`} backTo="/negocio" />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
         {filtro}
         <DondeGanasResumen datos={r} />

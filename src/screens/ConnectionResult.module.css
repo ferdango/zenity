@@ -29,8 +29,8 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--glow-color) 0%, transparent 65%);
-  opacity: 0.35;
+  background: var(--glow-color);
+  opacity: 0.1;
 }
 
 .success {

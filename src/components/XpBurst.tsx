@@ -32,9 +32,9 @@ export function XpBurst() {
     // Se agenda fuera del efecto para no encadenar renders en el mismo ciclo
     queueMicrotask(() => setBursts((list) => [...list.slice(-2), { id, xp: ganado }]))
     window.setTimeout(() => setBursts((list) => list.filter((b) => b.id !== id)), 1500)
-    if (p.nivel.numero > previo.nivel) toast(`¡Subiste al nivel ${p.nivel.numero}: ${p.nivel.nombre}!`, 'celebration')
-    else if (p.metaCumplida && !previo.meta) toast('¡Cumpliste tu meta de hoy!', 'celebration')
-    else if (p.rachaHoy && !previo.racha) toast(`¡Racha de ${p.racha} días! Sigue mañana`, 'local_fire_department')
+    if (p.nivel.numero > previo.nivel) toast(`Subiste al nivel ${p.nivel.numero}: ${p.nivel.nombre}`, 'celebration')
+    else if (p.metaCumplida && !previo.meta) toast('Cumpliste tu meta de hoy', 'celebration')
+    else if (p.rachaHoy && !previo.racha) toast(`Racha de ${p.racha} días. Sigue mañana`, 'local_fire_department')
   }, [p.xp, p.nivel.numero, p.nivel.nombre, p.metaCumplida, p.rachaHoy, p.racha, toast])
 
   return createPortal(

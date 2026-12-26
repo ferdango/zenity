@@ -88,7 +88,7 @@
 
 /* Color por categoría (íconos sólidos con texto blanco) */
 [data-categoria='racha'] {
-  --cat: var(--z-chip-orange);
+  --cat: var(--z-chip-red);
 }
 
 [data-categoria='aprende'] {
@@ -120,7 +120,6 @@
   border-radius: var(--z-radius-full);
   background: var(--cat);
   color: #fff;
-  box-shadow: 0 10px 18px -10px color-mix(in srgb, var(--cat) 85%, transparent);
 }
 
 .tienes {
@@ -132,7 +131,7 @@
   background: var(--z-positive-container);
   color: var(--z-on-positive-container);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .productoNombre {
@@ -158,7 +157,7 @@
   gap: 2px;
   margin: 4px 0 6px;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-gold-text);
   font-variant-numeric: tabular-nums;
 }
@@ -282,7 +281,7 @@
   background: var(--z-surface-high);
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.06em;
 }
 
@@ -364,7 +363,7 @@
 
 .premio {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--z-gold-text);
   white-space: nowrap;
 }

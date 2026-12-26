@@ -105,7 +105,7 @@ function Teach({ onSave }: { onSave: (rule: string) => void }) {
  * Revisado por Zenity (Figma: No-categorized ×4). Zenity clasifica sola los movimientos que
  * llegan sin categoría y concilia los pares de distintas conexiones («¿Es el mismo
  * movimiento?»): nada espera al usuario. Aquí ve qué decidió, por qué, y puede cambiarlo.
- * Lo que aprueba colapsa con un check y el contador baja hasta «¡Todo al día!».
+ * Lo que aprueba colapsa con un check y el contador baja hasta «Todo cuadra.».
  */
 export function Review() {
   const navigate = useNavigate()
@@ -212,7 +212,7 @@ export function Review() {
               <Simbolo size={56} animateIn />
             </motion.div>
             <motion.h2 className="t-headline-m" variants={fadeUp}>
-              <AccentText>¡Todo al día!</AccentText>
+              <AccentText>Todo cuadra.</AccentText>
             </motion.h2>
             <motion.p className="t-body-l t-variant" variants={fadeUp}>
               No llegaron movimientos nuevos para clasificar ni conciliar.
@@ -239,7 +239,7 @@ export function Review() {
               <Icon name="task_alt" size={44} />
             </motion.span>
             <motion.h2 className="t-headline-m" variants={fadeUp}>
-              <AccentText>¡Todo al día!</AccentText>
+              <AccentText>Todo cuadra.</AccentText>
             </motion.h2>
             <motion.p className="t-body-l t-variant" variants={fadeUp}>
               Has revisado y aprobado todos los movimientos pendientes. Tus reportes están sincronizados.

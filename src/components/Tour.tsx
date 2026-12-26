@@ -268,7 +268,7 @@ export function Tour({ steps: allSteps, firstName, onFinish }: TourProps) {
                     </Button>
                   )}
                   <Button ref={primaryRef} size="sm" onClick={next} trailingIcon={last ? 'check' : 'arrow_forward'}>
-                    {last ? '¡Listo!' : 'Siguiente'}
+                    {last ? 'Listo' : 'Siguiente'}
                   </Button>
                 </div>
               </div>

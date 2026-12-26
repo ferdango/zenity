@@ -227,7 +227,7 @@
   background: var(--z-gold);
   color: var(--z-on-gold);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 10px 24px -12px rgb(255 140 40 / 0.9);
 }

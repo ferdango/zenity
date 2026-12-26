@@ -115,7 +115,7 @@ export function CierreCaja() {
                   <Icon name={cuadra ? 'task_alt' : dif > 0 ? 'trending_up' : 'trending_down'} size={20} />
                   <span>
                     {cuadra
-                      ? 'Cuadra exacto con tus boletas. ¡Bien!'
+                      ? 'Cuadra exacto con tus boletas.'
                       : dif > 0
                         ? `Contaste ${fmtSolesCorto(dif)} más que tus boletas: puede ser una venta sin boleta.`
                         : `Faltan ${fmtSolesCorto(-dif)} frente a tus boletas: revisa vueltos o pagos en efectivo.`}

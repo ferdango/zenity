@@ -330,7 +330,7 @@
   text-align: center;
 }
 
-/* Bandeja en cero: check grande con halo verde */
+/* Bandeja en cero: check grande en verde */
 .doneBadge {
   display: grid;
   place-items: center;
@@ -338,7 +338,6 @@
   height: 88px;
   margin-bottom: 4px;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--z-positive) 26%, transparent), transparent 70%);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--z-positive) 45%, transparent);
+  background: var(--z-positive-container);
   color: var(--z-positive);
 }

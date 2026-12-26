@@ -52,7 +52,7 @@ function FaqList() {
 
 function Rating({ onDone }: { onDone: (stars: number) => void }) {
   const [stars, setStars] = useState(0)
-  const labels = ['', 'Necesita mejorar', 'Regular', 'Buena', '¡Muy buena!', '¡Excelente!']
+  const labels = ['', 'Necesita mejorar', 'Regular', 'Buena', 'Muy buena', 'Excelente']
   return (
     <div>
       <div className={styles.stars} role="radiogroup" aria-label="Calificación">
@@ -200,7 +200,7 @@ export function AccountSheet() {
             <Rating
               onDone={(stars) => {
                 close()
-                toast(`¡Gracias por tus ${stars} estrellas!`, 'favorite')
+                toast(`Gracias por tus ${stars} estrellas`, 'favorite')
               }}
             />
           )}

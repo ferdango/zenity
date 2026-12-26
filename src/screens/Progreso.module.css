@@ -198,7 +198,7 @@
   background: var(--z-negative);
   color: var(--z-on-negative);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ── Tu semana: lo aprendido y lo que mejoró en los números ───────── */
@@ -382,7 +382,7 @@
 }
 
 .datoTexto strong {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .datoBarra {
@@ -599,7 +599,7 @@
   background: var(--z-surface);
   color: var(--u-ink);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -729,7 +729,7 @@
   align-items: center;
   gap: 6px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--z-primary);

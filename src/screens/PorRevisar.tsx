@@ -292,7 +292,7 @@ function PorRevisarView({
         {pendientes === 0 && (
           <motion.div className={styles.empty} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ ease: ease.decelerate }}>
             <DoneCheck />
-            <p className="t-headline-s">¡Todo al día!</p>
+            <p className="t-headline-s">Todo cuadra.</p>
             {revisados > 0 && (
               <motion.span className={styles.xpChip} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.3 }}>
                 +{revisados * XP.revisar} XP ganados
@@ -556,7 +556,7 @@ function VistaWhatsApp({ movement: m }: { movement: BankMovement }) {
           1<span className={styles.waTime}>10:32 ✓✓</span>
         </p>
         <p className={styles.waBubble}>
-          ¡Gracias! Lo guardé como {CATEGORIAS[cl.categoriaId].label}. Te quedan pocos 💪
+          Listo. Lo guardé como {CATEGORIAS[cl.categoriaId].label}. Te quedan pocos.
           <span className={styles.waTime}>10:32</span>
         </p>
       </div>

@@ -67,7 +67,7 @@ export function NotificationsPrompt() {
             </span>
           </motion.div>
           <motion.h1 id="notif-title" className={styles.title} variants={fadeUp}>
-            ¡No te pierdas nada!
+            Te avisamos a tiempo
           </motion.h1>
           <motion.p className={styles.text} variants={fadeUp}>
             Activa las notificaciones push para que estés al tanto de las actualizaciones de tus cuentas.

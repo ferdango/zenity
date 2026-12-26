@@ -52,12 +52,12 @@
 }
 
 .expense {
-  --tile-chip: var(--z-chip-orange);
+  --tile-chip: var(--z-chip-red);
   --tile-value: var(--z-negative);
 }
 
 .tax {
-  --tile-chip: var(--z-chip-amber);
+  --tile-chip: var(--z-chip-violet);
 }
 
 /* La utilidad es la protagonista: ocupa el ancho y va sobre la banda principal */
@@ -96,7 +96,6 @@
   border-radius: var(--z-radius-full);
   background: var(--tile-chip);
   color: #fff;
-  box-shadow: 0 10px 18px -10px color-mix(in srgb, var(--tile-chip) 85%, transparent);
   transition: transform var(--z-dur-medium) var(--z-ease-emphasized);
 }
 
@@ -224,7 +223,7 @@
   container-type: inline-size;
 }
 
-/* Cada carácter mide ~0.53 em en Google Sans Flex con cifras tabulares: se deja margen (0.57) */
+/* Cada carácter mide ~0.53 em en Onest con cifras tabulares: se deja margen (0.57) */
 .metricValue {
   max-width: 100%;
   font-size: min(1.625rem, 100cqi / (var(--chars, 12) * 0.57));

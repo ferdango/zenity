@@ -124,7 +124,7 @@ export function Cobrar() {
                     style={{ overflow: 'hidden' }}
                     className={`${styles.card} ${styles.soon}`}
                   >
-                    <div className={styles.row} style={{ padding: 0, background: 'none', minHeight: 0 }}>
+                    <div className={styles.row} style={{ padding: 0, background: 'none', border: 0, borderRadius: 0, boxShadow: 'none', minHeight: 0 }}>
                       <span className={`${styles.rowIcon} ${styles.toneWarning}`}>
                         <Icon name="help" size={20} />
                       </span>
@@ -157,7 +157,7 @@ export function Cobrar() {
           <SectionHead title="Aún no te pagan" hint="Lo más atrasado primero" />
           {lista.length === 0 ? (
             <div className={styles.empty}>
-              <span className={styles.celebrate}>🙌</span>
+              <Icon name="verified" size={40} />
               <p className="t-title-m">Nadie te debe</p>
               <p className={styles.muted}>Todas tus facturas están cobradas.</p>
             </div>
@@ -168,7 +168,7 @@ export function Cobrar() {
                 const rechazado = rechazados.includes(c)
                 return (
                   <article key={c.comprobante.id} className={`${styles.card} ${c.diasVencidos > 30 ? styles.urgent : c.diasVencidos > 0 ? styles.soon : styles.calm}`}>
-                    <div className={styles.row} style={{ padding: 0, background: 'none', minHeight: 0 }}>
+                    <div className={styles.row} style={{ padding: 0, background: 'none', border: 0, borderRadius: 0, boxShadow: 'none', minHeight: 0 }}>
                       <span className={`${styles.rowIcon} ${c.diasVencidos > 30 ? styles.toneNegative : c.diasVencidos > 0 ? styles.toneWarning : styles.toneInfo}`}>
                         <Icon name="request_quote" size={20} />
                       </span>

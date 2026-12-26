@@ -137,7 +137,7 @@ export function Home() {
     endTour()
     track('tutorial_finalizado', { completado: completed })
     toast(
-      completed ? '¡Listo! Ya conoces Zenity' : 'Puedes ver el tutorial cuando quieras desde el menú',
+      completed ? 'Listo. Ya conoces Zenity' : 'Puedes ver el tutorial cuando quieras desde el menú',
       completed ? 'celebration' : 'tour',
     )
   }

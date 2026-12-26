@@ -341,7 +341,6 @@
 .destacado {
   gap: 8px;
   padding: 18px 18px 16px 22px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--tono-bg) 70%, var(--z-surface)) 0%, var(--z-surface) 70%);
   border-color: color-mix(in srgb, var(--tono) 30%, var(--z-divider));
 }
 
@@ -357,7 +356,7 @@
 .kicker {
   flex-basis: 100%;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--tono);
