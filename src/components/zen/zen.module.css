@@ -1441,19 +1441,6 @@ textarea.input {
   text-align: center;
 }
 
-.keysOnly {
-  display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .keysOnly {
-    display: inline;
-  }
-  .touchOnly {
-    display: none;
-  }
-}
-
 /* Tareas de «Para hoy»: se hunden al presionarlas y la flecha invita a entrar */
 .todo {
   transition:

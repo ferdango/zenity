@@ -317,17 +317,6 @@ function PorRevisarView({
         <LessonCard id="L10" />
 
         {FEATURES.revisarExtras && <ConfianzaMedia />}
-
-        {actual && (
-          <p className={styles.muted} style={{ textAlign: 'center' }}>
-            <span className={styles.touchOnly}>Desliza a la derecha para confirmar o a la izquierda para elegir otra. </span>
-            <span className={styles.keysOnly}>
-              Atajos: <kbd className={styles.kbd}>Enter</kbd> correcto · <kbd className={styles.kbd}>1</kbd>–<kbd className={styles.kbd}>3</kbd> otra opción ·{' '}
-              <kbd className={styles.kbd}>O</kbd> buscar.{' '}
-            </span>
-            Cada respuesta enseña a Zenity y puedes deshacerla.
-          </p>
-        )}
       </div>
 
       <BottomSheet open={!!otra} onClose={() => setOtra(null)} title="Elige la categoría">
