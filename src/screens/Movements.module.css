@@ -15,6 +15,11 @@
   padding: 8px var(--z-gutter) 4px;
 }
 
+/* Tabla mes a mes con su descarga */
+.porMes {
+  padding: 4px var(--z-gutter);
+}
+
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;

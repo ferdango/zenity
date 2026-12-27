@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 import { seedBodega } from '../data/seed/bodega.ts'
 import { seedFerreteria } from '../data/seed/ferreteria.ts'
 import { analyze } from './engine.ts'
-import { csvResultados, estadoResultados, historicoResultados, mesesConDatos, gananciaDeHoy } from './resultados.ts'
+import { hojaResultados, estadoResultados, historicoResultados, mesesConDatos, gananciaDeHoy } from './resultados.ts'
 
 const HOY = '2026-11-18'
 const sinCambios = { corrections: [], rules: [], extraMovements: [], overrides: {} }
@@ -64,14 +64,17 @@ describe('estado de resultados', () => {
   })
 })
 
-describe('descarga para el contador', () => {
-  test('una fila por mes, montos con punto decimal y el estado del mes', () => {
-    const lineas = csvResultados(historicoResultados(ferreteria, HOY)).split('\n')
-    assert.equal(lineas.length, 5)
-    assert.match(lineas[0], /^Mes,Ventas sin IGV,/)
-    assert.match(lineas[1], /^2026-08,\d+\.\d{2},/)
-    assert.match(lineas[4], /,En curso$/)
-    assert.match(lineas[3], /,Cerrado$/)
+describe('descarga del mes', () => {
+  test('en el Excel, ventas menos compras, gastos e impuestos da lo que ganaste', () => {
+    for (const e of historicoResultados(ferreteria, HOY)) {
+      const h = hojaResultados(e)
+      const de = (label: string) => h.filas.find((f) => String(f[0]).startsWith(label))![1] as number
+      const suma = de('Ventas') + de('Compras') + de('Gastos del negocio') + de('Otros ingresos') + de('Comisiones') + de('Impuesto')
+      assert.ok(cerca(suma, de('Lo que ganaste')))
+      const lineas = h.filas.filter((f) => e.gastosOperativos.lineas.some((l) => f[0] === `   ${l.label}`)).reduce((s, f) => s + (f[1] as number), 0)
+      assert.ok(cerca(lineas, de('Gastos del negocio')))
+    }
+    assert.match(hojaResultados(historicoResultados(ferreteria, HOY).at(-1)!).encabezado[0], /en curso/)
   })
 })
 

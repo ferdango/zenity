@@ -1,0 +1,141 @@
+.caja {
+  overflow: hidden;
+  border-radius: var(--z-radius-xl);
+  background: var(--z-surface);
+  border: 1px solid var(--z-card-border);
+}
+
+.caja summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 16px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.caja summary::-webkit-details-marker {
+  display: none;
+}
+
+.caja summary > :global(.z-icon):first-child {
+  color: var(--z-primary);
+}
+
+.caja summary > :global(.z-icon):last-child {
+  margin-left: auto;
+  transition: transform var(--z-dur-short) var(--z-ease-standard);
+}
+
+.caja[open] summary > :global(.z-icon):last-child {
+  transform: rotate(180deg);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(0.8125rem, 3.6vw, 0.9375rem);
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla th,
+.tabla td {
+  height: 48px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--z-divider);
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla th:first-child {
+  padding-left: 16px;
+  text-align: left;
+}
+
+.tabla th:last-child,
+.tabla td:last-child {
+  padding-right: 16px;
+}
+
+.tabla thead th {
+  height: 40px;
+  font-size: 0.8125rem;
+  color: var(--z-on-surface-low);
+}
+
+.tabla tbody tr {
+  cursor: pointer;
+}
+
+.tabla td:last-child {
+  font-weight: 500;
+}
+
+.tabla button {
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-height: 36px;
+  text-align: left;
+}
+
+.tabla small {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--z-on-surface-low);
+}
+
+.tabla td[data-negativo] {
+  color: var(--z-negative);
+}
+
+.tabla tr[data-elegido] {
+  background: var(--z-primary-container);
+  color: var(--z-on-primary-container);
+}
+
+.tabla tr[data-elegido] :is(small, td) {
+  color: inherit;
+}
+
+.pie {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--z-divider);
+}
+
+.pie p {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--z-on-surface-low);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Celulares muy angostos: las cuatro columnas entran sin ensanchar la pantalla */
+@media (max-width: 349.98px) {
+  .tabla {
+    font-size: 0.75rem;
+  }
+
+  .tabla th,
+  .tabla td {
+    padding-inline: 2px;
+  }
+
+  .tabla th:first-child {
+    padding-left: 12px;
+  }
+
+  .tabla th:last-child,
+  .tabla td:last-child {
+    padding-right: 12px;
+  }
+}

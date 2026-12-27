@@ -1,13 +1,15 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { Icon } from '../components/Icon'
+import { TablaMeses } from '../components/TablaMeses'
 import { TopBar } from '../components/TopBar'
 import { Money, NoDemoData, SectionHead } from '../components/zen'
 import { businessName } from '../data/businesses'
-import { csvResultados, type EstadoResultados } from '../domain/resultados'
+import { crearExcel, paraArchivo } from '../domain/excel'
+import { type EstadoResultados, hojaResultados } from '../domain/resultados'
 import { fmtSolesCorto } from '../domain/util'
+import { descargarExcel } from '../lib/descargar'
 import { haptic } from '../lib/haptics'
 import { MONTHS, MONTHS_SHORT } from '../lib/format'
 import { ease, fadeUp, staggerContainer } from '../lib/motion'
@@ -18,7 +20,6 @@ import styles from './Resultados.module.css'
 
 const nombreMes = (mes: string) => MONTHS[Number(mes.slice(5, 7)) - 1].toLowerCase()
 const mesCorto = (mes: string) => MONTHS_SHORT[Number(mes.slice(5, 7)) - 1]
-const pct = (n: number | null) => (n === null ? '—' : `${Math.round(n * 100)}%`)
 const redondo = (n: number) => fmtSolesCorto(Math.round(n))
 
 /**
@@ -291,15 +292,7 @@ function Historico({ historico, elegido, onElegir, negocio }: { historico: Estad
   const mejor = completos.reduce<EstadoResultados | null>((m, e) => (!m || e.utilidadNeta > m.utilidadNeta ? e : m), null)
   const perdidas = completos.filter((e) => e.utilidadNeta < 0)
 
-  const descargar = () => {
-    const csv = '\uFEFF' + csvResultados(historico)
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `estado-de-resultados-${negocio.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`
-    link.click()
-    URL.revokeObjectURL(url)
-  }
+  const actual = historico.find((e) => e.mes === elegido)
 
   return (
     <motion.section className={styles.historico} variants={fadeUp}>
@@ -316,37 +309,14 @@ function Historico({ historico, elegido, onElegir, negocio }: { historico: Estad
         </p>
       )}
       <BarrasUtilidad historico={historico} elegido={elegido} onElegir={onElegir} />
-      <details className={styles.como}>
-        <summary>
-          <Icon name="receipt_long" size={20} />
-          Ver la tabla y descargarla
-          <Icon name="expand_more" size={20} />
-        </summary>
-      <div className={styles.tabla} role="table" aria-label="Histórico del estado de resultados">
-        <div className={styles.tablaFila} role="row" data-cabecera="">
-          <span role="columnheader">Mes</span>
-          <span role="columnheader">Ventas</span>
-          <span role="columnheader">Ganaste</span>
-          <span role="columnheader">De S/ 100</span>
-        </div>
-        {[...historico].reverse().map((e) => (
-          <button key={e.mes} type="button" role="row" className={styles.tablaFila} data-elegido={e.mes === elegido || undefined} onClick={() => onElegir(e.mes)}>
-            <span role="cell">
-              {mesCorto(e.mes)} {e.mes.slice(2, 4)}
-              {e.enCurso && <small> en curso</small>}
-            </span>
-            <span role="cell">{redondo(e.ventas.total)}</span>
-            <span role="cell" data-negativo={e.utilidadNeta < 0 || undefined}>
-              {redondo(e.utilidadNeta)}
-            </span>
-            <span role="cell">{pct(e.margenNeto)}</span>
-          </button>
-        ))}
-      </div>
-      <Button variant="tonal" icon="download" onClick={descargar}>
-        Descargar para tu contador (CSV)
-      </Button>
-      </details>
+      <TablaMeses
+        columnas={['Ventas', 'Compras', 'Ganaste']}
+        filas={[...historico].reverse().map((e) => ({ mes: e.mes, enCurso: e.enCurso, valores: [e.ventas.total, e.costoVentas, e.utilidadNeta] }))}
+        elegido={elegido}
+        onElegir={onElegir}
+        onDescargar={() => actual && descargarExcel(`mi-mes-${paraArchivo(negocio)}-${actual.mes}`, crearExcel(hojaResultados(actual)))}
+        nota="Ganaste es lo que queda después de compras, gastos e impuestos."
+      />
     </motion.section>
   )
 }

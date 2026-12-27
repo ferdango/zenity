@@ -514,7 +514,7 @@ export const JOURNEY: EtapaJourney[] = [
   {
     id: 'cierra',
     titulo: 'Cierra el mes',
-    hace: 'Mira su utilidad real, su pago a SUNAT y su avance; manda el CSV al contador.',
+    hace: 'Mira su utilidad real, su pago a SUNAT y su avance; manda el Excel del mes al contador.',
     piensa: '«Este mes sí sé cuánto gané.»',
     emocion: 1.8,
     emocionTexto: 'Orgullosa',

@@ -10,9 +10,10 @@ import { EmptyState } from '../components/EmptyState'
 import { ImpactList, type QuickInsight, QuickInsights, SectionHeader } from '../components/Insights'
 import { Icon } from '../components/Icon'
 import { HOY } from '../config/demo'
-import { etiquetaRango, normalizar, PRESETS, type PresetRango, type Rango, rangoDe } from '../domain/rangos'
+import { etiquetaRango, mesDeRango, normalizar, PRESETS, type PresetRango, type Rango, rangoDe, rangoDeMes } from '../domain/rangos'
 import { MetricCard } from '../components/Metrics'
 import { SegmentedTabs } from '../components/SegmentedTabs'
+import { TablaMeses } from '../components/TablaMeses'
 import { TopBar } from '../components/TopBar'
 import { CategoryRow, TransactionRow } from '../components/Transactions'
 import { businessName } from '../data/businesses'
@@ -28,6 +29,9 @@ import {
   periodLabel,
   totals,
 } from '../data/selectors'
+import { CATEGORIES, type Transaction } from '../data/mock'
+import { type Celda, crearExcel, paraArchivo } from '../domain/excel'
+import { descargarExcel } from '../lib/descargar'
 import { formatDateTime } from '../lib/format'
 import { ease } from '../lib/motion'
 import { useApp } from '../state/context'
@@ -79,6 +83,56 @@ export function Movements() {
   const cuentaActual = connections.find((c) => c.id === accountId) ?? null
   const incomeCats = categoryTotals(txs, 'income')
   const expenseCats = categoryTotals(txs, 'expense')
+
+  // Mes a mes: solo hace falta en Ingresos y Egresos, y respeta la cuenta elegida
+  const porMes = new Map<string, Transaction[]>()
+  if (porRango)
+    for (const tx of filterByAccount(getTransactionsInRange(ledger, { desde: '0000-01-01', hasta: HOY }), accountId)) {
+      const m = tx.date.slice(0, 7)
+      porMes.set(m, [...(porMes.get(m) ?? []), tx])
+    }
+  const mesVisto = mesDeRango(rango, HOY)
+  const elegirMes = (m: string) => {
+    setOpenCategory('first')
+    if (m === HOY.slice(0, 7)) setPreset('mes')
+    else {
+      setManual(rangoDeMes(m, HOY))
+      setPreset('rango')
+    }
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }))
+  }
+  const descargar = () => {
+    const filas = txs.filter((x) => (tab === 'ingresos' ? x.amount > 0 : x.amount < 0))
+    const excel = crearExcel({
+      nombre: `${TITLES[tab]} ${etiqueta}`,
+      anchos: [12, 8, 46, 20, 24, 14, 14],
+      encabezado: ['Fecha', 'Hora', 'Descripción', 'Categoría', 'Cuenta', 'Operación', 'Soles'],
+      filas: [
+        ...filas.map((x): Celda[] => [{ fecha: x.date }, x.date.slice(11, 16), x.title, CATEGORIES[x.category].label, connectionName(x.accountId, connections), x.operation, x.amount]),
+        ['Total', null, null, null, null, null, filas.reduce((s, x) => s + x.amount, 0)],
+      ],
+      destacadas: [filas.length],
+    })
+    descargarExcel(`${tab}-${paraArchivo(businessName(business))}-${mesVisto ?? `${rango.desde}-a-${rango.hasta}`}`, excel)
+  }
+  const tablaMeses = porMes.size > 0 && (
+    <div className={styles.porMes}>
+      <TablaMeses
+        columnas={['Entró', 'Salió', 'Te quedó']}
+        filas={[...porMes.entries()]
+          .sort(([x], [y]) => y.localeCompare(x))
+          .map(([mes, lista]) => {
+            const s = totals(lista)
+            return { mes, enCurso: mes === HOY.slice(0, 7), valores: [s.ingresos, s.egresos, s.neto] }
+          })}
+        elegido={mesVisto}
+        onElegir={elegirMes}
+        onDescargar={descargar}
+        sinDatos={(tab === 'ingresos' ? t.ingresos : t.egresos) === 0}
+        boton={mesVisto ? 'Descargar Excel del mes' : 'Descargar Excel del periodo'}
+      />
+    </div>
+  )
 
   const changeTab = (next: Tab) => {
     setOpenCategory('first')
@@ -309,6 +363,7 @@ export function Movements() {
                 ) : (
                   <p className={styles.vacio}>No entró dinero en este periodo.</p>
                 )}
+                {tablaMeses}
                 <SectionHeader title="Por categoría" />
                 {categoryList('income')}
               </>
@@ -326,6 +381,7 @@ export function Movements() {
                 ) : (
                   <p className={styles.vacio}>No salió dinero en este periodo.</p>
                 )}
+                {tablaMeses}
                 <SectionHeader title="Por categoría" />
                 {categoryList('expense')}
               </>
