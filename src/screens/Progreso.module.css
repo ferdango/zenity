@@ -12,7 +12,6 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  container: resumen / inline-size;
   display: grid;
   gap: 10px;
   padding: 20px;
@@ -91,11 +90,12 @@
   color: var(--z-on-hero-muted);
 }
 
+/* Racha y meta: solo ícono y texto, sin caja, para no confundirse con los botones */
 .stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 4px;
+  padding: 6px 0 4px;
 }
 
 .stat {
@@ -103,60 +103,41 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  padding: 10px 12px;
-  border-radius: var(--z-radius-lg);
-  background: var(--z-hero-chip);
+}
+
+.stat > :global(.z-icon) {
+  flex-shrink: 0;
   color: rgb(255 255 255 / 0.55);
 }
 
-.stat[data-activa] {
+.stat[data-activa] > :global(.z-icon) {
   color: var(--z-gold);
 }
 
-.stat > span {
+.stat > span:not(:global(.z-icon)) {
   display: grid;
   min-width: 0;
-  color: var(--z-on-hero);
 }
 
 .stat strong {
   font-size: 1rem;
   line-height: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .stat small {
-  font-size: 0.75rem;
-  line-height: 1rem;
-  color: rgb(255 255 255 / 0.92);
-  text-wrap: balance;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--z-on-hero-muted);
 }
 
-/* Accesos a la tienda de puntos y a las recompensas */
+/* Recompensas y tienda, en una sola fila */
 .accesos {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
-}
-
-/* Lado a lado solo si los dos entran completos (banda de 340 px o más); si no, uno por fila */
-@container resumen (max-width: 339.98px) {
-  .accesos {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* En celulares angostos (banda de menos de 300 px), racha y meta con el ícono arriba */
-@container resumen (max-width: 299.98px) {
-  .stat {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-
-  .stat strong {
-    white-space: nowrap;
-  }
 }
 
 .acceso {
@@ -164,41 +145,33 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-radius: var(--z-radius-full);
-  background: var(--z-on-block);
-  color: var(--z-on-block-ink);
-  font-size: 0.8125rem;
+  background: var(--z-hero-chip);
+  color: var(--z-on-hero);
+  font-size: 0.9375rem;
   font-weight: 500;
+  white-space: nowrap;
+}
+
+.acceso[data-principal] {
+  background: var(--z-gold);
+  color: var(--z-on-gold);
 }
 
 .acceso > :global(.z-icon) {
   flex-shrink: 0;
 }
 
-.accesoTexto {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* Contador de recompensas: no se encoge; si falta espacio, el texto se acorta con «…» */
-.accesoBadge {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: var(--z-radius-full);
-  background: var(--z-chip-red);
-  color: #fff;
-  font-size: 0.6875rem;
-  font-weight: 500;
+@media (max-width: 359.98px) {
+  .acceso {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 0.875rem;
+  }
 }
 
 /* ── Tu semana: lo aprendido y lo que mejoró en los números ───────── */
@@ -464,178 +437,138 @@
   opacity: 0.85;
 }
 
-/* ── Pasos en zigzag ──────────────────────────────────────────────── */
+/* ── Pasos: una línea que baja, con el ícono a la izquierda y el texto al lado ── */
 .pasos {
-  /* Desplazamiento de cada posición del zigzag: menos en celulares angostos */
-  --paso-x: clamp(22px, 8vw, 38px);
-  position: relative;
+  --nodo: 48px;
+  --linea: var(--z-outline-variant);
   display: grid;
-  gap: 36px;
-  justify-items: center;
-  padding-top: 8px;
-}
-
-/* Sendero punteado que une los pasos (verde hasta donde llegaste) */
-.sendero {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.sendero path {
-  fill: none;
-  stroke: var(--z-outline-variant);
-  stroke-width: 7;
-  stroke-linecap: round;
-  stroke-dasharray: 0 15;
-}
-
-.sendero path[data-hecho] {
-  stroke: var(--z-chip-green);
-}
-
-.unidad[data-estado='bloqueada'] .sendero {
-  opacity: 0.6;
+  gap: 8px;
+  list-style: none;
 }
 
 .paso {
-  --x: 0;
   position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  /* Del ancho de su contenido: el desplazamiento del zigzag no saca nada de la pantalla */
-  width: max-content;
-  max-width: 100%;
-  transform: translateX(calc(var(--x) * var(--paso-x)));
-  text-align: center;
 }
 
-/* Espacio para la burbuja «Empieza aquí» sin tapar el paso anterior */
-.paso[data-actual] {
-  margin-top: 24px;
+/* Tramo hasta el paso siguiente: verde hasta donde llegaste */
+.paso:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(12px + var(--nodo) / 2 - 2px);
+  width: 4px;
+  height: calc(100% + 8px);
+  background: var(--linea);
 }
 
-.nodo {
+.paso[data-hecho]::before {
+  --linea: var(--z-bar-green);
+}
+
+.pasoBoton {
   position: relative;
   display: grid;
-  place-items: center;
-  width: 70px;
-  height: 66px;
-  border-radius: 50%;
-  background: var(--u-accent);
-  color: #fff;
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--u-accent) 65%, #000);
-  transition:
-    transform var(--z-dur-short) var(--z-ease-standard),
-    box-shadow var(--z-dur-short) var(--z-ease-standard);
+  grid-template-columns: var(--nodo) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 14px 10px 12px;
+  border-radius: var(--z-radius-xl);
+  text-align: left;
+  color: var(--z-on-surface);
   -webkit-tap-highlight-color: transparent;
 }
 
-.nodo:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--u-accent) 65%, #000);
-}
-
-/* Pendiente en una unidad abierta: blanco con borde del color de la unidad */
-.nodo:not([data-hecho]):not([data-bloqueado]) {
+/* El paso que toca ahora: la única tarjeta del camino */
+.paso[data-actual] .pasoBoton {
+  min-height: 88px;
   background: var(--z-surface);
-  color: var(--u-ink);
-  box-shadow:
-    inset 0 0 0 3px var(--u-accent),
-    0 6px 0 color-mix(in srgb, var(--u-accent) 35%, var(--z-surface-highest));
+  outline: 2px solid var(--u-ink);
+  outline-offset: -2px;
+  box-shadow: var(--z-card-shadow);
 }
 
-.nodo[data-hecho] {
-  background: var(--z-chip-green);
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--z-chip-green) 65%, #000);
+/* Con teclado, el foco se distingue del borde */
+.paso[data-actual] .pasoBoton:focus-visible {
+  outline-offset: 3px;
 }
 
-.nodo[data-bloqueado] {
-  background: var(--z-surface-high);
-  color: var(--z-on-surface-low);
-  box-shadow: 0 6px 0 var(--z-surface-highest);
-}
-
-/* El siguiente paso: anillo que late */
-.nodo[data-actual]::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
+.nodo {
+  display: grid;
+  place-items: center;
+  width: var(--nodo);
+  height: var(--nodo);
   border-radius: 50%;
-  border: 3px solid color-mix(in srgb, var(--u-accent) 45%, transparent);
-  animation: latido 1.8s var(--z-ease-standard) infinite;
-}
-
-@keyframes latido {
-  0%,
-  100% {
-    transform: scale(0.94);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.06);
-    opacity: 0.55;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nodo[data-actual]::after {
-    animation: none;
-  }
-}
-
-.empieza {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  translate: -50% 0;
-  z-index: 1;
-  padding: 6px 12px;
-  border-radius: var(--z-radius-md);
   background: var(--z-surface);
   color: var(--u-ink);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  box-shadow:
-    0 0 0 2px var(--z-divider),
-    0 6px 16px -8px rgb(16 24 40 / 0.35);
+  box-shadow: inset 0 0 0 2px var(--u-ink);
+}
+
+.paso[data-hecho] .nodo {
+  background: var(--z-chip-green);
+  color: #fff;
+  box-shadow: none;
+}
+
+.paso[data-actual] .nodo {
+  background: var(--u-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.paso[data-bloqueado] .nodo {
+  background: var(--z-surface-highest);
+  color: var(--z-on-surface-low);
+  box-shadow: none;
 }
 
 .pasoTexto {
   display: grid;
-  max-width: min(220px, 58vw);
-  padding: 6px 12px 7px;
-  border-radius: var(--z-radius-lg);
-  background: color-mix(in srgb, var(--z-surface) 90%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  box-shadow:
-    0 0 0 1px var(--z-divider),
-    var(--z-card-shadow);
+  gap: 1px;
+  min-width: 0;
 }
 
 .pasoTexto strong {
-  font-size: 0.9375rem;
-  line-height: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.375rem;
   font-weight: 500;
-  color: var(--z-on-surface);
 }
 
-.pasoTexto span {
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 500;
+.pasoNota {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   color: var(--z-on-surface-low);
 }
 
-.unidad[data-estado='bloqueada'] .pasoTexto strong {
+.paso[data-hecho] .pasoNota {
+  color: var(--z-positive);
+}
+
+.paso[data-bloqueado] .pasoTexto strong {
+  color: var(--z-on-surface-low);
+}
+
+.pasoAhora {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--u-ink);
+}
+
+.pasoXp {
+  display: grid;
+  justify-items: end;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--z-gold-text);
+  white-space: nowrap;
+}
+
+.pasoXp small {
+  font-size: 0.75rem;
+  font-weight: 400;
   color: var(--z-on-surface-low);
 }
 

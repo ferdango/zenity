@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { FEATURES } from '../lib/features'
-import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BottomSheet } from '../components/BottomSheet'
 import { BrandPattern } from '../components/BrandPattern'
@@ -21,11 +21,6 @@ import { useApp } from '../state/context'
 import { registrarLeccion } from '../state/demoStore'
 import { useIndicadores, useLecciones, useProgreso, useTuSemana } from '../state/useZen'
 import styles from './Progreso.module.css'
-
-/** Posición en zigzag de cada paso (como el camino de Duolingo). */
-const ZIGZAG = [0, 1, 2, 1, 0, -1, -2, -1]
-/** Alto del nodo (igual que en el CSS): el sendero pasa por su centro. */
-const NODO_ALTO = 66
 
 const ICONO_TAREA: Record<string, string> = {
   conectar: 'link',
@@ -87,7 +82,7 @@ export function Progreso() {
               <Icon name="local_fire_department" size={22} fill />
               <span>
                 <strong>{p.racha} días</strong>
-                <small>{p.rachaHoy ? 'Racha asegurada hoy' : 'Haz una tarea para seguir'}</small>
+                <small>{p.rachaHoy ? 'de racha' : 'Haz una tarea hoy'}</small>
               </span>
             </span>
             <span className={styles.stat} data-activa={p.metaCumplida || undefined}>
@@ -96,23 +91,25 @@ export function Progreso() {
                 <strong>
                   {Math.min(p.xpHoy, p.meta)}/{p.meta} XP
                 </strong>
-                <small>{p.metaCumplida ? 'Meta de hoy cumplida' : 'Meta de hoy'}</small>
+                <small>{p.metaCumplida ? 'Meta cumplida' : 'Meta de hoy'}</small>
               </span>
             </span>
           </div>
+          {/* Una sola fila: lo que ya puede reclamar resalta; si no hay nada, las dos van discretas */}
           <div className={styles.accesos}>
+            <Link
+              to="/recompensas"
+              className={styles.acceso}
+              data-principal={p.porReclamar > 0 || undefined}
+              data-ripple=""
+              aria-label={p.porReclamar ? `Reclamar ${p.porReclamar} recompensa${p.porReclamar === 1 ? '' : 's'}` : 'Recompensas'}
+            >
+              <Icon name="redeem" size={20} />
+              {p.porReclamar > 1 ? `${p.porReclamar} recompensas` : p.porReclamar === 1 ? '1 recompensa' : 'Recompensas'}
+            </Link>
             <Link to="/tienda" className={styles.acceso} data-ripple="" aria-label={`Tienda de puntos: tienes ${p.puntos} XP para canjear`}>
               <Icon name="storefront" size={20} />
-              <span className={styles.accesoTexto}>Tienda · {p.puntos} XP</span>
-            </Link>
-            <Link to="/recompensas" className={styles.acceso} data-ripple="" aria-label={`Recompensas${p.porReclamar ? `: ${p.porReclamar} por reclamar` : ''}`}>
-              <Icon name="redeem" size={20} />
-              <span className={styles.accesoTexto}>Recompensas</span>
-              {p.porReclamar > 0 && (
-                <span className={styles.accesoBadge} aria-hidden>
-                  {p.porReclamar}
-                </span>
-              )}
+              Tienda
             </Link>
           </div>
         </motion.section>
@@ -185,7 +182,6 @@ function UnidadCamino({
 }) {
   const { toast } = useApp()
   const bloqueada = u.estado === 'bloqueada'
-  const [senderoRef, sendero] = useSendero(u.pasos.length)
 
   const abrir = (paso: Paso) => {
     if (bloqueada && !paso.hecho) {
@@ -218,54 +214,40 @@ function UnidadCamino({
         </span>
       </header>
 
-      <ol className={styles.pasos} ref={senderoRef}>
-        {sendero.puntos.length === u.pasos.length && (
-          <svg className={styles.sendero} width={sendero.ancho} height={sendero.alto} aria-hidden>
-            {sendero.puntos.slice(1).map((b, i) => {
-              const a = sendero.puntos[i]
-              const medio = (a.y + b.y) / 2
-              return (
-                <path
-                  key={u.pasos[i].id}
-                  d={`M${a.x} ${a.y} C${a.x} ${medio} ${b.x} ${medio} ${b.x} ${b.y}`}
-                  data-hecho={u.pasos[i].hecho || undefined}
-                />
-              )
-            })}
-          </svg>
-        )}
-        {u.pasos.map((paso, i) => {
+      <ol className={styles.pasos}>
+        {u.pasos.map((paso) => {
           const actual = paso.id === siguienteId
+          const cerrado = bloqueada && !paso.hecho
           return (
-            <li key={paso.id} className={styles.paso} data-actual={actual || undefined} style={{ '--x': ZIGZAG[i % ZIGZAG.length] } as CSSProperties}>
+            <li key={paso.id} className={styles.paso} data-hecho={paso.hecho || undefined} data-actual={actual || undefined} data-bloqueado={cerrado || undefined}>
               <button
                 type="button"
-                className={styles.nodo}
-                data-hecho={paso.hecho || undefined}
-                data-actual={actual || undefined}
-                data-bloqueado={(bloqueada && !paso.hecho) || undefined}
-                data-leccion={paso.tipo === 'leccion' || undefined}
+                className={styles.pasoBoton}
                 onClick={() => abrir(paso)}
-                aria-label={`${paso.titulo}${paso.hecho ? ' (hecho)' : bloqueada ? ' (bloqueado)' : actual ? ' (siguiente paso)' : ''}`}
+                aria-label={`${paso.titulo}${paso.hecho ? ' (hecho)' : cerrado ? ' (bloqueado)' : `${actual ? ' (siguiente paso)' : ''}, +${paso.xp} XP${paso.avance ? ` por cada uno, ${paso.avance.hechos} de ${paso.avance.total}` : ''}`}`}
                 aria-current={actual ? 'step' : undefined}
+                data-ripple=""
               >
-                {actual && (
-                  <motion.span className={styles.empieza} initial={{ y: 6, opacity: 0 }} animate={{ y: [0, -4, 0], opacity: 1 }} transition={{ y: { repeat: Infinity, duration: 1.6, ease: 'easeInOut' }, opacity: { duration: 0.3 } }}>
-                    {paso.tipo === 'leccion' ? 'Lección' : 'Empieza aquí'}
-                  </motion.span>
-                )}
-                <Icon
-                  name={paso.hecho ? 'check' : bloqueada ? 'lock' : paso.tipo === 'leccion' ? 'school' : (ICONO_TAREA[paso.id] ?? 'task_alt')}
-                  size={28}
-                  weight={paso.hecho ? 700 : 500}
-                />
-              </button>
-              <span className={styles.pasoTexto}>
-                <strong>{paso.titulo}</strong>
-                <span>
-                  {paso.hecho ? 'Hecho · ' : paso.avance ? `${paso.avance.hechos} de ${paso.avance.total} · ` : ''}+{paso.xp} XP{paso.avance && !paso.hecho ? ' c/u' : ''}
+                <span className={styles.nodo}>
+                  <Icon
+                    name={paso.hecho ? 'check' : cerrado ? 'lock' : paso.tipo === 'leccion' ? 'school' : (ICONO_TAREA[paso.id] ?? 'task_alt')}
+                    size={24}
+                    weight={paso.hecho ? 700 : 500}
+                  />
                 </span>
-              </span>
+                <span className={styles.pasoTexto}>
+                  {actual && <span className={styles.pasoAhora}>Sigue aquí</span>}
+                  <strong>{paso.titulo}</strong>
+                  {(paso.hecho || paso.avance || paso.tipo === 'leccion') && (
+                    <span className={styles.pasoNota}>{paso.hecho ? 'Hecho' : paso.avance ? `${paso.avance.hechos} de ${paso.avance.total} listos` : 'Lección corta'}</span>
+                  )}
+                </span>
+                {!paso.hecho && !cerrado && (
+                  <span className={styles.pasoXp}>
+                    +{paso.xp} XP{paso.avance && <small>cada uno</small>}
+                  </span>
+                )}
+              </button>
             </li>
           )
         })}
@@ -336,38 +318,6 @@ function DatoNegocio({ indicador: i }: { indicador: Indicador }) {
       )}
     </span>
   )
-}
-
-/**
- * Centro de cada nodo dentro de la lista, para dibujar el sendero punteado entre pasos. Se mide con
- * offsetTop (no le afectan las transformaciones de las transiciones) y se recalcula al cambiar el tamaño.
- */
-function useSendero(pasos: number) {
-  const ref = useRef<HTMLOListElement>(null)
-  const [medida, setMedida] = useState<{ ancho: number; alto: number; puntos: { x: number; y: number }[] }>({ ancho: 0, alto: 0, puntos: [] })
-
-  useLayoutEffect(() => {
-    const ol = ref.current
-    if (!ol) return
-    const medir = () => {
-      const items = Array.from(ol.children).filter((el): el is HTMLLIElement => el instanceof HTMLLIElement)
-      setMedida({
-        ancho: ol.clientWidth,
-        alto: ol.clientHeight,
-        // El zigzag se mueve con translateX (su valor en px sale de la matriz calculada)
-        puntos: items.map((li) => ({
-          x: li.offsetLeft + li.offsetWidth / 2 + new DOMMatrixReadOnly(getComputedStyle(li).transform).m41,
-          y: li.offsetTop + NODO_ALTO / 2,
-        })),
-      })
-    }
-    medir()
-    const ro = new ResizeObserver(medir)
-    ro.observe(ol)
-    return () => ro.disconnect()
-  }, [pasos])
-
-  return [ref, medida] as const
 }
 
 /** Microlección + pregunta de práctica: acertar registra la lección como leída y da su XP. */
