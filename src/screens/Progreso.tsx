@@ -29,7 +29,7 @@ const ICONO_TAREA: Record<string, string> = {
   sueldo: 'savings',
   recordar: 'chat',
   promesa: 'event',
-  planilla: 'groups',
+  negocio: 'storefront',
   caja: 'monitoring',
   sunat: 'account_balance',
   resultados: 'receipt_long',

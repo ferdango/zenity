@@ -74,7 +74,7 @@ export type AnalyticsEvent =
   | 'datos_permiso_restaurado'
   | 'cobro_simulado_deshecho'
   | 'decision_tomada'
-  | 'planilla_confirmada'
+  | 'negocio_confirmado'
   | 'configuracion_omitida'
 
 export function track(event: AnalyticsEvent, properties?: Record<string, string | number | boolean>) {

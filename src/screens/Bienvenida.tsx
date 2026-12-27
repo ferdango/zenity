@@ -9,13 +9,12 @@ import { NoDemoData, Pill, SectionHead } from '../components/zen'
 import styles from '../components/zen/zen.module.css'
 import { CONSENTIMIENTO_DATOS, FUENTES_DATOS, type FuenteDatos } from '../config/legal'
 import { businessName } from '../data/businesses'
-import { ctsSemestral, gratificacion, REGIMEN_LABORAL_LABEL } from '../domain/calendar'
-import type { RegimenLaboral } from '../domain/types'
-import { fmtFecha, fmtSolesCorto } from '../domain/util'
+import { REGIMEN_NOMBRE } from '../domain/taxSimulator'
+import { fmtFecha } from '../domain/util'
 import { fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
 import {
-  confirmarPlanilla,
+  confirmarNegocio,
   inicioCompleto,
   omitirInicio,
   otorgarPermisosDatos,
@@ -25,12 +24,6 @@ import {
   setPermisoDato,
 } from '../state/demoStore'
 import { useZen } from '../state/useZen'
-
-const REGIMENES: { id: RegimenLaboral; detalle: string }[] = [
-  { id: 'MICRO_REMYPE', detalle: 'Sin gratificación ni CTS. Vacaciones de 15 días.' },
-  { id: 'PEQUENA_REMYPE', detalle: 'Media gratificación en julio y diciembre, y media CTS.' },
-  { id: 'GENERAL', detalle: 'Gratificación completa en julio y diciembre, y CTS de un sueldo al año.' },
-]
 
 /** El texto completo de la autorización (borrador para revisión legal). */
 function TextoLegal() {
@@ -77,8 +70,8 @@ function FuenteRow({ id, activo, onChange }: { id: FuenteDatos; activo: boolean;
 }
 
 /**
- * Configuración inicial de un negocio (dos pasos): los permisos para leer sus datos y su planilla
- * (el régimen laboral cambia la gratificación y la CTS de la proyección de caja).
+ * Configuración inicial de un negocio (dos pasos): los permisos para leer sus datos y la
+ * confirmación de los datos del negocio (los de SUNAT y cuántas personas trabajan en él).
  */
 export function Bienvenida() {
   const navigate = useNavigate()
@@ -86,32 +79,24 @@ export function Bienvenida() {
   const { business } = useApp()
   const { a, demo, businessId } = useZen()
   const inicio = demo.inicio[businessId]
-  const [paso, setPaso] = useState<'permisos' | 'planilla'>(params.get('paso') === 'planilla' || inicio?.permisos ? 'planilla' : 'permisos')
+  const [paso, setPaso] = useState<'permisos' | 'negocio'>(params.get('paso') === 'negocio' || inicio?.permisos ? 'negocio' : 'permisos')
   const [fuentes, setFuentes] = useState<Record<FuenteDatos, boolean>>({ BCP: true, SIRE: true, DIGITAL: true })
   const [mejorar, setMejorar] = useState(false)
-  const [regimen, setRegimen] = useState<RegimenLaboral | null>(a?.business.regimenLaboral ?? null)
   const [trabajadores, setTrabajadores] = useState(a?.business.trabajadores ?? 0)
-  const [sueldo, setSueldo] = useState(String(a?.business.sueldoPromedio || ''))
 
   // Un negocio sin datos de la demo, o ya configurado (sin pedir un paso): directo al inicio
   if (!a || (inicioCompleto(demo, businessId) && !params.get('paso'))) return <Navigate to="/inicio" replace />
 
   const faltaObligatoria = FUENTES_DATOS.some((f) => f.obligatoria && !fuentes[f.id])
-  const sueldoNum = Number(sueldo.replace(/[^\d.]/g, '')) || 0
-  const r = regimen ?? 'MICRO_REMYPE'
-  const grati = gratificacion(r, trabajadores, sueldoNum)
-  const cts = ctsSemestral(r, trabajadores, sueldoNum)
-  const volver = params.get('paso') === 'planilla' && inicio?.planilla
+  const volver = params.get('paso') === 'negocio'
 
   const aceptar = () => {
     otorgarPermisosDatos(businessId, FUENTES_DATOS.filter((f) => fuentes[f.id]).map((f) => f.id), mejorar)
-    setPaso('planilla')
+    setPaso('negocio')
     window.scrollTo({ top: 0 })
   }
-  const guardarPlanilla = () => {
-    if (!regimen) return
-    const b = a.business
-    confirmarPlanilla(businessId, { regimenLaboral: regimen, trabajadores, sueldoPromedio: sueldoNum }, regimen !== b.regimenLaboral || trabajadores !== b.trabajadores || sueldoNum !== b.sueldoPromedio)
+  const guardarNegocio = () => {
+    confirmarNegocio(businessId, trabajadores, trabajadores !== a.business.trabajadores)
     if (volver) navigate(-1)
     else navigate('/inicio', { replace: true })
   }
@@ -122,15 +107,15 @@ export function Bienvenida() {
 
   return (
     <div className="z-page">
-      <TopBar title={paso === 'permisos' ? 'Antes de empezar' : 'Tu planilla'} subtitle={businessName(business)} hideBack={!volver} />
+      <TopBar title={paso === 'permisos' ? 'Antes de empezar' : 'Tu negocio'} subtitle={businessName(business)} hideBack={!volver} />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show" key={paso}>
         {!volver && (
           <motion.div variants={fadeUp} className={styles.actions}>
             <Pill tone={paso === 'permisos' ? 'info' : 'alta'} icon={paso === 'permisos' ? 'lock' : 'check'}>
               1 · Tus datos
             </Pill>
-            <Pill tone={paso === 'planilla' ? 'info' : 'neutral'} icon="groups">
-              2 · Tu planilla
+            <Pill tone={paso === 'negocio' ? 'info' : 'neutral'} icon="storefront">
+              2 · Tu negocio
             </Pill>
           </motion.div>
         )}
@@ -181,49 +166,38 @@ export function Bienvenida() {
           <>
             <motion.section className={styles.hero} variants={fadeUp}>
               <span className={styles.heroLabel}>{volver ? 'Ajustes' : 'Paso 2 de 2'}</span>
-              <span className="t-title-l">¿Cómo está inscrita tu planilla?</span>
-              <span className={styles.heroMeta}>Cambia la gratificación de julio y diciembre, y la CTS de mayo y noviembre en tu proyección de caja.</span>
+              <span className="t-title-l">¿Son los datos de tu negocio?</span>
+              <span className={styles.heroMeta}>Con ellos calculo tus impuestos y ordeno tus gastos.</span>
             </motion.section>
-            <motion.div className={styles.list} variants={fadeUp} role="radiogroup" aria-label="Régimen laboral">
-              {REGIMENES.map((x) => (
-                <label key={x.id} className={`${styles.row} ${styles.rowWrap}`} style={{ cursor: 'pointer' }}>
-                  <input type="radio" name="regimen" checked={regimen === x.id} onChange={() => setRegimen(x.id)} style={{ width: 20, height: 20, accentColor: 'var(--z-primary)' }} />
-                  <span className={styles.rowText}>
-                    <span className={styles.rowTitle}>{REGIMEN_LABORAL_LABEL[x.id]}</span>
-                    <span className={styles.rowSub}>{x.detalle}</span>
-                  </span>
-                </label>
-              ))}
-            </motion.div>
-            <motion.div className={styles.grid2} variants={fadeUp}>
-              <div className={styles.field}>
-                Trabajadores en planilla
-                <div className={styles.actions} style={{ alignItems: 'center' }}>
-                  <Button size="sm" variant="tonal" icon="remove" aria-label="Uno menos" onClick={() => setTrabajadores(Math.max(0, trabajadores - 1))} />
-                  <span className="t-title-m" aria-live="polite" style={{ minWidth: 24, textAlign: 'center' }}>
-                    {trabajadores}
-                  </span>
-                  <Button size="sm" variant="tonal" icon="add" aria-label="Uno más" onClick={() => setTrabajadores(trabajadores + 1)} />
+            <motion.div className={styles.card} variants={fadeUp}>
+              <dl className={styles.datosNegocio}>
+                {[
+                  ['Razón social', a.business.razonSocial],
+                  ['RUC', a.business.ruc],
+                  ['Rubro', a.business.rubro],
+                  ['Régimen', REGIMEN_NOMBRE[a.business.regimenTributario]],
+                ].map(([dato, valor]) => (
+                  <div key={dato}>
+                    <dt>{dato}</dt>
+                    <dd>{valor}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>Trabajadores</dt>
+                  <dd className={styles.stepper}>
+                    <Button size="sm" variant="tonal" icon="remove" aria-label="Un trabajador menos" disabled={trabajadores === 0} onClick={() => setTrabajadores(trabajadores - 1)} />
+                    <span aria-live="polite">{trabajadores}</span>
+                    <Button size="sm" variant="tonal" icon="add" aria-label="Un trabajador más" onClick={() => setTrabajadores(trabajadores + 1)} />
+                  </dd>
                 </div>
-              </div>
-              <label className={styles.field}>
-                Sueldo promedio (S/)
-                <input className={styles.input} inputMode="decimal" value={sueldo} disabled={trabajadores === 0} onChange={(e) => setSueldo(e.target.value)} />
-              </label>
+              </dl>
             </motion.div>
-            {regimen && trabajadores > 0 && sueldoNum > 0 && (
-              <motion.p className={styles.banner} variants={fadeUp}>
-                <Icon name="event" size={20} />
-                <span>
-                  Gratificación de diciembre: <strong>{fmtSolesCorto(grati)}</strong>
-                  {grati === 0 && ' (no corresponde)'} · CTS de mayo: <strong>{fmtSolesCorto(cts)}</strong>
-                  {cts === 0 && ' (no corresponde)'}.
-                </span>
-              </motion.p>
-            )}
+            <motion.p className={styles.small} variants={fadeUp} style={{ textAlign: 'center' }}>
+              ¿Algo no coincide? Corrígelo en tu ficha RUC de SUNAT.
+            </motion.p>
             <motion.div variants={fadeUp} style={{ display: 'grid', gap: 8 }}>
-              <Button size="lg" icon="check" disabled={!regimen || (trabajadores > 0 && !sueldoNum)} onClick={guardarPlanilla}>
-                {volver ? 'Guardar' : 'Guardar y ver mi negocio'}
+              <Button size="lg" icon="check" onClick={guardarNegocio}>
+                {volver ? 'Guardar' : 'Sí, ver mi negocio'}
               </Button>
               {!volver && (
                 <Button size="lg" variant="text" onClick={ahoraNo}>
