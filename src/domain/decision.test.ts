@@ -10,6 +10,9 @@ const HOY = '2026-11-18'
 const a = analyze(seedFerreteria(), { corrections: [], rules: [], extraMovements: [], overrides: {} })
 const base = { a, promesas: [], hoy: HOY, cobranzas: porCobrar(a, [], HOY), gastoPersonalMes: 820 }
 
+/** Un pago grande antes de los impuestos deja la caja por debajo del mínimo. */
+const conBache = { ...base, extras: [{ fecha: '2026-12-15', concepto: 'Pago grande de prueba', monto: -3_052, certeza: 'ALTA' as const, fuente: 'RECURRENTE' as const }] }
+
 describe('decisión de la semana', () => {
   test('la semana empieza el lunes', () => {
     assert.equal(lunesDe('2026-11-18'), '2026-11-16') // miércoles
@@ -18,7 +21,7 @@ describe('decisión de la semana', () => {
   })
 
   test('con un bache de caja, decide sobre la caja y cada opción muestra su efecto real', () => {
-    const d = decisionDeLaSemana(base)!
+    const d = decisionDeLaSemana(conBache)!
     assert.equal(d.tipo, 'caja')
     assert.equal(d.id, 'caja@2026-11-16')
     assert.match(d.pregunta, /¿Qué haces\?$/)
@@ -31,7 +34,7 @@ describe('decisión de la semana', () => {
   })
 
   test('cobrar lo vencido sube la caja respecto de esperar', () => {
-    const d = decisionDeLaSemana(base)!
+    const d = decisionDeLaSemana(conBache)!
     const monto = (texto: string) => Number(texto.replace(/[^\d.]/g, ''))
     const cobrar = d.opciones.find((o) => o.id === 'cobrar')!
     const esperar = d.opciones.find((o) => o.id === 'esperar')!

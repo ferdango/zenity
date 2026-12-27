@@ -16,7 +16,6 @@ const BUSINESS: DemoBusiness = {
   nombreComercial: 'Bodega Doña Rosa',
   rubro: 'Bodega',
   regimenTributario: 'NRUS',
-  regimenLaboral: 'MICRO_REMYPE',
   trabajadores: 0,
   sueldoPromedio: 0,
   telefonoWhatsApp: '987123457',

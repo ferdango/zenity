@@ -38,6 +38,14 @@ export const REGIMEN_NOMBRE: Record<RegimenTributario, string> = {
   GENERAL: 'Régimen General',
 }
 
+/** Los cuatro regímenes de SUNAT, del más chico al más grande, con lo que se paga en cada uno. */
+export const REGIMENES_SUNAT: { id: RegimenTributario; resumen: string }[] = [
+  { id: 'NRUS', resumen: `Cuota fija de S/ ${TAX_2026.nrus.categorias[0].cuota} o S/ ${TAX_2026.nrus.categorias[1].cuota} al mes. Solo boletas.` },
+  { id: 'RER', resumen: '1.5% de tus ingresos cada mes. Hasta S/\u00a0525,000 al año.' },
+  { id: 'RMT', resumen: '10% de tu utilidad hasta 15 UIT. Ingresos de hasta 1,700 UIT al año.' },
+  { id: 'GENERAL', resumen: '29.5% de tu utilidad. Sin límite de ingresos.' },
+]
+
 const fmt = (n: number) => `S/ ${n.toLocaleString('es-PE', { maximumFractionDigits: 0 })}`
 
 /** Renta anual del RMT: 10% hasta 15 UIT de renta neta y 29.5% el exceso. */

@@ -1,5 +1,5 @@
 /**
- * Negocio principal de la demo: «Ferretería San Martín» (RMT, pequeña empresa REMYPE, 4 trabajadores).
+ * Negocio principal de la demo: «Ferretería San Martín» (RMT, 4 trabajadores).
  * Agosto a noviembre de 2026; hoy es 18/11/2026. RUCs, nombres y teléfonos ficticios.
  *
  * Los 14 casos obligatorios del brief están marcados con «CASO n».
@@ -17,7 +17,6 @@ const BUSINESS: DemoBusiness = {
   nombreComercial: 'Ferretería San Martín',
   rubro: 'Ferretería',
   regimenTributario: 'RMT',
-  regimenLaboral: 'PEQUENA_REMYPE',
   trabajadores: 4,
   sueldoPromedio: 1400,
   telefonoWhatsApp: '987123456',
@@ -398,7 +397,7 @@ export function seedFerreteria(): BusinessData {
     b.mov(t(fecha, '10:00'), -impuestosDelPeriodo(b.comprobantes, mes, essalud), `PAGO SUNAT NPS 1062 PERIODO ${mes.slice(5)}/2026`, { nombre: 'SUNAT' })
   }
 
-  // Saldo inicial al 01/08: con las ventas de mostrador, deja el saldo de hoy en ~S/ 10.6 mil (y el bache de diciembre)
+  // Saldo inicial al 01/08: con las ventas de mostrador, deja el saldo de hoy en ~S/ 10.6 mil
   return b.build(6580, {
     contactos: {
       [CLIENTES.rimac.ruc]: '987650045',

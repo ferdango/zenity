@@ -1,29 +1,17 @@
-/** F-06 · Proyección de caja: gratificación y CTS por régimen laboral, promesas y la caída de diciembre. */
+/** F-06 · Proyección de caja: planilla, impuestos por régimen y promesas. */
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { seedFerreteria } from '../data/seed/ferreteria.ts'
-import { ctsSemestral, gratificacion, proximoVencimiento, vencimientoSunat } from './calendar.ts'
+import { proximoVencimiento, vencimientoSunat } from './calendar.ts'
 import { proyectarCaja, semanasDeCaja, tramoBajoColchon } from './cashflow.ts'
 import { analyze } from './engine.ts'
-import type { RegimenLaboral } from './types.ts'
+import type { RegimenTributario } from './types.ts'
 
 const data = seedFerreteria()
 const HOY = '2026-11-18'
-const conRegimen = (regimenLaboral: RegimenLaboral) => analyze(data, { corrections: [], rules: [], extraMovements: [], overrides: { regimenLaboral } })
+const a = analyze(data, { corrections: [], rules: [], extraMovements: [] })
 
 describe('calendario peruano', () => {
-  test('gratificación: general 1 sueldo + 9%, pequeña empresa medio sueldo + 9%, microempresa 0', () => {
-    assert.equal(gratificacion('GENERAL', 4, 1400), 6104)
-    assert.equal(gratificacion('PEQUENA_REMYPE', 4, 1400), 3052)
-    assert.equal(gratificacion('MICRO_REMYPE', 4, 1400), 0)
-  })
-
-  test('CTS por semestre: general medio sueldo, pequeña empresa un cuarto, microempresa 0', () => {
-    assert.equal(ctsSemestral('GENERAL', 4, 1400), 2800)
-    assert.equal(ctsSemestral('PEQUENA_REMYPE', 4, 1400), 1400)
-    assert.equal(ctsSemestral('MICRO_REMYPE', 4, 1400), 0)
-  })
-
   test('vencimiento SUNAT según el último dígito del RUC (cronograma mock)', () => {
     assert.equal(vencimientoSunat('2026-11', '20605125990'), '2026-12-16')
     assert.deepEqual(proximoVencimiento('20605125990', HOY), { periodo: '2026-11', fecha: '2026-12-16', dias: 28 })
@@ -31,34 +19,24 @@ describe('calendario peruano', () => {
 })
 
 describe('proyección de caja', () => {
-  for (const [regimen, grati] of [['PEQUENA_REMYPE', 3052], ['GENERAL', 6104], ['MICRO_REMYPE', 0]] as const) {
-    test(`${regimen}: la gratificación de diciembre es ${grati}`, () => {
-      const r = proyectarCaja(conRegimen(regimen), [], HOY, 60)
-      const ev = r.eventos.find((e) => e.fuente === 'GRATIFICACION')
-      if (grati === 0) assert.equal(ev, undefined)
-      else {
-        assert.equal(ev?.fecha, '2026-12-15')
-        assert.equal(ev?.monto, -grati)
-        assert.equal(ev?.certeza, 'ALTA')
-      }
-    })
-  }
-
-  test('la CTS de noviembre entra si la proyección empieza antes del 15', () => {
-    const r = proyectarCaja(conRegimen('GENERAL'), [], '2026-11-01', 30)
-    assert.equal(r.eventos.find((e) => e.fuente === 'CTS')?.monto, -2800)
+  test('los pagos del equipo son solo los sueldos de fin de mes', () => {
+    const r = proyectarCaja(a, [], HOY, 60)
+    const planilla = r.eventos.filter((e) => e.fuente === 'PLANILLA')
+    assert.deepEqual(planilla.map((e) => [e.fecha, e.monto]), [['2026-11-30', -5600], ['2026-12-31', -5600]])
+    assert.ok(!r.eventos.some((e) => /gratificaci|CTS/i.test(e.concepto)))
   })
 
-  test('con el seed, diciembre muestra la caída por la gratificación y los impuestos (alerta)', () => {
-    const r = proyectarCaja(conRegimen('PEQUENA_REMYPE'), [], HOY, 60)
-    assert.ok(r.eventos.some((e) => e.fuente === 'IMPUESTOS' && e.fecha.startsWith('2026-12')))
-    assert.ok(r.alerta, 'debe haber alerta')
-    assert.ok(r.alerta!.fecha.startsWith('2026-12'))
-    assert.deepEqual(r.alerta!.motivos, ['la gratificación', 'el IGV'])
+  test('el régimen elegido cambia los impuestos que se proyectan', () => {
+    const total = (regimenTributario: RegimenTributario) => {
+      const x = analyze(data, { corrections: [], rules: [], extraMovements: [], overrides: { regimenTributario } })
+      return -proyectarCaja(x, [], HOY, 60).eventos.find((e) => e.fuente === 'IMPUESTOS')!.monto
+    }
+    assert.ok(total('NRUS') < total('RMT'))
+    assert.ok(total('RMT') < total('RER'))
+    assert.equal(total('RER'), total('GENERAL')) // los dos adelantan 1.5% al mes
   })
 
   test('una promesa de pago aparece como evento MEDIA y reduce la caída de diciembre', () => {
-    const a = conRegimen('PEQUENA_REMYPE')
     const sin = proyectarCaja(a, [], HOY, 60)
     const factura = data.comprobantes.find((c) => c.total === 2950)!
     const con = proyectarCaja(a, [{ comprobanteId: factura.id, fecha: '2026-12-04', monto: 2950, registradaEn: HOY }], HOY, 60)
@@ -70,7 +48,7 @@ describe('proyección de caja', () => {
   })
 
   test('cada evento tiene fuente y certeza', () => {
-    for (const e of proyectarCaja(conRegimen('PEQUENA_REMYPE'), [], HOY, 90).eventos) {
+    for (const e of proyectarCaja(a, [], HOY, 90).eventos) {
       assert.ok(e.fuente && e.certeza && e.concepto)
     }
   })
@@ -102,7 +80,7 @@ describe('caja por semanas (gráfico de barras)', () => {
   })
 
   test('con el seed, 60 días son 9 semanas', () => {
-    assert.equal(semanasDeCaja(proyectarCaja(conRegimen('PEQUENA_REMYPE'), [], HOY, 60).serie).length, 9)
+    assert.equal(semanasDeCaja(proyectarCaja(a, [], HOY, 60).serie).length, 9)
   })
 })
 

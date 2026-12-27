@@ -42,10 +42,10 @@ export const QUIZ: Partial<Record<LessonId, Pregunta>> = {
     explicacion: 'Mientras no te paga, tú igual cubres proveedores, sueldos e impuestos: le estás prestando tu plata.',
   },
   L08: {
-    pregunta: '¿En qué meses se paga la gratificación?',
-    opciones: ['En julio y diciembre', 'Todos los meses', 'En mayo y noviembre'],
-    correcta: 0,
-    explicacion: 'La gratificación se paga en julio y diciembre. En mayo y noviembre se deposita la CTS.',
+    pregunta: '¿Cómo te preparas para un pago grande?',
+    opciones: ['Con lo que venda ese día', 'Separando un poco cada semana', 'Con un préstamo'],
+    correcta: 1,
+    explicacion: 'Los sueldos y los impuestos tienen fecha fija: si separas un poco cada semana, llegas con la plata lista.',
   },
   L01: {
     pregunta: 'Te pagaron por Yape una venta pequeña. ¿Necesita boleta?',
@@ -102,9 +102,9 @@ const CON_TUS_NUMEROS: Partial<Record<LessonId, (c: LessonContext) => Pregunta |
   L08: (c) =>
     c.caja
       ? {
-          pregunta: `En diciembre pagas ${c.caja.grati} de gratificación. ¿Cómo te preparas?`,
+          pregunta: `El ${c.caja.fecha} pagas ${c.caja.impuestos} a SUNAT. ¿Cómo te preparas?`,
           opciones: [
-            'Lo pago con las ventas de diciembre',
+            'Lo pago con las ventas de ese día',
             `Separo ${c.caja.porSemana} cada semana desde hoy`,
             'Pido un préstamo ese día',
           ],

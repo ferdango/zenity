@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { Icon } from '../components/Icon'
@@ -9,7 +10,8 @@ import { NoDemoData, Pill, SectionHead } from '../components/zen'
 import styles from '../components/zen/zen.module.css'
 import { CONSENTIMIENTO_DATOS, FUENTES_DATOS, type FuenteDatos } from '../config/legal'
 import { businessName } from '../data/businesses'
-import { REGIMEN_NOMBRE } from '../domain/taxSimulator'
+import { REGIMEN_NOMBRE, REGIMENES_SUNAT } from '../domain/taxSimulator'
+import type { RegimenTributario } from '../domain/types'
 import { fmtFecha } from '../domain/util'
 import { fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
@@ -82,6 +84,8 @@ export function Bienvenida() {
   const [paso, setPaso] = useState<'permisos' | 'negocio'>(params.get('paso') === 'negocio' || inicio?.permisos ? 'negocio' : 'permisos')
   const [fuentes, setFuentes] = useState<Record<FuenteDatos, boolean>>({ BCP: true, SIRE: true, DIGITAL: true })
   const [mejorar, setMejorar] = useState(false)
+  const [regimen, setRegimen] = useState<RegimenTributario>(a?.business.regimenTributario ?? 'RMT')
+  const [eligiendo, setEligiendo] = useState(false)
   const [trabajadores, setTrabajadores] = useState(a?.business.trabajadores ?? 0)
 
   // Un negocio sin datos de la demo, o ya configurado (sin pedir un paso): directo al inicio
@@ -96,7 +100,7 @@ export function Bienvenida() {
     window.scrollTo({ top: 0 })
   }
   const guardarNegocio = () => {
-    confirmarNegocio(businessId, trabajadores, trabajadores !== a.business.trabajadores)
+    confirmarNegocio(businessId, { regimenTributario: regimen, trabajadores }, regimen !== a.business.regimenTributario || trabajadores !== a.business.trabajadores)
     if (volver) navigate(-1)
     else navigate('/inicio', { replace: true })
   }
@@ -175,13 +179,21 @@ export function Bienvenida() {
                   ['Razón social', a.business.razonSocial],
                   ['RUC', a.business.ruc],
                   ['Rubro', a.business.rubro],
-                  ['Régimen', REGIMEN_NOMBRE[a.business.regimenTributario]],
                 ].map(([dato, valor]) => (
                   <div key={dato}>
                     <dt>{dato}</dt>
                     <dd>{valor}</dd>
                   </div>
                 ))}
+                <div>
+                  <dt>Régimen</dt>
+                  <dd>
+                    <button type="button" className={styles.elegir} aria-haspopup="dialog" aria-label={`Régimen: ${REGIMEN_NOMBRE[regimen]}. Cambiar`} onClick={() => setEligiendo(true)}>
+                      {REGIMEN_NOMBRE[regimen]}
+                      <Icon name="expand_more" size={20} />
+                    </button>
+                  </dd>
+                </div>
                 <div>
                   <dt>Trabajadores</dt>
                   <dd className={styles.stepper}>
@@ -192,9 +204,38 @@ export function Bienvenida() {
                 </div>
               </dl>
             </motion.div>
+            {regimen === 'NRUS' && a.business.ruc.startsWith('20') && (
+              <p className={styles.bannerWarn} role="status">
+                <Icon name="info" size={20} />
+                <span>El Nuevo RUS es solo para personas naturales y tu RUC empieza con 20. Confírmalo con tu contador.</span>
+              </p>
+            )}
             <motion.p className={styles.small} variants={fadeUp} style={{ textAlign: 'center' }}>
-              ¿Algo no coincide? Corrígelo en tu ficha RUC de SUNAT.
+              ¿Otro dato no coincide? Corrígelo en SUNAT.
             </motion.p>
+            <BottomSheet open={eligiendo} onClose={() => setEligiendo(false)} title="¿Cuál es tu régimen?">
+              <div className={styles.list} role="radiogroup" aria-label="Régimen tributario" style={{ paddingBottom: 16 }}>
+                {REGIMENES_SUNAT.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={regimen === x.id}
+                    className={`${styles.row} ${styles.rowWrap} ${styles.opcionRegimen}`}
+                    onClick={() => {
+                      setRegimen(x.id)
+                      setEligiendo(false)
+                    }}
+                  >
+                    <Icon name={regimen === x.id ? 'check_circle' : 'radio_button_unchecked'} size={24} fill={regimen === x.id} />
+                    <span className={styles.rowText}>
+                      <span className={styles.rowTitle}>{REGIMEN_NOMBRE[x.id]}</span>
+                      <span className={styles.rowSub}>{x.resumen}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </BottomSheet>
             <motion.div variants={fadeUp} style={{ display: 'grid', gap: 8 }}>
               <Button size="lg" icon="check" onClick={guardarNegocio}>
                 {volver ? 'Guardar' : 'Sí, ver mi negocio'}

@@ -135,7 +135,7 @@ export function decisionDeLaSemana(e: EntradaDecision): Decision | null {
         efecto: `${efectoDe(caja)} el ${fmtDiaMes(caja.minimo.fecha)}`,
         efectoBueno: false,
         mejor: false,
-        porque: `Si no haces nada, ${textoAlerta(alerta).charAt(0).toLowerCase()}${textoAlerta(alerta).slice(1)} Con poca caja te arriesgas a atrasarte con la planilla o la gratificación.`,
+        porque: `Si no haces nada, ${textoAlerta(alerta).charAt(0).toLowerCase()}${textoAlerta(alerta).slice(1)} Con poca caja te arriesgas a atrasarte con los sueldos o los impuestos.`,
       },
     ]
     return {

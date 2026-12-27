@@ -21,12 +21,13 @@ describe('microlecciones', () => {
   })
 
   test('con el seed se disparan las lecciones de lo que ya pasó', () => {
-    for (const id of ['L01', 'L02', 'L03', 'L04', 'L07', 'L08'] as const) assert.ok(estado.activas.includes(id), id)
+    for (const id of ['L01', 'L02', 'L03', 'L04', 'L07'] as const) assert.ok(estado.activas.includes(id), id)
     assert.ok(!estado.activas.includes('L10'))
+    assert.ok(!estado.activas.includes('L08')) // la caja de la demo no baja de su mínimo
   })
 
   test('«¿Cómo te afecta?» usa el número real del negocio', () => {
     assert.match(contenido('L03', estado.context).comoTeAfecta, /S\/\s240/)
-    assert.match(contenido('L08', estado.context).comoTeAfecta, /S\/\s3,052/)
+    assert.match(contenido('L08', estado.context).comoTeAfecta, /S\/\s3,049/)
   })
 })

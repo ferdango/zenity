@@ -75,8 +75,6 @@ function grupoDe(e: CashEvent): GrupoCaja {
     case 'POR_PAGAR':
       return 'mercaderia'
     case 'PLANILLA':
-    case 'GRATIFICACION':
-    case 'CTS':
       return 'equipo'
     case 'IMPUESTOS':
       return 'sunat'

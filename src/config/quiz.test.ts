@@ -12,7 +12,7 @@ const ctx: LessonContext = {
   retencion: null,
   personalMes: { monto: 'S/ 850', count: 4 },
   vencida: { cliente: 'Multiservicios Rímac E.I.R.L.', monto: 'S/ 2,950', dias: 45, costo: 'S/ 110.63' },
-  caja: { grati: 'S/ 4,800', porSemana: 'S/ 1,200', fecha: '15/12' },
+  caja: { impuestos: 'S/ 4,800', porSemana: 'S/ 1,200', fecha: '15/12' },
   limite: null,
   revisados: 0,
   conciliado: '62%',

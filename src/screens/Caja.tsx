@@ -9,10 +9,8 @@ import propios from '../components/zen/Caja.module.css'
 import { CajaPorMes } from '../components/zen/CajaPorMes'
 import { LessonCard, Money, NoDemoData, SectionHead } from '../components/zen'
 import styles from '../components/zen/zen.module.css'
-import { REGIMEN_LABORAL_LABEL } from '../domain/calendar'
 import { diasHastaFinDeMes, type GrupoCaja, mesesDeCaja, resumenProyeccion, seCuenta } from '../domain/cajaMeses'
 import { tramoBajoColchon } from '../domain/cashflow'
-import type { RegimenLaboral } from '../domain/types'
 import { addDays, diffDays, fmtDiaTexto, fmtSolesCorto } from '../domain/util'
 import { HOY } from '../config/demo'
 import { track } from '../lib/analytics'
@@ -31,7 +29,7 @@ const GRUPO: Record<GrupoCaja, { label: string; detalle: string; icon: string }>
   cobros: { label: 'Facturas por cobrar', detalle: 'Las que aún no vencen', icon: 'receipt_long' },
   efectivo: { label: 'Efectivo por depositar', detalle: 'De tus cierres de caja', icon: 'payments' },
   mercaderia: { label: 'Mercadería', detalle: 'Compras y proveedores', icon: 'inventory_2' },
-  equipo: { label: 'Tu equipo', detalle: 'Sueldos, gratificación y CTS', icon: 'groups' },
+  equipo: { label: 'Tu equipo', detalle: 'Sueldos de fin de mes', icon: 'groups' },
   fijos: { label: 'Pagos fijos', detalle: 'Los que se repiten cada mes', icon: 'event_repeat' },
   sunat: { label: 'SUNAT', detalle: 'Impuestos y EsSalud', icon: 'account_balance' },
 }
@@ -124,7 +122,7 @@ export function Caja() {
                 </strong>
                 <span>
                   El {fmtDiaTexto(alerta.fecha)} bajaría a {f(alerta.saldo)}
-                  {alerta.motivos.length ? ` por ${alerta.motivos.join(' y ')}` : ''}.
+                  {alerta.motivos.length ? ` por ${alerta.motivos.join(' y ')}`.replace(/\.$/, '') : ''}.
                   {/* Si más adelante baja todavía más, también se dice */}
                   {caja.minimo.base < alerta.saldo - 1 && ` Lo más bajo: ${f(caja.minimo.base)} el ${fmtDiaTexto(caja.minimo.fecha)}.`}
                 </span>
@@ -242,21 +240,6 @@ export function Caja() {
       <BottomSheet open={ajustes} onClose={() => setAjustes(false)} title="Ajustes de caja">
         <div style={{ display: 'grid', gap: 14, padding: '0 0 16px' }}>
           <label className={styles.field}>
-            Régimen laboral (cambia la gratificación y la CTS)
-            <select
-              className={styles.select}
-              style={{ height: 44 }}
-              value={a.business.regimenLaboral}
-              onChange={(e) => setOverride(a.business.id, { regimenLaboral: e.target.value as RegimenLaboral })}
-            >
-              {(Object.keys(REGIMEN_LABORAL_LABEL) as RegimenLaboral[]).map((r) => (
-                <option key={r} value={r}>
-                  {REGIMEN_LABORAL_LABEL[r]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.field}>
             Colchón mínimo de caja (S/)
             <input className={styles.input} inputMode="decimal" value={colchon} onChange={(e) => setColchon(e.target.value)} />
           </label>
@@ -272,8 +255,8 @@ export function Caja() {
           >
             Guardar
           </Button>
-          <Button size="lg" variant="text" onClick={() => { setOverride(a.business.id, { colchonCaja: undefined, regimenLaboral: undefined }); setAjustes(false) }}>
-            Volver a los valores de ejemplo
+          <Button size="lg" variant="text" onClick={() => { setOverride(a.business.id, { colchonCaja: undefined }); setAjustes(false) }}>
+            Volver al valor por defecto
           </Button>
         </div>
       </BottomSheet>

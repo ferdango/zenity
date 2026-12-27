@@ -4,7 +4,6 @@
  */
 
 export type RegimenTributario = 'NRUS' | 'RER' | 'RMT' | 'GENERAL'
-export type RegimenLaboral = 'MICRO_REMYPE' | 'PEQUENA_REMYPE' | 'GENERAL'
 
 export interface DemoBusiness {
   id: string
@@ -13,7 +12,6 @@ export interface DemoBusiness {
   nombreComercial: string
   rubro: string
   regimenTributario: RegimenTributario
-  regimenLaboral: RegimenLaboral
   trabajadores: number
   /** S/ */
   sueldoPromedio: number
@@ -241,8 +239,6 @@ export type FuenteCaja =
   | 'RECURRENTE'
   | 'PLANILLA'
   | 'IMPUESTOS'
-  | 'GRATIFICACION'
-  | 'CTS'
   | 'EFECTIVO'
 
 export interface CashEvent {

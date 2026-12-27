@@ -226,7 +226,7 @@ export function camino(a: Analysis, e: EntradaProgreso, conexiones: number): Uni
       pasos: [
         { id: 'negocio', tipo: 'tarea', titulo: 'Confirma los datos de tu negocio', detalle: 'Rubro, régimen y trabajadores', hecho: !!e.inicio[id]?.negocio, xp: XP.negocio, to: '/bienvenida?paso=negocio' },
         { id: 'caja', tipo: 'tarea', titulo: 'Mira tu caja de los próximos meses', detalle: 'Lo que viene a 30, 60 y 90 días', hecho: `${id}:caja` in e.hitos, xp: XP.hito, to: '/caja' },
-        leccion('L08', 'Provisiona la gratificación', 'Separa un poco cada semana'),
+        leccion('L08', 'Separa para tus pagos grandes', 'Un poco cada semana'),
       ],
     },
     {

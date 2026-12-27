@@ -12,7 +12,7 @@ export interface LessonContext {
   retencion: { monto: string; cliente: string } | null
   personalMes: { monto: string; count: number }
   vencida: { cliente: string; monto: string; dias: number; costo: string } | null
-  caja: { grati: string; porSemana: string; fecha: string } | null
+  caja: { impuestos: string; porSemana: string; fecha: string } | null
   limite: { pct: string; tope: string; regimen: string } | null
   revisados: number
   conciliado: string
@@ -85,13 +85,13 @@ export const LESSONS: Record<LessonId, Builder> = {
     accion: { label: 'Ver quién te debe', to: '/cobrar' },
   }),
   L08: (c) => ({
-    titulo: 'Provisiona la gratificación desde hoy',
+    titulo: 'Separa desde hoy para tus pagos grandes',
     disparador: 'Cuando tu caja proyectada baja del colchón',
     cuerpo:
-      'En julio y diciembre pagas gratificación, y en mayo y noviembre depositas la CTS. Son pagos grandes y seguros: si separas un poco cada semana, no te agarran desprevenido.',
+      'Los sueldos y los impuestos llegan todos los meses y en fechas fijas. Son pagos grandes y seguros: si separas un poco cada semana, no te agarran desprevenido.',
     comoTeAfecta: c.caja
-      ? `La gratificación de diciembre es ${c.caja.grati}. Si separas ${c.caja.porSemana} cada semana desde hoy, la tendrás lista para el ${c.caja.fecha}.`
-      : 'Tu caja no baja del colchón en los próximos meses.',
+      ? `Tu próximo pago a SUNAT es de ${c.caja.impuestos}. Si separas ${c.caja.porSemana} cada semana desde hoy, lo tendrás listo para el ${c.caja.fecha}.`
+      : 'No tienes pagos a SUNAT en los próximos meses.',
     accion: { label: 'Ver mi caja', to: '/caja' },
   }),
   L09: (c) => ({
