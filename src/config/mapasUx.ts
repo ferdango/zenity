@@ -195,7 +195,7 @@ export const EMPATIA: Record<CuadranteEmpatia, { titulo: string; items: string[]
 
 export const DOLORES = [
   'No sabe si gana o pierde hasta que el contador le dice.',
-  'La caja baja sin aviso: el 20/12 llega a S/ 6,437.',
+  'La caja baja sin aviso cuando se juntan varios pagos.',
   'Le deben S/ 9,300 y le incomoda cobrar.',
   'Mezcla los gastos de la casa con los del negocio.',
 ]
@@ -276,9 +276,9 @@ export const AFINIDAD: GrupoAfinidad[] = [
     id: 'diciembre',
     titulo: 'Diciembre asusta',
     notas: [
-      { texto: 'El 20/12 la caja baja a S/ 6,437, bajo su colchón de S/ 7,659.', fuente: 'demo' },
-      { texto: 'Gratificación de diciembre: S/ 3,052 con 4 trabajadores.', fuente: 'demo' },
-      { texto: 'Los picos peruanos: gratificación, IGV, CTS y planilla.', fuente: 'brief' },
+      { texto: 'En 60 días la caja no baja de S/ 10,656; su colchón es S/ 10,642.', fuente: 'demo' },
+      { texto: 'Planilla de fin de mes: S/ 5,600 con 4 trabajadores.', fuente: 'demo' },
+      { texto: 'Los picos peruanos: IGV y planilla.', fuente: 'brief' },
     ],
     pregunta: '¿Cómo podríamos avisarle con semanas de anticipación y decirle qué hacer?',
     enZenity: 'Caja 30/60/90 y la decisión de la semana',
@@ -502,7 +502,7 @@ export const JOURNEY: EtapaJourney[] = [
   {
     id: 'decide',
     titulo: 'Decide en la semana',
-    hace: 'Ve «El 20/12 tu caja baja a S/ 6,437» y elige cobrar lo vencido.',
+    hace: 'Ve cuánto baja su caja en los próximos 60 días y elige cobrar lo vencido.',
     piensa: '«¿Me va a alcanzar para la gratificación?»',
     emocion: -1.6,
     emocionTexto: 'Asustada, luego en control',
@@ -588,7 +588,7 @@ export const BLUEPRINT: PasoBlueprint[] = [
       evidencia: 'Barras por mes (lo que ya entró y lo estimado) y el aviso «Queda justa desde el…»',
       cliente: 'Revisa el bache y elige una opción de la decisión de la semana',
       frontstage: 'Caja 30/60/90 y Decisión de la semana',
-      backstage: 'Proyecta ventas, pagos recurrentes, gratificación, CTS e impuestos y simula cada opción',
+      backstage: 'Proyecta ventas, pagos recurrentes, planilla e impuestos y simula cada opción',
       soporte: 'Parámetros 2026: UIT, IGV y regímenes laborales',
     },
     falla: 'Error de la proyección a 7 días',
@@ -632,7 +632,7 @@ export interface ActorEcosistema {
 }
 
 export const ECOSISTEMA: ActorEcosistema[] = [
-  { id: 'trabajadores', nombre: 'Trabajadores (4)', corto: 'Equipo', anillo: 1, flujo: 'dinero', relacion: 'Les paga sueldo, gratificación y CTS de pequeña empresa.', zenity: 'Proyecta la planilla y la gratificación de S/ 3,052 en la caja.' },
+  { id: 'trabajadores', nombre: 'Trabajadores (4)', corto: 'Equipo', anillo: 1, flujo: 'dinero', relacion: 'Les paga sueldo, gratificación y CTS de pequeña empresa.', zenity: 'Proyecta la planilla en la caja.' },
   { id: 'clientes', nombre: 'Clientes que le deben', corto: 'Clientes', anillo: 1, flujo: 'dinero', relacion: 'Le compran al contado y al crédito; hoy le deben S/ 9,300.', zenity: 'Ordena la deuda por atraso y arma el recordatorio por WhatsApp.' },
   { id: 'proveedores', nombre: 'Proveedores', corto: 'Proveedores', anillo: 1, flujo: 'dinero', relacion: 'Le venden mercadería; algunos le cobran todos los meses.', zenity: 'Detecta los pagos recurrentes y los suma a la proyección.' },
   { id: 'contador', nombre: 'Contador', corto: 'Contador', anillo: 1, flujo: 'info', relacion: 'Lleva sus libros y declara; recibe fotos y extractos a fin de mes.', zenity: 'Le pasa el estado de resultados en CSV y los movimientos ordenados.' },

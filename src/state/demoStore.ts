@@ -21,7 +21,7 @@ import type {
   LessonEvent,
   LessonId,
   PromesaPago,
-  RegimenLaboral,
+  RegimenTributario,
   Rule,
 } from '../domain/types'
 import { diffDays } from '../domain/util'
@@ -49,7 +49,7 @@ export interface InicioNegocio {
   omitido?: string
 }
 
-export type Overrides = { colchonCaja?: number; regimenLaboral?: RegimenLaboral; trabajadores?: number }
+export type Overrides = { colchonCaja?: number; regimenTributario?: RegimenTributario; trabajadores?: number }
 
 /** Extracto que subió el dueño (solo conteos). */
 export interface Importacion {
@@ -146,10 +146,10 @@ function initial(): DemoState {
 /** El punto de partida de la demo (sin nada de lo que hizo el dueño): sirve para comparar «antes y ahora». */
 export const ESTADO_INICIAL: DemoState = initial()
 
-/** La configuración ya no pide la planilla: quien la confirmó antes tiene su negocio confirmado, y el sueldo promedio que escribió deja de usarse. */
+/** La configuración ya no pide la planilla: quien la confirmó antes tiene su negocio confirmado, y el sueldo promedio y el régimen laboral que eligió dejan de usarse. */
 function migrar(stored: Partial<DemoState>): Pick<DemoState, 'inicio' | 'overrides'> {
   const inicio = Object.entries((stored.inicio ?? {}) as Record<string, InicioNegocio & { planilla?: string }>).map(([id, { planilla, ...i }]) => [id, planilla ? { ...i, negocio: i.negocio ?? planilla } : i])
-  const overrides = Object.entries((stored.overrides ?? {}) as Record<string, Overrides & { sueldoPromedio?: number }>).map(([id, o]) => [id, { ...o, sueldoPromedio: undefined }])
+  const overrides = Object.entries((stored.overrides ?? {}) as Record<string, Overrides>).map(([id, { colchonCaja, regimenTributario, trabajadores }]) => [id, { colchonCaja, regimenTributario, trabajadores }])
   return { inicio: Object.fromEntries(inicio), overrides: Object.fromEntries(overrides) }
 }
 
@@ -455,14 +455,14 @@ export function setMejorarZenity(businessId: string, mejorarZenity: boolean) {
   })
 }
 
-/** Confirma los datos del negocio y cuántas personas trabajan en él. */
-export function confirmarNegocio(businessId: string, trabajadores: number, cambio: boolean) {
+/** Confirma los datos del negocio: su régimen tributario y cuántas personas trabajan en él. */
+export function confirmarNegocio(businessId: string, datos: Required<Pick<Overrides, 'regimenTributario' | 'trabajadores'>>, cambio: boolean) {
   setDemoState((s) => ({
     ...s,
-    overrides: { ...s.overrides, [businessId]: { ...s.overrides[businessId], trabajadores } },
+    overrides: { ...s.overrides, [businessId]: { ...s.overrides[businessId], ...datos } },
     inicio: { ...s.inicio, [businessId]: { ...s.inicio[businessId], negocio: AHORA } },
   }))
-  track('negocio_confirmado', { trabajadores, cambio })
+  track('negocio_confirmado', { regimen: datos.regimenTributario, trabajadores: datos.trabajadores, cambio })
 }
 
 export function omitirInicio(businessId: string) {

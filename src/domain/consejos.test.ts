@@ -51,8 +51,9 @@ describe('consejos', () => {
     }
   })
 
-  test('van ordenados por prioridad y el bache de caja de la demo es un aviso', () => {
-    const lista = consejos(base)
+  test('van ordenados por prioridad y un bache de caja es un aviso', () => {
+    const pago = { fecha: '2026-12-15', concepto: 'Pago grande de prueba', monto: -3_052, certeza: 'ALTA' as const, fuente: 'RECURRENTE' as const }
+    const lista = consejos({ ...base, caja: proyectarCaja(a, [], HOY, 60, [pago]) })
     for (let i = 1; i < lista.length; i++) assert.ok(lista[i - 1].prioridad >= lista[i].prioridad)
     const caja = lista.find((c) => c.tema === 'caja')!
     assert.equal(caja.id, 'caja')

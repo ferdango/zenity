@@ -697,6 +697,36 @@ textarea.input {
   color: var(--z-on-surface-variant);
 }
 
+/* Valor que se puede cambiar dentro de la ficha */
+.elegir {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 10px 6px 14px;
+  border-radius: var(--z-radius-lg);
+  background: var(--z-surface-high);
+  font: inherit;
+  text-align: right;
+}
+
+.elegir > :global(.z-icon) {
+  flex: none;
+}
+
+.opcionRegimen {
+  border: 1px solid var(--z-card-border);
+}
+
+.opcionRegimen[aria-checked='true'] {
+  border-color: var(--z-primary);
+  color: var(--z-primary);
+}
+
+.opcionRegimen[aria-checked='true'] .rowTitle {
+  color: var(--z-on-surface);
+}
+
 /* Ficha de datos: nombre a la izquierda, valor a la derecha */
 .datosNegocio {
   display: grid;

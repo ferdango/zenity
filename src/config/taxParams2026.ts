@@ -1,7 +1,7 @@
 /**
  * Parámetros tributarios y laborales 2026 (sección 7 del brief).
  * Valores referenciales: validar con un contador antes de mostrarlos a clientes reales.
- * Fuentes: modelo.pe (regímenes 2026), SUNAT (detracciones y retenciones), MTPE (REMYPE).
+ * Fuentes: modelo.pe (regímenes 2026), SUNAT (detracciones y retenciones).
  */
 export const TAX_2026 = {
   uit: 5500,
@@ -30,19 +30,6 @@ export const TAX_2026 = {
   detraccion: { tasaServicios: 0.12, montoMinimo: 700, banco: 'Banco de la Nación' },
   retencionIgv: 0.03,
   essalud: 0.09,
-  gratificacion: {
-    meses: [7, 12],
-    diaPago: 15,
-    /** Fracción de un sueldo por trabajador (más 9% de bonificación extraordinaria) */
-    fraccion: { GENERAL: 1, PEQUENA_REMYPE: 0.5, MICRO_REMYPE: 0 },
-    bonificacion: 0.09,
-  },
-  cts: {
-    meses: [5, 11],
-    diaPago: 15,
-    /** Fracción de un sueldo por semestre */
-    fraccionSemestre: { GENERAL: 0.5, PEQUENA_REMYPE: 0.25, MICRO_REMYPE: 0 },
-  },
 } as const
 
 /**

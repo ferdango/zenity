@@ -1,10 +1,10 @@
 /**
- * F-06 · Proyección de caja 30/60/90 días, con los picos peruanos (gratificación, CTS, impuestos).
+ * F-06 · Proyección de caja 30/60/90 días, con los pagos grandes (planilla, impuestos).
  * Escenario base: certeza ALTA y MEDIA (las cobranzas vencidas, BAJA, no cuentan salvo promesa).
  * Escenario pesimista: ventas promedio − 1 desviación estándar y sin promesas.
  */
 import { TAX_2026 } from '../config/taxParams2026.ts'
-import { ctsSemestral, gratificacion, planillaMensual, vencimientoSunat } from './calendar.ts'
+import { planillaMensual, vencimientoSunat } from './calendar.ts'
 import { partyKey } from './categorization.ts'
 import { comprobantesEn, saldoPendiente, type Analysis } from './engine.ts'
 import { vencimientoDe } from './reconciliation.ts'
@@ -21,7 +21,7 @@ export interface CashAlert {
   fecha: string
   saldo: number
   cruza: 'CERO' | 'COLCHON'
-  /** «la gratificación y el IGV» */
+  /** «el IGV y la planilla» */
   motivos: string[]
 }
 
@@ -239,22 +239,13 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
     }
   }
 
-  /* Planilla a fin de mes, gratificación (jul/dic) y CTS (may/nov) */
+  /* Planilla a fin de mes e impuestos */
   for (let k = 0; k <= Math.ceil(dias / 28) + 1; k++) {
     const mes = addMonths(mesActual, k)
     const mesNum = Number(mes.slice(5, 7))
     if (planillaMensual(b) > 0) {
       const f = lastDayOfMonth(mes)
       if (enRango(f)) eventos.push({ fecha: f, concepto: `Planilla de ${MESES_LARGOS[mesNum - 1]} (${b.trabajadores} trabajadores)`, monto: -planillaMensual(b), certeza: 'ALTA', fuente: 'PLANILLA' })
-    }
-    const diaG = `${mes}-${String(TAX_2026.gratificacion.diaPago).padStart(2, '0')}`
-    const grati = gratificacion(b.regimenLaboral, b.trabajadores, b.sueldoPromedio)
-    if ((TAX_2026.gratificacion.meses as readonly number[]).includes(mesNum) && grati > 0 && enRango(diaG)) {
-      eventos.push({ fecha: diaG, concepto: `Gratificación de ${MESES_LARGOS[mesNum - 1]}`, monto: -grati, certeza: 'ALTA', fuente: 'GRATIFICACION' })
-    }
-    const cts = ctsSemestral(b.regimenLaboral, b.trabajadores, b.sueldoPromedio)
-    if ((TAX_2026.cts.meses as readonly number[]).includes(mesNum) && cts > 0 && enRango(diaG)) {
-      eventos.push({ fecha: diaG, concepto: `Depósito de CTS de ${MESES_LARGOS[mesNum - 1]}`, monto: -cts, certeza: 'ALTA', fuente: 'CTS' })
     }
     // Impuestos del mes anterior, en la fecha que toca según el último dígito del RUC
     const periodo = addMonths(mes, -1)
@@ -334,14 +325,14 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
   const primero = serie.findIndex((p) => p.base < colchon || p.base < 0)
   if (primero >= 0) {
     const bajo = serie.slice(primero, primero + 8).reduce((min, p) => (p.base < min.base ? p : min))
-    // Los picos peruanos (gratificación, impuestos, CTS, planilla) se nombran primero
-    const pico = (e: CashEvent) => (['GRATIFICACION', 'IMPUESTOS', 'CTS', 'PLANILLA'].includes(e.fuente) ? 0 : 1)
+    // Los impuestos y la planilla se nombran primero
+    const pico = (e: CashEvent) => (['IMPUESTOS', 'PLANILLA'].includes(e.fuente) ? 0 : 1)
     const cercanos = eventos
       .filter((e) => e.monto < 0 && e.fuente !== 'VENTAS_ESTIMADAS' && e.fuente !== 'COMPRAS_ESTIMADAS' && diffDays(e.fecha, bajo.fecha) >= 0 && diffDays(e.fecha, bajo.fecha) <= 7)
       .sort((x, y) => pico(x) - pico(y) || x.monto - y.monto)
       .slice(0, 2)
     const nombre = (e: CashEvent) =>
-      e.fuente === 'GRATIFICACION' ? 'la gratificación' : e.fuente === 'IMPUESTOS' ? (e.concepto.includes('IGV') ? 'el IGV' : 'los impuestos') : e.fuente === 'PLANILLA' ? 'la planilla' : e.fuente === 'CTS' ? 'la CTS' : `el pago a ${e.concepto.replace(/^Pago a /, '')}`
+      e.fuente === 'IMPUESTOS' ? (e.concepto.includes('IGV') ? 'el IGV' : 'los impuestos') : e.fuente === 'PLANILLA' ? 'la planilla' : `el pago a ${e.concepto.replace(/^Pago a /, '')}`
     alerta = { fecha: bajo.fecha, saldo: bajo.base, cruza: bajo.base < 0 ? 'CERO' : 'COLCHON', motivos: cercanos.map(nombre) }
   }
 
@@ -397,8 +388,8 @@ export function semanasDeCaja(serie: CashPoint[]): SemanaCaja[] {
   return semanas
 }
 
-/** «El 20/12 tu caja baja a S/ 6,437 por la gratificación y el IGV.» */
+/** «El 16/12 tu caja baja a S/ 7,600 por el IGV y la planilla.» */
 export function textoAlerta(a: CashAlert): string {
   const motivos = a.motivos.length === 2 ? `${a.motivos[0]} y ${a.motivos[1]}` : (a.motivos[0] ?? 'tus pagos')
-  return `El ${fmtDiaMes(a.fecha)} tu caja baja a ${fmtSolesCorto(Math.round(a.saldo))} por ${motivos}.`
+  return `El ${fmtDiaMes(a.fecha)} tu caja baja a ${fmtSolesCorto(Math.round(a.saldo))} por ${motivos.replace(/\.$/, '')}.`
 }

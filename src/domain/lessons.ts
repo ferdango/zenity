@@ -1,6 +1,5 @@
 /** Motor de microlecciones: cada lección tiene un disparador con los números del negocio. */
 import { LESSON_IDS, LESSONS, type LessonContent, type LessonContext } from '../config/lessons.ts'
-import { gratificacion } from './calendar.ts'
 import type { CashflowResult } from './cashflow.ts'
 import type { Cobranza } from './collections.ts'
 import { type Analysis, resumenMes } from './engine.ts'
@@ -37,9 +36,7 @@ export function evaluarLecciones(i: LessonInputs): LessonState {
   const ret = a.matches.find((m) => m.regla === 'RETENCION')
   const vencida = i.cobranzas.filter((c) => c.diasVencidos > 30).sort((x, y) => y.diasVencidos - x.diasVencidos)[0]
   const b = a.business
-  const grati = gratificacion(b.regimenLaboral, b.trabajadores, b.sueldoPromedio)
-  const gratiFecha = `${i.hoy.slice(0, 4)}-12-15`
-  const semanas = Math.max(1, Math.ceil(diffDays(i.hoy, gratiFecha) / 7))
+  const sunat = i.caja.eventos.find((e) => e.fuente === 'IMPUESTOS' && e.fecha > i.hoy)
   const sum = (xs: { monto: number }[]) => round2(xs.reduce((s, x) => s + Math.abs(x.monto), 0))
   const marcoPersonal = i.corrections.some((c) => c.businessId === b.id && c.elegida === 'retiro_dueno')
   const revisados = new Set(i.corrections.filter((c) => c.businessId === b.id && c.origen !== 'CONTADOR').map((c) => c.movementId)).size
@@ -59,7 +56,13 @@ export function evaluarLecciones(i: LessonInputs): LessonState {
           costo: fmtSolesCorto(round2(vencida.monto * 0.025 * (vencida.diasVencidos / 30))),
         }
       : null,
-    caja: grati > 0 ? { grati: fmtSolesCorto(grati), porSemana: fmtSolesCorto(Math.ceil(grati / semanas)), fecha: fmtDiaMes(gratiFecha) } : null,
+    caja: sunat
+      ? {
+          impuestos: fmtSolesCorto(Math.ceil(-sunat.monto)),
+          porSemana: fmtSolesCorto(Math.ceil(-sunat.monto / Math.max(1, Math.ceil(diffDays(i.hoy, sunat.fecha) / 7)))),
+          fecha: fmtDiaMes(sunat.fecha),
+        }
+      : null,
     limite: i.limite ? { pct: fmtPct(i.limite.pct), tope: fmtSolesCorto(i.limite.tope), regimen: REGIMEN_NOMBRE[b.regimenTributario] } : null,
     revisados,
     conciliado: fmtPct(resumenMes(a, mes).conciliado),
