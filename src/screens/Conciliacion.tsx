@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
+import { HojasMonto } from '../components/Hojas'
 import { Icon } from '../components/Icon'
 import { SegmentedTabs } from '../components/SegmentedTabs'
 import { TopBar } from '../components/TopBar'
@@ -18,7 +19,7 @@ import { businessName } from '../data/businesses'
 import { tituloMovimiento } from '../data/demoLedger'
 import { abonosDe, type Analysis, ESTADO_LABEL, ESTADOS, type EstadoItem, resumenMes } from '../domain/engine'
 import { docLabel, tipoLabel } from '../domain/reconciliation'
-import type { Estado, Match } from '../domain/types'
+import type { BankMovement, Comprobante, Estado, Match } from '../domain/types'
 import { fmtFecha, fmtSolesCorto } from '../domain/util'
 import { track } from '../lib/analytics'
 import { FEATURES } from '../lib/features'
@@ -185,7 +186,7 @@ export function Conciliacion() {
         </motion.section>
       </motion.div>
 
-      <BottomSheet open={!!detalle} onClose={() => setDetalle(null)} title="Detalle de la conciliación">
+      <BottomSheet open={!!detalle} onClose={() => setDetalle(null)} title="Detalle">
         {detalle && <Detalle a={a} item={detalle} />}
       </BottomSheet>
 
@@ -241,6 +242,62 @@ function ItemRow({ a, item, onOpen }: { a: Analysis; item: EstadoItem; onOpen: (
   )
 }
 
+/** Lo que dice el comprobante y lo que pasó en el banco, en las dos hojas de Zenity, con la diferencia explicada. */
+function Encaje({ match, comps: todos, movs }: { match: Match; comps: Comprobante[]; movs: BankMovement[] }) {
+  const { hideBalances } = useApp()
+  const f = (v: number) => (hideBalances ? 'S/\u00A0••••' : fmtSolesCorto(v))
+  // La constancia de retención acompaña a la factura, pero no es una venta: no se suma
+  const facturas = todos.filter((x) => x.tipo !== 'RETENCION')
+  const comps = facturas.length ? facturas : todos
+  const c = comps[0]
+  const venta = c.direccion === 'VENTA'
+  const signo = (x: Comprobante) => (x.tipo === 'NOTA_CREDITO' ? -x.total : x.total)
+  const enDolares = comps.length === 1 && c.moneda === 'USD'
+  const facturado = comps.reduce((s, x) => s + signo(x) * (x.moneda === 'USD' ? (match.tipoCambio ?? 1) : 1), 0)
+  const banco = Math.abs(movs.reduce((s, x) => s + x.monto, 0))
+  const resta = facturado - banco
+  const mismoTipo = comps.every((x) => x.tipo === c.tipo)
+  const tipo = tipoLabel(c)
+  const doc = comps.length === 1 ? tipo.replace(/^./, (x) => x.toUpperCase()) : `${comps.length} ${mismoTipo ? `${tipo}s` : 'comprobantes'}`
+  const clientes = new Set(comps.map((x) => x.nombreContraparte))
+  const quien = clientes.size === 1 ? c.nombreContraparte : 'Varios clientes'
+  const titulo = match.pendiente
+    ? venta ? 'Falta que te paguen una parte' : 'Te falta pagar una parte'
+    : match.regla === 'SUGERIDO' ? 'Parece que cuadra' : venta ? 'Este cobro cuadra' : 'Este pago cuadra'
+  const frase =
+    match.regla === 'DETRACCION' && match.detraccion
+      ? `Los ${f(match.detraccion)} que faltan son la detracción. Están en tu cuenta del Banco de la Nación.`
+      : match.regla === 'RETENCION' && match.retencion
+        ? `Los ${f(match.retencion)} que faltan son la retención de IGV. Se descuentan de tu próxima declaración.`
+        : match.regla === 'MONEDA' && match.tipoCambio
+          ? `Tu ${tipo} está en dólares. La convertí al tipo de cambio ${match.tipoCambio}.`
+          : match.regla === 'AGRUPADO' && match.posSaleIds?.length && resta > 0.005
+            ? `Los ${f(resta)} que faltan son la comisión del POS.`
+            : match.regla === 'PARCIAL' || match.regla === 'CIERRE'
+              ? null
+              : match.regla === 'SUGERIDO'
+                ? 'Suman lo mismo, pero no estoy del todo seguro.'
+                : Math.abs(resta) < 0.005
+                  ? 'Los dos montos son iguales.'
+                  : hideBalances ? 'Hay una pequeña diferencia entre los dos montos.' : match.motivo
+
+  return (
+    <>
+      <div>
+        <p className={styles.muted}>
+          {fmtFecha(movs[0].fecha)}, {quien}
+        </p>
+        <h3 className="t-headline-m">{titulo}</h3>
+      </div>
+      <HojasMonto
+        arriba={{ label: `${doc} en SUNAT`, monto: enDolares ? (hideBalances ? 'US$\u00A0••••' : `US$\u00A0${c.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}`) : f(facturado) }}
+        abajo={{ label: venta ? 'Entró a tu BCP' : 'Salió de tu BCP', monto: f(banco) }}
+      />
+      {frase && <p className="t-body-l">{frase}</p>}
+    </>
+  )
+}
+
 /** Vista de tres columnas: Banco | SUNAT | Cobro digital, con la regla, la confianza y el motivo. */
 function Detalle({ a, item }: { a: Analysis; item: EstadoItem }) {
   const match: Match | undefined = item.kind === 'movimiento' ? a.matchByMovement.get(item.id) : a.matchByComprobante.get(item.id)
@@ -252,132 +309,133 @@ function Detalle({ a, item }: { a: Analysis; item: EstadoItem }) {
   const lote = match?.posSaleIds?.length ? a.data.posBatches.find((b) => a.data.posSales.some((s) => s.loteId === b.loteId && match.posSaleIds!.includes(s.id))) : undefined
   const estado: Estado = item.kind === 'comprobante' ? a.comprobanteEstado.get(item.id)! : cl!.estado
 
-  return (
-    <div style={{ display: 'grid', gap: 14, padding: '0 0 20px' }}>
-      <div className={styles.actions}>
-        <Pill tone={estado === 'CONCILIADO' ? 'alta' : 'media'} icon={ESTADO_ICON[estado]}>
-          {ESTADO_LABEL[estado]}
-        </Pill>
-        {match && <Pill tone="info">Regla: {REGLA_LABEL[match.regla]}</Pill>}
-        {(match || cl) && <ConfidenceBadge confianza={match?.confianza ?? cl!.confianza} />}
-      </div>
+  // Con comprobante y movimiento a la vista: las dos hojas y una frase. Lo técnico queda plegado
+  const cuadra = !!match && comps.length > 0 && movs.length > 0
+  const respaldo = (
+    <>
+        <div className={styles.actions}>
+          <Pill tone={estado === 'CONCILIADO' ? 'alta' : 'media'} icon={ESTADO_ICON[estado]}>
+            {ESTADO_LABEL[estado]}
+          </Pill>
+          {match && <Pill tone="info">Regla: {REGLA_LABEL[match.regla]}</Pill>}
+          {(match || cl) && <ConfidenceBadge confianza={match?.confianza ?? cl!.confianza} />}
+        </div>
 
-      <div className={styles.three}>
-        <div className={styles.source}>
-          <span className={styles.sourceHead}>
-            <Icon name="account_balance" size={18} /> Banco BCP
-          </span>
-          {movs.length === 0 ? (
-            <span className={styles.sourceEmpty}>Todavía no hay un movimiento en el banco.</span>
-          ) : (
-            movs.map((x) => (
-              <dl key={x.id} className={styles.kv}>
-                <dt>Fecha</dt>
+        <div className={styles.three}>
+          <div className={styles.source}>
+            <span className={styles.sourceHead}>
+              <Icon name="account_balance" size={18} /> Banco BCP
+            </span>
+            {movs.length === 0 ? (
+              <span className={styles.sourceEmpty}>Todavía no hay un movimiento en el banco.</span>
+            ) : (
+              movs.map((x) => (
+                <dl key={x.id} className={styles.kv}>
+                  <dt>Fecha</dt>
+                  <dd>
+                    {fmtFecha(x.fecha)} {x.fecha.slice(11, 16)}
+                  </dd>
+                  <dt>Monto</dt>
+                  <dd>
+                    <Money value={x.monto} sign="always" />
+                  </dd>
+                  <dt>Glosa</dt>
+                  <dd>{x.glosa}</dd>
+                  <dt>Operación</dt>
+                  <dd>{x.numeroOperacion}</dd>
+                </dl>
+              ))
+            )}
+          </div>
+          <div className={styles.source}>
+            <span className={styles.sourceHead}>
+              <Icon name="description" size={18} /> SUNAT {a.business.dosVias ? '· boletas' : '· SIRE'}
+            </span>
+            {comps.length === 0 ? (
+              <span className={styles.sourceEmpty}>No encontramos un comprobante para este movimiento.</span>
+            ) : comps.length > 4 ? (
+              <dl className={styles.kv}>
+                <dt>Comprobantes</dt>
+                <dd>{comps.length} boletas</dd>
+                <dt>Del</dt>
+                <dd>{fmtFecha(comps[0].fechaEmision)}</dd>
+                <dt>Total</dt>
                 <dd>
-                  {fmtFecha(x.fecha)} {x.fecha.slice(11, 16)}
+                  <Money value={comps.reduce((s, c) => s + c.total, 0)} />
                 </dd>
+                <dt>Series</dt>
+                <dd>
+                  {docLabel(comps[0])} … {docLabel(comps[comps.length - 1])}
+                </dd>
+              </dl>
+            ) : (
+              comps.map((c) => (
+                <dl key={c.id} className={styles.kv}>
+                  <dt>{tipoLabel(c).replace(/^./, (x) => x.toUpperCase())}</dt>
+                  <dd>{docLabel(c)}</dd>
+                  <dt>{c.direccion === 'VENTA' ? 'Cliente' : 'Proveedor'}</dt>
+                  <dd>{c.nombreContraparte}</dd>
+                  <dt>Emisión</dt>
+                  <dd>{fmtFecha(c.fechaEmision)}</dd>
+                  <dt>Total</dt>
+                  <dd>{c.moneda === 'USD' ? `US$ ${c.total.toFixed(2)}` : <Money value={c.tipo === 'NOTA_CREDITO' ? -c.total : c.total} />}</dd>
+                  {c.formaPago === 'CREDITO' && c.cuotas && (
+                    <>
+                      <dt>Vence</dt>
+                      <dd>{fmtFecha(c.cuotas[c.cuotas.length - 1].fecha)}</dd>
+                    </>
+                  )}
+                </dl>
+              ))
+            )}
+          </div>
+          <div className={styles.source}>
+            <span className={styles.sourceHead}>
+              <Icon name="contactless" size={18} /> Cobro digital
+            </span>
+            {yape ? (
+              <dl className={styles.kv}>
+                <dt>Yape de</dt>
+                <dd>{yape.nombre}</dd>
                 <dt>Monto</dt>
                 <dd>
-                  <Money value={x.monto} sign="always" />
+                  <Money value={yape.monto} />
                 </dd>
-                <dt>Glosa</dt>
-                <dd>{x.glosa}</dd>
                 <dt>Operación</dt>
-                <dd>{x.numeroOperacion}</dd>
+                <dd>{yape.numeroOperacion}</dd>
               </dl>
-            ))
-          )}
-        </div>
-        <div className={styles.source}>
-          <span className={styles.sourceHead}>
-            <Icon name="description" size={18} /> SUNAT {a.business.dosVias ? '· boletas' : '· SIRE'}
-          </span>
-          {comps.length === 0 ? (
-            <span className={styles.sourceEmpty}>No encontramos un comprobante para este movimiento.</span>
-          ) : comps.length > 4 ? (
-            <dl className={styles.kv}>
-              <dt>Comprobantes</dt>
-              <dd>{comps.length} boletas</dd>
-              <dt>Del</dt>
-              <dd>{fmtFecha(comps[0].fechaEmision)}</dd>
-              <dt>Total</dt>
-              <dd>
-                <Money value={comps.reduce((s, c) => s + c.total, 0)} />
-              </dd>
-              <dt>Series</dt>
-              <dd>
-                {docLabel(comps[0])} … {docLabel(comps[comps.length - 1])}
-              </dd>
-            </dl>
-          ) : (
-            comps.map((c) => (
-              <dl key={c.id} className={styles.kv}>
-                <dt>{tipoLabel(c).replace(/^./, (x) => x.toUpperCase())}</dt>
-                <dd>{docLabel(c)}</dd>
-                <dt>{c.direccion === 'VENTA' ? 'Cliente' : 'Proveedor'}</dt>
-                <dd>{c.nombreContraparte}</dd>
-                <dt>Emisión</dt>
-                <dd>{fmtFecha(c.fechaEmision)}</dd>
-                <dt>Total</dt>
-                <dd>{c.moneda === 'USD' ? `US$ ${c.total.toFixed(2)}` : <Money value={c.tipo === 'NOTA_CREDITO' ? -c.total : c.total} />}</dd>
-                {c.formaPago === 'CREDITO' && c.cuotas && (
-                  <>
-                    <dt>Vence</dt>
-                    <dd>{fmtFecha(c.cuotas[c.cuotas.length - 1].fecha)}</dd>
-                  </>
-                )}
+            ) : lote ? (
+              <dl className={styles.kv}>
+                <dt>Lote</dt>
+                <dd>{lote.loteId}</dd>
+                <dt>Ventas</dt>
+                <dd>{match!.posSaleIds!.length}</dd>
+                <dt>Bruto</dt>
+                <dd>
+                  <Money value={lote.bruto} />
+                </dd>
+                <dt>Comisión</dt>
+                <dd>
+                  <Money value={-lote.comision} />
+                </dd>
+                <dt>Abonado</dt>
+                <dd>
+                  <Money value={lote.neto} />
+                </dd>
               </dl>
-            ))
-          )}
+            ) : (
+              <span className={styles.sourceEmpty}>No pasó por Yape ni POS.</span>
+            )}
+          </div>
         </div>
-        <div className={styles.source}>
-          <span className={styles.sourceHead}>
-            <Icon name="contactless" size={18} /> Cobro digital
-          </span>
-          {yape ? (
-            <dl className={styles.kv}>
-              <dt>Yape de</dt>
-              <dd>{yape.nombre}</dd>
-              <dt>Monto</dt>
-              <dd>
-                <Money value={yape.monto} />
-              </dd>
-              <dt>Operación</dt>
-              <dd>{yape.numeroOperacion}</dd>
-            </dl>
-          ) : lote ? (
-            <dl className={styles.kv}>
-              <dt>Lote</dt>
-              <dd>{lote.loteId}</dd>
-              <dt>Ventas</dt>
-              <dd>{match!.posSaleIds!.length}</dd>
-              <dt>Bruto</dt>
-              <dd>
-                <Money value={lote.bruto} />
-              </dd>
-              <dt>Comisión</dt>
-              <dd>
-                <Money value={-lote.comision} />
-              </dd>
-              <dt>Abonado</dt>
-              <dd>
-                <Money value={lote.neto} />
-              </dd>
-            </dl>
-          ) : (
-            <span className={styles.sourceEmpty}>No pasó por Yape ni POS.</span>
-          )}
-        </div>
-      </div>
+        <Why motivo={match?.motivo ?? cl?.motivo ?? (estado === 'COMPROBANTE_SIN_COBRO' ? 'Emitiste este comprobante y todavía no llega su pago al banco.' : 'Recibiste esta factura y todavía no sale su pago del banco.')} defaultOpen={!cuadra} />
+    </>
+  )
 
-      {match?.regla === 'DETRACCION' && match.detraccion && (
-        <p className={styles.bannerWarn}>
-          <Icon name="savings" size={20} />
-          <span>
-            <strong>{fmtSolesCorto(match.detraccion)}</strong> en tu cuenta de detracciones del Banco de la Nación. Sirven para pagar tus impuestos.
-          </span>
-        </p>
-      )}
+  return (
+    <div style={{ display: 'grid', gap: 14, padding: '0 0 20px' }}>
+      {cuadra ? <Encaje match={match} comps={comps} movs={movs} /> : respaldo}
+
       {match?.regla === 'PARCIAL' && (
         <p className={match.pendiente ? styles.bannerWarn : styles.banner}>
           <Icon name="splitscreen" size={20} />
@@ -410,16 +468,15 @@ function Detalle({ a, item }: { a: Analysis; item: EstadoItem }) {
           </span>
         </p>
       )}
-      {match?.regla === 'RETENCION' && match.retencion && (
-        <p className={styles.bannerWarn}>
-          <Icon name="savings" size={20} />
-          <span>
-            Te retuvieron <strong>{fmtSolesCorto(match.retencion)}</strong> de IGV: se descuentan de tu próxima declaración.
-          </span>
-        </p>
+      {cuadra && (
+        <details className={styles.explica}>
+          <summary>
+            Ver los datos completos
+            <Icon name="expand_more" size={18} />
+          </summary>
+          <div style={{ display: 'grid', gap: 14, paddingTop: 8 }}>{respaldo}</div>
+        </details>
       )}
-
-      <Why motivo={match?.motivo ?? cl?.motivo ?? (estado === 'COMPROBANTE_SIN_COBRO' ? 'Emitiste este comprobante y todavía no llega su pago al banco.' : 'Recibiste esta factura y todavía no sale su pago del banco.')} defaultOpen />
 
       {cl && !match && (
         <p className={styles.small}>

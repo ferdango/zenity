@@ -115,6 +115,21 @@ a.row .rowEnd {
   background: var(--z-chip-gold);
 }
 
+/* Hoja de la marca, tenue, detrás de los montos principales de «Mi dinero» (nada más) */
+.hero[data-hoja]::after,
+.ficha[data-ancha]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 50%;
+  height: 76%;
+  border-radius: 100% 0 0 0;
+  background: color-mix(in srgb, currentcolor 6%, transparent);
+  pointer-events: none;
+}
+
 .heroLabel {
   font-size: 0.875rem;
   color: var(--z-on-hero-muted);
@@ -255,6 +270,8 @@ a.row:hover {
 }
 
 .ficha[data-ancha] {
+  isolation: isolate;
+  overflow: hidden;
   grid-column: 1 / -1;
   min-height: 0;
 }

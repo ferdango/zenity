@@ -1,0 +1,41 @@
+/* Las dos hojas del símbolo de Zenity: una esquina se abre en curva y las demás quedan suaves */
+.hojas {
+  display: grid;
+  gap: 8px;
+}
+
+.arriba,
+.abajo {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 132px;
+  padding: 18px 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.arriba {
+  border-radius: 12px 12px 100% 12px;
+  background: var(--z-chip-night);
+  color: #fff;
+}
+
+.abajo {
+  align-content: end;
+  justify-items: end;
+  text-align: right;
+  border-radius: 100% 12px 12px 12px;
+  background: var(--z-chip-gold);
+  color: var(--z-on-chip-gold);
+}
+
+.hojas strong {
+  font-size: clamp(1.625rem, 8vw, 2.125rem);
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  font-variant-numeric: proportional-nums;
+  --z-num: proportional-nums;
+}
