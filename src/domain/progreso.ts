@@ -13,7 +13,7 @@ export interface EntradaProgreso {
   promesas: PromesaPago[]
   lessonEvents: LessonEvent[]
   datos: Record<string, unknown>
-  inicio: Record<string, { permisos?: string; planilla?: string }>
+  inicio: Record<string, { permisos?: string; negocio?: string }>
   importaciones: { businessId: string }[]
   confirmados: Record<string, string>
   regimenRevisado: Record<string, boolean>
@@ -32,7 +32,7 @@ export const XP = {
   promesa: 10,
   leccion: 20,
   permisos: 20,
-  planilla: 20,
+  negocio: 20,
   extracto: 20,
   confirmado: 5,
   regimen: 15,
@@ -94,7 +94,7 @@ export function xpDeHoy(e: EntradaProgreso): number {
     e.promesas.length * XP.promesa +
     leidas(e).size * XP.leccion +
     Object.keys(e.datos).length * XP.permisos +
-    Object.values(e.inicio).filter((i) => i.planilla).length * XP.planilla +
+    Object.values(e.inicio).filter((i) => i.negocio).length * XP.negocio +
     e.importaciones.length * XP.extracto +
     Object.keys(e.confirmados).length * XP.confirmado +
     Object.values(e.regimenRevisado).filter(Boolean).length * XP.regimen +
@@ -224,7 +224,7 @@ export function camino(a: Analysis, e: EntradaProgreso, conexiones: number): Uni
       meta: 'Que los pagos grandes no te agarren desprevenido',
       icon: 'monitoring',
       pasos: [
-        { id: 'planilla', tipo: 'tarea', titulo: 'Confirma tu planilla', detalle: 'Para calcular gratificación y CTS', hecho: !!e.inicio[id]?.planilla, xp: XP.planilla, to: '/bienvenida?paso=planilla' },
+        { id: 'negocio', tipo: 'tarea', titulo: 'Confirma los datos de tu negocio', detalle: 'Rubro, régimen y trabajadores', hecho: !!e.inicio[id]?.negocio, xp: XP.negocio, to: '/bienvenida?paso=negocio' },
         { id: 'caja', tipo: 'tarea', titulo: 'Mira tu caja de los próximos meses', detalle: 'Lo que viene a 30, 60 y 90 días', hecho: `${id}:caja` in e.hitos, xp: XP.hito, to: '/caja' },
         leccion('L08', 'Provisiona la gratificación', 'Separa un poco cada semana'),
       ],

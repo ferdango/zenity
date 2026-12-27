@@ -36,7 +36,7 @@ export function AlertaCaja() {
   )
 }
 
-/** «Termina de configurar Zenity»: permisos de datos y planilla (afectan la caja). */
+/** «Termina de configurar Zenity»: permisos de datos y datos del negocio. */
 export function ConfigurarZenity() {
   const { a, demo } = useZen()
   if (!a || inicioCompleto(demo, a.business.id)) return null
@@ -48,7 +48,7 @@ export function ConfigurarZenity() {
         </span>
         <span style={{ flex: 1 }}>
           <strong className={styles.bannerTitle}>Termina de configurar Zenity</strong>
-          {demo.inicio[a.business.id]?.permisos ? 'Falta confirmar tu planilla: cambia la gratificación y la CTS de tu caja.' : 'Autoriza qué datos lee Zenity y confirma tu planilla (2 pasos).'}
+          {demo.inicio[a.business.id]?.permisos ? 'Falta confirmar los datos de tu negocio.' : 'Autoriza qué datos lee Zenity y confirma los datos de tu negocio (2 pasos).'}
         </span>
         <Icon name="chevron_right" size={20} />
       </Link>

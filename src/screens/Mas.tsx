@@ -45,7 +45,8 @@ export function Mas() {
             {FEATURES.cierreCaja && (
               <LinkRow tone="positive" to="/cierre-caja" icon="point_of_sale" title="Cierre de caja" sub="Anota el efectivo que contaste hoy" />
             )}
-            <LinkRow tone="info" to="/bienvenida" icon="verified_user" title="Permisos y planilla" sub="Qué datos leo y tus trabajadores" />
+            <LinkRow tone="info" to="/bienvenida?paso=negocio" icon="storefront" title="Datos de tu negocio" sub="RUC, rubro, régimen y trabajadores" />
+            <LinkRow tone="info" to="/permisos" icon="verified_user" title="Permisos de datos" sub="Qué datos leo de tu negocio" />
           </div>
         </motion.section>
 

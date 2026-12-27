@@ -15,8 +15,8 @@ export interface UserInputs {
   rules: Rule[]
   /** Movimientos que agrega el usuario: extracto subido, «Simular que pagó», desembolso de un crédito */
   extraMovements: BankMovement[]
-  /** Ajustes del dueño sobre su negocio (sueldo, colchón, planilla) */
-  overrides?: Partial<Pick<DemoBusiness, 'colchonCaja' | 'regimenLaboral' | 'trabajadores' | 'sueldoPromedio'>>
+  /** Ajustes del dueño sobre su negocio (colchón, régimen laboral, trabajadores) */
+  overrides?: Partial<Pick<DemoBusiness, 'colchonCaja' | 'regimenLaboral' | 'trabajadores'>>
   /** Cierres de caja de las ventas en efectivo */
   cierres?: CierreCaja[]
 }

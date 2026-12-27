@@ -697,6 +697,50 @@ textarea.input {
   color: var(--z-on-surface-variant);
 }
 
+/* Ficha de datos: nombre a la izquierda, valor a la derecha */
+.datosNegocio {
+  display: grid;
+  margin: 0;
+}
+
+.datosNegocio > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding-block: 8px;
+}
+
+.datosNegocio > div + div {
+  border-top: 1px solid var(--z-divider);
+}
+
+.datosNegocio dt {
+  flex: none;
+  font-size: 0.875rem;
+  color: var(--z-on-surface-low);
+}
+
+.datosNegocio dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.datosNegocio .stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper > span {
+  min-width: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .toggleRow {
   display: flex;
   align-items: center;

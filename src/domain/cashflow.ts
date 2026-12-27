@@ -243,7 +243,7 @@ export function proyectarCaja(a: Analysis, promesas: PromesaPago[], hoy: string,
   for (let k = 0; k <= Math.ceil(dias / 28) + 1; k++) {
     const mes = addMonths(mesActual, k)
     const mesNum = Number(mes.slice(5, 7))
-    if (b.trabajadores > 0) {
+    if (planillaMensual(b) > 0) {
       const f = lastDayOfMonth(mes)
       if (enRango(f)) eventos.push({ fecha: f, concepto: `Planilla de ${MESES_LARGOS[mesNum - 1]} (${b.trabajadores} trabajadores)`, monto: -planillaMensual(b), certeza: 'ALTA', fuente: 'PLANILLA' })
     }

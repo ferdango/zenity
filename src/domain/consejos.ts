@@ -72,7 +72,7 @@ export interface EntradaConsejos {
   /** Estado de resultados, del mes más antiguo al actual */
   resultados: EstadoResultados[]
   gastoPersonalMes: number
-  /** Faltan pasos de configuración (permisos de datos, planilla) */
+  /** Faltan pasos de configuración (permisos de datos, datos del negocio) */
   configPendiente: boolean
   /** Qué operación deja más utilidad y qué gasto hace perder más (últimos 90 días) */
   rentabilidad?: Rentabilidad | null
@@ -373,7 +373,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       icon: 'verified_user',
       titulo: 'Termina de configurar Zenity',
       indicacion: 'Son 2 pasos cortos.',
-      dato: 'Autoriza qué datos leo y confirma tu planilla: así te aviso antes de la gratificación, la CTS y tus impuestos.',
+      dato: 'Autoriza qué datos leo y confirma los datos de tu negocio: así mis avisos son más exactos.',
       cuando: '2 pasos',
       opciones: [{ label: 'Terminar', to: '/bienvenida' }],
       tuRespuesta: true,
