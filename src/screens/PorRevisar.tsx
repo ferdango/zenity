@@ -3,10 +3,11 @@ import { type Ref, useEffect, useRef, useState } from 'react'
 import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
+import { HojasFigura } from '../components/Hojas'
 import { Icon } from '../components/Icon'
 import { IconButton } from '../components/IconButton'
 import { TopBar } from '../components/TopBar'
-import { ConfidenceBadge, DoneCheck, LessonCard, Money, NoDemoData, Pill, ProgressBar, SectionHead, Why } from '../components/zen'
+import { ConfidenceBadge, LessonCard, Money, NoDemoData, Pill, ProgressBar, SectionHead, Why } from '../components/zen'
 import { REGLA_LABEL } from '../components/zen/reglas'
 import styles from '../components/zen/zen.module.css'
 import { CATEGORIA_IDS, CATEGORIAS } from '../config/categories'
@@ -291,7 +292,7 @@ function PorRevisarView({
 
         {pendientes === 0 && (
           <motion.div className={styles.empty} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ ease: ease.decelerate }}>
-            <DoneCheck />
+            <HojasFigura />
             <p className="t-headline-s">Todo cuadra.</p>
             {revisados > 0 && (
               <motion.span className={styles.xpChip} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring.bouncy, delay: 0.3 }}>

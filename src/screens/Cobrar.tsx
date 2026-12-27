@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '../components/Button'
+import { HojasFigura } from '../components/Hojas'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
 import { LessonCard, Money, NoDemoData, Pill, SectionHead } from '../components/zen'
@@ -94,7 +95,7 @@ export function Cobrar() {
     <div className="z-page">
       <TopBar title="Cobros" subtitle={businessName(business)} backTo="/negocio" />
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
-        <motion.section className={styles.hero} data-color="champan" variants={fadeUp} aria-live="polite">
+        <motion.section className={styles.hero} data-color="champan" data-hoja="" variants={fadeUp} aria-live="polite">
           <span className={styles.heroLabel}>Te deben</span>
           <Money animated value={total} className={styles.heroAmount} />
           <span className={styles.heroMeta}>
@@ -148,7 +149,7 @@ export function Cobrar() {
           <SectionHead title="Aún no te pagan" hint={vencidas.length ? 'Primero lo más atrasado' : undefined} />
           {lista.length === 0 ? (
             <div className={styles.empty}>
-              <Icon name="verified" size={40} />
+              <HojasFigura size={72} />
               <p className="t-title-m">Nadie te debe</p>
               <p className={styles.muted}>Todas tus facturas están cobradas.</p>
             </div>
