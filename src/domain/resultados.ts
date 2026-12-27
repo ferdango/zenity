@@ -7,6 +7,7 @@
  * - No son gastos y quedan «fuera del resultado»: los retiros del dueño, las cuotas de préstamo y los
  *   pagos a SUNAT (el IGV no es del negocio; la renta y EsSalud se estiman por periodo).
  */
+import type { HojaExcel } from './excel.ts'
 import { CATEGORIAS } from '../config/categories.ts'
 import { TAX_2026 } from '../config/taxParams2026.ts'
 import { impuestosEstimados } from './cashflow.ts'
@@ -139,22 +140,32 @@ export function historicoResultados(a: Analysis, hoy: string): EstadoResultados[
   return mesesConDatos(a, hoy).map((mes) => estadoResultados(a, mes, hoy))
 }
 
-/** El histórico como CSV para el contador (montos con punto decimal y sin separador de miles). */
-export function csvResultados(historico: EstadoResultados[]): string {
-  const filas = [
-    ['Mes', 'Ventas sin IGV', 'Costo de ventas', 'Utilidad bruta', 'Gastos del negocio', 'Utilidad operativa', 'Otros ingresos', 'Comisiones', 'Impuesto a la renta', 'Utilidad neta', 'Margen neto', 'Retiros del dueño', 'Cuotas de préstamo', 'Estado'],
-    ...historico.map((e) => [
-      e.mes,
-      ...[e.ventas.total, e.costoVentas, e.utilidadBruta, e.gastosOperativos.total, e.utilidadOperativa, e.otrosIngresos, e.gastosFinancieros, e.impuestoRenta, e.utilidadNeta].map((n) => n.toFixed(2)),
-      e.margenNeto === null ? '' : `${(e.margenNeto * 100).toFixed(1)}%`,
-      e.fueraDelResultado.retiros.toFixed(2),
-      e.fueraDelResultado.prestamos.toFixed(2),
-      e.enCurso ? 'En curso' : 'Cerrado',
-    ]),
+/** El estado de resultados de un mes, listo para Excel: un concepto por fila, de las ventas a lo que ganaste. */
+export function hojaResultados(e: EstadoResultados): HojaExcel {
+  const filas: [string, number, 'fuerte'?][] = [
+    ['Ventas (sin IGV)', e.ventas.total, 'fuerte'],
+    ['   Con comprobante', e.ventas.conComprobante],
+    ['   Sin comprobante', e.ventas.sinComprobante],
+    ['Compras (mercadería e insumos)', -e.costoVentas],
+    ['Utilidad bruta', e.utilidadBruta, 'fuerte'],
+    ['Gastos del negocio', -e.gastosOperativos.total],
+    ...e.gastosOperativos.lineas.map((l): [string, number] => [`   ${l.label}`, -l.monto]),
+    ['Utilidad operativa', e.utilidadOperativa, 'fuerte'],
+    ['Otros ingresos', e.otrosIngresos],
+    ['Comisiones bancarias', -e.gastosFinancieros],
+    ['Impuesto a la renta', -e.impuestoRenta],
+    [e.utilidadNeta >= 0 ? 'Lo que ganaste (utilidad neta)' : 'Lo que perdiste (utilidad neta)', e.utilidadNeta, 'fuerte'],
+    ['No son gastos: lo que sacaste para ti', e.fueraDelResultado.retiros],
+    ['No son gastos: cuotas de préstamo', e.fueraDelResultado.prestamos],
   ]
-  return filas.map((f) => f.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(',')).join('\n')
+  return {
+    nombre: `Mi mes ${e.mes}`,
+    anchos: [42, 16],
+    encabezado: [`${e.mes}${e.enCurso ? ' (en curso)' : ''}`, 'Soles'],
+    filas: filas.map(([label, monto]) => [label, monto || 0]),
+    destacadas: filas.flatMap((x, i) => (x[2] ? [i] : [])),
+  }
 }
-
 
 /* ── Ganancia de hoy (la primera cifra del Inicio) ────────────────────────── */
 

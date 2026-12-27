@@ -98,7 +98,6 @@ export function CategoryRow({
             sign="always"
             className={styles.categoryValue}
           />
-          <span className="t-label-s t-low">este mes</span>
         </span>
         <motion.span className={styles.chevron} animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.3, ease: ease.emphasized }}>
           <Icon name="expand_more" />

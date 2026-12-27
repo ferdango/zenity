@@ -1,7 +1,7 @@
 /** Rangos de fechas para Ingresos y Egresos. */
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { enRango, etiquetaRango, normalizar, rangoDe } from './rangos.ts'
+import { enRango, etiquetaRango, mesDeRango, normalizar, rangoDe, rangoDeMes } from './rangos.ts'
 
 const HOY = '2026-11-18' // miércoles
 
@@ -30,5 +30,15 @@ describe('rangos de fechas', () => {
     assert.equal(etiquetaRango('semana', rangoDe('semana', HOY)), 'Esta semana · 16/11 – 18/11')
     assert.equal(etiquetaRango('mes', rangoDe('mes', HOY)), 'Noviembre')
     assert.equal(etiquetaRango('rango', { desde: '2026-10-01', hasta: '2026-11-15' }), '01/10 – 15/11')
+  })
+
+  test('un mes entero: hasta su último día, o hasta hoy si está en curso', () => {
+    assert.deepEqual(rangoDeMes('2026-10', HOY), { desde: '2026-10-01', hasta: '2026-10-31' })
+    assert.deepEqual(rangoDeMes('2026-11', HOY), rangoDe('mes', HOY))
+    assert.equal(etiquetaRango('rango', rangoDeMes('2026-10', HOY)), 'Octubre')
+    assert.equal(mesDeRango(rangoDeMes('2026-10', HOY), HOY), '2026-10')
+    assert.equal(mesDeRango(rangoDe('mes', HOY), HOY), '2026-11')
+    assert.equal(mesDeRango(rangoDe('semana', HOY), HOY), null)
+    assert.equal(mesDeRango({ desde: '2026-10-01', hasta: '2026-10-15' }, HOY), null)
   })
 })
