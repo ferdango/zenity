@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { SegmentedTabs } from '../components/SegmentedTabs'
 import { TopBar } from '../components/TopBar'
 import { Icon } from '../components/Icon'
@@ -10,27 +11,30 @@ import { businessName } from '../data/businesses'
 import { fmtDiaMes } from '../domain/util'
 import { fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
-import { useRentabilidad } from '../state/useZen'
+import { DIAS_MES_EN_CURSO, useRentabilidad } from '../state/useZen'
+
+type Periodo = 'mes' | 'trimestre'
 
 /**
  * «¿Dónde ganas y dónde pierdes?»: qué operación le deja más utilidad al negocio y qué gasto le hace
- * perder más, con los últimos 90 días.
+ * perder más, en el mes en curso (o en los últimos 3 meses).
  */
 export function Rentabilidad() {
   const { business } = useApp()
-  const [dias, setDias] = useState<30 | 90>(90)
-  const r = useRentabilidad(dias)
-  // Filtro de periodo: el último mes para ver lo reciente; 3 meses para una tendencia que no dependa de una semana rara
+  const [params] = useSearchParams()
+  const [periodo, setPeriodo] = useState<Periodo>(params.get('periodo') === 'trimestre' ? 'trimestre' : 'mes')
+  const r = useRentabilidad(periodo === 'mes' ? DIAS_MES_EN_CURSO : 90)
+  // Filtro de periodo: abre en el mes en curso; 3 meses para una tendencia que no dependa de una semana rara
   const filtro = (
     <motion.div variants={fadeUp}>
-      <SegmentedTabs<'30' | '90'>
+      <SegmentedTabs<Periodo>
         label="Periodo"
         stretch
-        value={String(dias) as '30' | '90'}
-        onChange={(v) => setDias(Number(v) as 30 | 90)}
+        value={periodo}
+        onChange={setPeriodo}
         tabs={[
-          { id: '30', label: 'Últimos 30 días' },
-          { id: '90', label: 'Últimos 3 meses' },
+          { id: 'mes', label: 'Este mes' },
+          { id: 'trimestre', label: 'Últimos 3 meses' },
         ]}
       />
     </motion.div>

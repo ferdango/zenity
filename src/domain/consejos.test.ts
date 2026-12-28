@@ -35,7 +35,7 @@ describe('consejos', () => {
     const gasto = lista.find((c) => c.id === 'gasto-pierde')!
     assert.match(gasto.titulo, /compras de mercadería/)
     assert.match(gasto.indicacion, /Pide factura/)
-    assert.ok(gasto.opciones.every((o) => o.to === '/rentabilidad'))
+    assert.ok(gasto.opciones.every((o) => o.to === '/rentabilidad?periodo=trimestre'))
   })
 
   test('cada consejo trae su dato y al menos una opción para actuar', () => {

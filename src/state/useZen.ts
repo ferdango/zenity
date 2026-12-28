@@ -234,7 +234,10 @@ export function useGananciaHoy() {
   return useMemo(() => (a ? gananciaDeHoy(a, HOY) : null), [a])
 }
 
-/** Qué operación deja más utilidad y qué gasto hace perder más (últimos 90 días). */
+/** Días que van del mes en curso: del 1 a hoy. */
+export const DIAS_MES_EN_CURSO = Number(HOY.slice(8, 10))
+
+/** Qué operación deja más utilidad y qué gasto hace perder más (por defecto, últimos 90 días). */
 export function useRentabilidad(dias = 90) {
   const { a } = useZen()
   return useMemo(() => (a ? rentabilidad(a, HOY, dias) : null), [a, dias])

@@ -42,13 +42,19 @@ function BusinessScope({ id, children }: { id: string; children: ReactNode }) {
 export function AppShell() {
   const location = useLocation()
   const outlet = useOutlet()
-  const { business } = useApp()
+  const { business, ledger, setPeriodKey } = useApp()
   const transition = useRouteTransition(location)
   const withBottomNav = showsBottomNav(location.pathname)
   // Las pestañas de Movimientos y de SUNAT comparten pantalla: solo cambia su contenido.
   const tabbed = location.pathname.match(/^\/(movimientos|sunat)\//)
   const pageKey = tabbed ? tabbed[0] : location.pathname
   const previousKey = useRef(location.key)
+  // Toda pantalla abre en el mes en curso: el mes elegido en Balance o SUNAT no se arrastra a las demás.
+  // El chat lo conserva, porque desde ahí se pregunta por «este balance».
+  const mesEnCurso = ledger.periods[ledger.periods.length - 1].key
+  useEffect(() => {
+    if (pageKey !== '/chat') setPeriodKey(mesEnCurso)
+  }, [pageKey, mesEnCurso, setPeriodKey])
 
   useLayoutEffect(() => {
     if (previousKey.current !== location.key) {
