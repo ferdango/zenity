@@ -64,7 +64,7 @@ export interface GastoAnalizado {
 }
 
 export interface Rentabilidad {
-  /** Días que mira el análisis (30 o 90) */
+  /** Días que mira el análisis (los que van del mes, o 90) */
   dias: number
   desde: string
   hasta: string

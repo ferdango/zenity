@@ -81,9 +81,9 @@ export function Negocio() {
   const resultados = useResultados()
   const period = getPeriod(ledger, periodKey)
   const month = periodLabel(period).toLowerCase()
-  // La ganancia de un mes cerrado: el mes en curso todavía no tiene todos sus pagos
-  const cerrado = [...resultados].reverse().find((e) => !e.enCurso && e.ventas.total > 0) ?? null
-  const mesCerrado = cerrado ? MONTHS[Number(cerrado.mes.slice(5, 7)) - 1].toLowerCase() : month
+  // La ganancia de lo que va del mes en curso (la misma que abre «Mi mes»)
+  const actual = resultados.at(-1) ?? null
+  const mesActual = actual ? MONTHS[Number(actual.mes.slice(5, 7)) - 1].toLowerCase() : month
   const vencidas = cobranzas.filter((c) => c.diasVencidos > 0)
   // Lo mismo que dice el semáforo de Caja: la primera semana en que queda justa
   const justa = caja ? semanasDeCaja(caja.serie).find((s) => s.minimo.base < caja.colchon) : undefined
@@ -114,17 +114,13 @@ export function Negocio() {
                 nota={justa ? `Alcanza, pero queda justa desde el ${fmtDiaTexto(justa.desde)}` : 'Te alcanza para los próximos 60 días'}
               />
             )}
-            {cerrado && (
+            {actual && (
               <Ficha
-                color={cerrado.utilidadNeta >= 0 ? 'verde' : 'rojo'}
+                color={actual.utilidadNeta >= 0 ? 'verde' : 'rojo'}
                 to="/resultados"
-                titulo={cerrado.utilidadNeta >= 0 ? `Gané en ${mesCerrado}` : `Perdí en ${mesCerrado}`}
-                monto={Math.abs(cerrado.utilidadNeta)}
-                nota={
-                  cerrado.margenNeto !== null && cerrado.utilidadNeta >= 0
-                    ? `S/ ${Math.round(cerrado.margenNeto * 100)} de cada S/ 100`
-                    : 'Después de pagar todo'
-                }
+                titulo={actual.utilidadNeta >= 0 ? `Gano en ${mesActual}` : `Pierdo en ${mesActual}`}
+                monto={Math.abs(actual.utilidadNeta)}
+                nota={actual.enCurso ? 'Faltan pagos del mes' : 'Después de pagar todo'}
               />
             )}
             {a && (

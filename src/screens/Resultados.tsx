@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Chip } from '../components/Chip'
 import { Icon } from '../components/Icon'
 import { TablaMeses } from '../components/TablaMeses'
@@ -30,8 +31,10 @@ export function Resultados() {
   const { business } = useApp()
   const { a, businessId } = useZen()
   const historico = useResultados()
-  // Por defecto, el último mes completo: el mes en curso todavía no tiene todos sus pagos
-  const porDefecto = [...historico].reverse().find((e) => !e.enCurso)?.mes ?? historico.at(-1)?.mes
+  const [params] = useSearchParams()
+  // Por defecto, el mes en curso; un consejo sobre un mes cerrado puede pedirlo con ?mes=2026-10
+  const pedido = params.get('mes')
+  const porDefecto = historico.find((e) => e.mes === pedido)?.mes ?? historico.at(-1)?.mes
   const [mes, setMes] = useState<string | undefined>(undefined)
   const arriba = useRef<HTMLDivElement>(null)
 

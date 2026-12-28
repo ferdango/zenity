@@ -244,7 +244,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
         dato: `Antes, de cada S/ 100 que vendías te quedaban S/ ${Math.round(previo.margenBruto * 100)}; el mes pasado, S/ ${Math.round(ultimo.margenBruto * 100)}. Puede que haya subido lo que te cuesta la mercadería.`,
         cuando: 'Este mes',
         cifra: { texto: `S/ ${Math.round(ultimo.margenBruto * 100)}`, etiqueta: `de cada S/ 100 (antes S/ ${Math.round(previo.margenBruto * 100)})` },
-        opciones: [{ label: 'Ver estado de resultados', to: '/resultados' }],
+        opciones: [{ label: 'Ver estado de resultados', to: `/resultados?mes=${ultimo.mes}` }],
         prioridad: 35,
       })
     }
@@ -292,7 +292,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       dato: `En los últimos 90 días te dejaron ${fmtSolesCorto(Math.round(m.utilidad))} de ganancia (${pct(m.participacion)} de tus ventas).${comparar}`,
       cuando: '90 días',
       cifra: { monto: Math.round(m.utilidad), etiqueta: 'de utilidad en 90 días' },
-      opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad' }],
+      opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad?periodo=trimestre' }],
       prioridad: 38,
     })
   }
@@ -310,7 +310,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       dato: `${g.motivoPerdida}. En 90 días perdiste ${fmtSolesCorto(Math.round(g.perdida))}.`,
       cuando: '90 días',
       cifra: { monto: Math.round(g.perdida), etiqueta: 'perdidos en 90 días' },
-      opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad', efecto: `Recuperas hasta ${fmtSolesCorto(Math.round(g.perdida))} cada 3 meses` }],
+      opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad?periodo=trimestre', efecto: `Recuperas hasta ${fmtSolesCorto(Math.round(g.perdida))} cada 3 meses` }],
       prioridad: 42,
     })
   } else if (r?.gastoQueMasPesa && r.gastoQueMasPesa.por100 >= 5) {
@@ -326,7 +326,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       dato: `Se lleva S/ ${Math.round(g.por100)} de cada S/ 100 que vendes (${fmtSolesCorto(Math.round(g.total))} en 90 días).`,
       cuando: '90 días',
       cifra: { texto: `S/ ${Math.round(g.por100)}`, etiqueta: 'de cada S/ 100 vendidos' },
-      opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad' }],
+      opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad?periodo=trimestre' }],
       prioridad: 22,
     })
   }
