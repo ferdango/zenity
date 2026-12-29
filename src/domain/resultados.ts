@@ -238,6 +238,8 @@ export function compararMismaFecha(a: Analysis, mes: string, dia: number, hoy: s
 /* ── El día: cuánto vendió y desde cuándo gana (la primera cifra del Inicio) ── */
 
 export interface GananciaHoy {
+  /** En el Nuevo RUS las ventas no llevan IGV */
+  conIgv: boolean
   /** Lo que cobró por sus ventas de hoy, con IGV: el monto que el dueño reconoce */
   vendido: number
   /** Lo que cuesta un día del negocio: alquiler, servicios y contador del mes, por día */
@@ -269,6 +271,7 @@ export interface GananciaHoy {
  */
 export function gananciaDeHoy(a: Analysis, hoy: string): GananciaHoy {
   const factorIgv = a.business.regimenTributario === 'NRUS' ? 1 : 1 + TAX_2026.igv
+  const conIgv = factorIgv > 1
   const dia = hoy.slice(0, 10)
   let ventas = 0
   let vendido = 0
@@ -295,11 +298,12 @@ export function gananciaDeHoy(a: Analysis, hoy: string): GananciaHoy {
   const p = enCurso.prorrateo
   const costoDia = p ? round2(p.fijos / p.dia) : 0
   const cerrado = historicoResultados(a, hoy).filter((e) => e.mes < mesActual && e.ventas.total > 0 && e.margenBruto !== null).at(-1)
-  if (!cerrado || cerrado.margenBruto === null) return { vendido, costoDia, quedaPor100: null, meta: null, neto: null, ventas, margen: null, mesMargen: null, ganancia: null, promedioDia: null, mes }
+  if (!cerrado || cerrado.margenBruto === null) return { conIgv, vendido, costoDia, quedaPor100: null, meta: null, neto: null, ventas, margen: null, mesMargen: null, ganancia: null, promedioDia: null, mes }
   const diasMes = Number(lastDayOfMonth(cerrado.mes).slice(8, 10))
   const ganancia = round2(ventas * cerrado.margenBruto)
   const conMargen = cerrado.margenBruto > 0
   return {
+    conIgv,
     vendido,
     costoDia,
     quedaPor100: conMargen ? round2((cerrado.margenBruto / factorIgv) * 100) : null,

@@ -84,7 +84,7 @@ function DiaDeHoy({ g, ojo }: { g: GananciaHoy; ojo: ReactNode }) {
           </button>
           {abierto && (
             <p className={styles.diaDetalle}>
-              De cada S/ 100 que cobras te quedan S/ {Math.round(g.quedaPor100)}, ya sin IGV ni mercadería.
+              De cada S/ 100 que cobras te quedan S/&nbsp;{Math.round(g.quedaPor100)}, {g.conIgv ? 'ya sin IGV ni mercadería' : 'ya sin la mercadería'}.
               {g.costoDia > 0 && ` Tu día cuesta ${aprox(g.costoDia)} en alquiler, servicios y contador: empiezas a ganar cuando vendes ${aprox(g.meta)}.`} No cuenta sueldos ni impuestos. Es un estimado con tus datos de{' '}
               {MONTHS[Number(g.mesMargen!.slice(5, 7)) - 1].toLowerCase()}.
             </p>

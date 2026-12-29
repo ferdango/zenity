@@ -126,13 +126,13 @@ function diaDeCorte(periodKey: string): number | null {
   return periodKey === HOY.slice(0, 7) && HOY < lastDayOfMonth(periodKey) ? Number(HOY.slice(8, 10)) : null
 }
 
-/** Contra qué se compara lo que entró o salió: «1 al 18 oct» si el mes está en curso, «octubre» si ya cerró. */
+/** Contra qué se compara lo que entró o salió: «1–18 oct» si el mes está en curso, «octubre» si ya cerró. */
 export function periodoComparado(ledger: Ledger, periodKey: string): string | null {
   const index = ledger.periods.findIndex((p) => p.key === periodKey)
   if (index <= 0) return null
   const previo = ledger.periods[index - 1]
   const dia = diaDeCorte(periodKey)
-  return dia === null ? periodLabel(previo).toLowerCase() : `1 al ${dia} ${periodShort(previo).toLowerCase()}`
+  return dia === null ? periodLabel(previo).toLowerCase() : `1–${dia} ${periodShort(previo).toLowerCase()}`
 }
 
 /**

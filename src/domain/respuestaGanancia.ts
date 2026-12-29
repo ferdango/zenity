@@ -110,7 +110,7 @@ function comparar(a: Analysis, mes: string, dia: number, hoy: string): Respuesta
             ` ${diferencia > 0 ? 'más' : 'menos'} de ganancia que en ${nombre(anterior.mes)} a la misma fecha.`,
           ],
     tabla: {
-      head: ['Concepto', `1 al ${d(actual.fecha)} ${nombre(actual.mes).slice(0, 3)}`, `1 al ${d(anterior.fecha)} ${nombre(anterior.mes).slice(0, 3)}`],
+      head: ['Concepto', `1–${d(actual.fecha)} ${nombre(actual.mes).slice(0, 3)}`, `1–${d(anterior.fecha)} ${nombre(anterior.mes).slice(0, 3)}`],
       rows: [
         fila('Ventas', (e) => e.ventas.total),
         fila('Mercadería', (e) => -e.costoVentas),
