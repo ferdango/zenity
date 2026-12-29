@@ -30,8 +30,8 @@ describe('consejos', () => {
   test('responde qué operación deja más utilidad y qué gasto hace perder más', () => {
     const lista = consejos(base)
     const op = lista.find((c) => c.id === 'mejor-operacion')!
-    assert.match(op.titulo, /vender al crédito/)
-    assert.match(op.dato, /vender por Yape o Plin te deja S\/ 40/)
+    assert.match(op.titulo, /^BCP es el canal/)
+    assert.match(op.dato, /Por ahí entra el \d+% de tus ventas/)
     const gasto = lista.find((c) => c.id === 'gasto-pierde')!
     assert.match(gasto.titulo, /compras de mercadería/)
     assert.match(gasto.indicacion, /Pide factura/)
@@ -41,8 +41,8 @@ describe('consejos', () => {
   test('con lo que va del mes, dice «este mes» y no el total de 90 días', () => {
     const lista = consejos({ ...base, rentabilidad: rentabilidad(a, HOY, 18) })
     const op = lista.find((c) => c.id === 'mejor-operacion')!
-    assert.equal(op.titulo, 'Este mes te deja más vender al contado por transferencia')
-    assert.equal(op.cifra?.monto, 4767)
+    assert.equal(op.titulo, 'BCP es el canal que más te deja este mes')
+    assert.equal(op.cifra?.monto, 5037)
     assert.match(op.dato, /este mes, antes de tus gastos/)
     assert.equal(op.opciones[0].to, '/rentabilidad')
     for (const c of lista) assert.ok(c.titulo.length <= 60, c.titulo)

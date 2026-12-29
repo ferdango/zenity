@@ -262,12 +262,12 @@ export function consejos(e: EntradaConsejos): Consejo[] {
   const cuandoR = delMes ? 'Este mes' : '90 días'
   const verR = delMes ? '/rentabilidad' : '/rentabilidad?periodo=trimestre'
   const nombreGasto = (g: { id: string; label: string }) => (g.id === 'otros' ? 'otros gastos' : g.label.toLowerCase())
-  if (r?.mejorOperacion && r.operaciones.length > 1) {
+  if (r?.mejorOperacion && r.operaciones.filter((o) => o.id !== 'pendiente').length > 1) {
     const m = r.mejorOperacion
     const comparar = r.mejorPor100
-      ? ` Pero de cada S/ 100 vendidos, ${r.mejorPor100.frase} te deja S/ ${Math.round(r.mejorPor100.por100)} y ${m.frase}, S/ ${Math.round(m.por100)}.`
+      ? ` Pero de cada S/ 100 vendidos, ${r.mejorPor100.label} te deja S/ ${Math.round(r.mejorPor100.por100)} y ${m.label}, S/ ${Math.round(m.por100)}.`
       : r.peorPor100
-        ? ` Lo que menos te deja es ${r.peorPor100.frase}: S/ ${Math.round(r.peorPor100.por100)} de cada S/ 100.`
+        ? ` Lo que menos te deja es ${r.peorPor100.label}: S/ ${Math.round(r.peorPor100.por100)} de cada S/ 100.`
         : ''
     lista.push({
       id: 'mejor-operacion',
@@ -275,9 +275,9 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tema: 'operacion',
       tono: 'bien',
       icon: 'emoji_events',
-      titulo: delMes ? `Este mes te deja más ${m.frase}` : `En 90 días te dejó más ${m.frase}`,
-      indicacion: 'Empuja más este tipo de venta.',
-      dato: `Te dejó ${fmtSolesCorto(Math.round(m.utilidad))} ${periodo}, antes de tus gastos. Es el ${pct(m.participacion)} de tus ventas.${comparar}`,
+      titulo: delMes ? `${m.label} es el canal que más te deja este mes` : `${m.label} es el canal que más te dejó en 90 días`,
+      indicacion: 'Empuja más las ventas por este canal.',
+      dato: `Te dejó ${fmtSolesCorto(Math.round(m.utilidad))} ${periodo}, antes de tus gastos. Por ahí entra el ${pct(m.participacion)} de tus ventas.${comparar}`,
       cuando: cuandoR,
       cifra: { monto: Math.round(m.utilidad), etiqueta: `te dejó ${periodo}` },
       opciones: [{ label: 'Ver dónde ganas y pierdes', to: verR }],

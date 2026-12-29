@@ -33,6 +33,7 @@ const ACTIVE_BUSINESS_KEY = 'zenity.business.v2'
 const KIND_LABELS: Record<SourceKind, string> = {
   bank: 'Cuenta bancaria',
   wallet: 'Billetera digital',
+  pos: 'POS o pasarela',
   api: 'Conexión API',
   file: 'Archivo',
 }

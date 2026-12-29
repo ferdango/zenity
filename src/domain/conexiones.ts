@@ -1,8 +1,8 @@
 /**
  * Tipos de conexión y saldo real. No todas las conexiones guardan plata: los canales de venta (Yape,
- * Plin, POS, tiendas por API) son por dónde te pagan, y lo que cobran se abona en una cuenta. Si se
+ * Plin, POS, pasarelas, tiendas por API, un Excel de ventas) son por dónde vendes, y lo que cobran se abona en una cuenta. Si se
  * sumaran sus saldos con los de las cuentas, la misma venta contaría dos veces. Las tarjetas de crédito
- * son deuda y los archivos son datos: tampoco se suman.
+ * son deuda y los PDF son datos: tampoco se suman.
  */
 import type { AvatarKind, Connection, SourceKind } from '../data/mock.ts'
 
@@ -10,7 +10,7 @@ export type TipoConexion = 'cuenta' | 'canal' | 'tarjeta' | 'archivo'
 
 export const TIPOS_CONEXION: Record<TipoConexion, { titulo: string; detalle: string; icon: string }> = {
   cuenta: { titulo: 'Cuentas', detalle: 'Donde está tu plata', icon: 'account_balance' },
-  canal: { titulo: 'Canales de venta', detalle: 'Por dónde te pagan', icon: 'storefront' },
+  canal: { titulo: 'Canales de venta', detalle: 'Por dónde vendes y te pagan', icon: 'storefront' },
   tarjeta: { titulo: 'Tarjetas de crédito', detalle: 'Lo que debes', icon: 'credit_card' },
   archivo: { titulo: 'Archivos', detalle: 'Datos que lee Zenity', icon: 'description' },
 }
@@ -24,15 +24,15 @@ const POR_AVATAR: Record<AvatarKind, TipoConexion> = {
   api: 'canal',
   visa: 'tarjeta',
   mastercard: 'tarjeta',
-  sheet: 'archivo',
+  sheet: 'canal',
   pdf: 'archivo',
 }
 
 /** Tipo de una conexión: por su fuente si se creó desde «Nueva conexión»; si no, por su avatar. */
 export function tipoConexion(c: Pick<Connection, 'avatar'>, kind?: SourceKind): TipoConexion {
   if (kind === 'bank') return 'cuenta'
-  if (kind === 'wallet' || kind === 'api') return 'canal'
-  if (kind === 'file') return 'archivo'
+  if (kind === 'wallet' || kind === 'pos' || kind === 'api') return 'canal'
+  if (kind === 'file') return c.avatar === 'pdf' ? 'archivo' : 'canal'
   return POR_AVATAR[c.avatar] ?? 'archivo'
 }
 

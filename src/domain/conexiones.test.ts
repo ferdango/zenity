@@ -4,13 +4,16 @@ import { describe, test } from 'node:test'
 import { saldoEnCuentas, seAbonaEn, tipoConexion } from './conexiones.ts'
 
 describe('tipos de conexión', () => {
-  test('bancos son cuentas; Yape, Plin y APIs son canales; tarjetas y archivos aparte', () => {
+  test('bancos son cuentas; Yape, Plin, POS, APIs y Excel son canales; tarjetas y PDF aparte', () => {
     assert.equal(tipoConexion({ avatar: 'bank' }), 'cuenta')
     assert.equal(tipoConexion({ avatar: 'yape' }), 'canal')
     assert.equal(tipoConexion({ avatar: 'plin' }), 'canal')
     assert.equal(tipoConexion({ avatar: 'api' }), 'canal')
     assert.equal(tipoConexion({ avatar: 'visa' }), 'tarjeta')
-    assert.equal(tipoConexion({ avatar: 'sheet' }), 'archivo')
+    assert.equal(tipoConexion({ avatar: 'sheet' }), 'canal')
+    assert.equal(tipoConexion({ avatar: 'sheet' }, 'file'), 'canal')
+    assert.equal(tipoConexion({ avatar: 'api' }, 'pos'), 'canal')
+    assert.equal(tipoConexion({ avatar: 'pdf' }, 'file'), 'archivo')
   })
 
   test('la fuente manda sobre el avatar (una billetera es canal aunque su avatar diga otra cosa)', () => {

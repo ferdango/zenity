@@ -336,6 +336,25 @@
   color: var(--z-on-surface-variant);
 }
 
+/* Las formas de pago que junta un canal */
+.formas {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0;
+  padding: 8px 12px;
+  border-radius: var(--z-radius-md, 12px);
+  background: var(--z-surface-container);
+  list-style: none;
+  font-size: 13px;
+  color: var(--z-on-surface-variant);
+}
+
+.formas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .track {
   height: 10px;
   border-radius: 999px;
