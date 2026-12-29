@@ -4,8 +4,8 @@ import type { TourStep } from '../components/Tour'
 export const TOUR_STEPS: TourStep[] = [
   {
     target: 'saldo',
-    title: 'Tu día y tu mes',
-    body: 'Cuánto vendiste hoy, cuánto te falta para empezar a ganar y cuánto llevas ganado en el mes.',
+    title: 'Tu mes y tu día',
+    body: 'En grande, lo que llevas ganado en el mes. Debajo, lo que ganaste solo hoy, tu caja y lo que te deben.',
   },
   {
     target: 'consejos',
