@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Chip } from '../components/Chip'
 import { Icon } from '../components/Icon'
@@ -8,8 +8,10 @@ import { TopBar } from '../components/TopBar'
 import { Money, NoDemoData, SectionHead } from '../components/zen'
 import { businessName } from '../data/businesses'
 import { crearExcel, paraArchivo } from '../domain/excel'
-import { type EstadoResultados, hojaResultados } from '../domain/resultados'
-import { fmtSolesCorto } from '../domain/util'
+import type { Analysis } from '../domain/engine'
+import { compararMismaFecha, type EstadoResultados, hojaResultados, resultadoAlDia } from '../domain/resultados'
+import { fmtSolesCorto, lastDayOfMonth } from '../domain/util'
+import { HOY } from '../config/demo'
 import { descargarExcel } from '../lib/descargar'
 import { haptic } from '../lib/haptics'
 import { MONTHS, MONTHS_SHORT } from '../lib/format'
@@ -93,7 +95,8 @@ export function Resultados() {
             animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: ease.decelerate } }}
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
           >
-            <Resumen e={e} anterior={anterior} />
+            <Resumen e={e} anterior={anterior} a={a} />
+            <OtroDia a={a} e={e} />
             <Cascada e={e} nrus={nrus} />
             <FueraDelResultado e={e} />
           </motion.div>
@@ -120,9 +123,11 @@ export function Resultados() {
 }
 
 /** La respuesta en una frase: cuánto ganó y cuánto le queda de cada S/ 100 vendidos. */
-function Resumen({ e, anterior }: { e: EstadoResultados; anterior: EstadoResultados | null }) {
+function Resumen({ e, anterior, a }: { e: EstadoResultados; anterior: EstadoResultados | null; a: Analysis }) {
   const gano = e.utilidadNeta >= 0
-  const diferencia = anterior && !e.enCurso ? e.utilidadNeta - anterior.utilidadNeta : null
+  // Con el mes en curso se compara contra los mismos días del mes anterior
+  const dia = Number(HOY.slice(8, 10))
+  const diferencia = !anterior ? null : e.enCurso ? (compararMismaFecha(a, e.mes, dia, HOY)?.diferencia ?? null) : e.utilidadNeta - anterior.utilidadNeta
   return (
     <section className={styles.hero} data-color={gano ? 'verde' : 'rojo'} aria-live="polite">
       <span className={styles.heroLabel}>
@@ -141,9 +146,53 @@ function Resumen({ e, anterior }: { e: EstadoResultados; anterior: EstadoResulta
       {diferencia !== null && anterior && (
         <span className={styles.heroPill} data-sube={diferencia >= 0 || undefined}>
           <Icon name={diferencia >= 0 ? 'trending_up' : 'trending_down'} size={16} />
-          {redondo(Math.abs(diferencia))} {diferencia >= 0 ? 'más' : 'menos'} que en {nombreMes(anterior.mes)}
+          {redondo(Math.abs(diferencia))} {diferencia >= 0 ? 'más' : 'menos'} que {e.enCurso ? `al ${dia} de` : 'en'} {nombreMes(anterior.mes)}
         </span>
       )}
+    </section>
+  )
+}
+
+/** «¿Cuánto llevabas otro día?»: se arrastra el día y sale lo ganado hasta esa fecha. */
+function OtroDia({ a, e }: { a: Analysis; e: EstadoResultados }) {
+  const enCurso = e.mes === HOY.slice(0, 7)
+  const ultimo = Number((enCurso ? HOY : lastDayOfMonth(e.mes)).slice(8, 10))
+  const [dia, setDia] = useState(() => Math.min(10, ultimo))
+  const r = useMemo(() => resultadoAlDia(a, e.mes, dia, HOY), [a, e.mes, dia])
+  const mover = (n: number) => {
+    haptic('select')
+    setDia(Math.min(ultimo, Math.max(1, n)))
+  }
+  if (ultimo < 2) return null
+  const gano = r.utilidadNeta >= 0
+  return (
+    <section className={styles.otroDia} aria-label="Cuánto llevabas otro día">
+      <h2 className={styles.otroDiaTitulo}>¿Cuánto llevabas otro día?</h2>
+      <p className={styles.otroDiaRespuesta} aria-live="polite">
+        <span>
+          Al {dia} de {nombreMes(e.mes)} {gano ? 'llevabas ganado' : 'ibas perdiendo'}
+        </span>
+        <strong data-negativo={!gano || undefined}>{redondo(Math.abs(r.utilidadNeta))}</strong>
+      </p>
+      <div className={styles.otroDiaControl}>
+        <button type="button" onClick={() => mover(dia - 1)} disabled={dia <= 1} aria-label="Un día antes">
+          <Icon name="remove" size={22} />
+        </button>
+        <input
+          type="range"
+          min={1}
+          max={ultimo}
+          value={dia}
+          onChange={(ev) => setDia(Number(ev.target.value))}
+          aria-label="Día del mes"
+          aria-valuetext={`${dia} de ${nombreMes(e.mes)}`}
+          style={{ '--avance': `${((dia - 1) / (ultimo - 1)) * 100}%` } as CSSProperties}
+        />
+        <button type="button" onClick={() => mover(dia + 1)} disabled={dia >= ultimo} aria-label="Un día después">
+          <Icon name="add" size={22} />
+        </button>
+      </div>
+      {r.enCurso && <p className={styles.otroDiaNota}>{enCurso ? 'Cuenta lo vendido y pagado hasta ese día.' : 'Ese día aún faltaban pagos del mes.'}</p>}
     </section>
   )
 }

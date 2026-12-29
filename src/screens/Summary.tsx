@@ -11,7 +11,7 @@ import { SegmentedTabs } from '../components/SegmentedTabs'
 import { TopBar } from '../components/TopBar'
 import { businessName } from '../data/businesses'
 import { balanceInsights } from '../data/insights'
-import { getPeriod, periodLabel, periodShort, variation } from '../data/selectors'
+import { getPeriod, periodLabel, periodoComparado, periodShort, variation } from '../data/selectors'
 import { formatCompactMoney } from '../lib/format'
 import { fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
@@ -56,7 +56,7 @@ export function Summary() {
             {delta !== null && (
               <span className={styles.delta} data-negative={!good}>
                 <Icon name={delta >= 0 ? 'arrow_upward' : 'arrow_downward'} size={14} weight={600} />
-                {Math.abs(delta)}% vs. {periodShort(periods[selected - 1] ?? period)}
+                {Math.abs(delta)}% vs. {series === 'balance' ? periodShort(periods[selected - 1] ?? period) : periodoComparado(ledger, periodKey)}
               </span>
             )}
           </span>
