@@ -14,6 +14,9 @@ import { streamDuration, toSegments } from '../lib/richText'
 import { ease, fadeUp, staggerContainer } from '../lib/motion'
 import { track } from '../lib/analytics'
 import { useSire } from '../lib/useSire'
+import { HOY } from '../config/demo'
+import { resumenSunat } from '../domain/sunat'
+import { useZen } from '../state/useZen'
 import { useApp } from '../state/context'
 import styles from './Chat.module.css'
 
@@ -217,9 +220,11 @@ function ChatView({ variant }: { variant: 'page' | 'panel' }) {
   const { connections, periodKey, toast, profile, ledger, business } = useApp()
   const name = businessName(business)
   const sire = useSire()
+  const { a } = useZen()
+  const sunat = useMemo(() => (a ? { ...resumenSunat(a, HOY), nrus: a.business.regimenTributario === 'NRUS' } : null), [a])
   const context = useMemo(
-    () => ({ connections, periodKey, ledger, business: name, ruc: business.ruc, sire }),
-    [connections, periodKey, ledger, name, business.ruc, sire],
+    () => ({ connections, periodKey, ledger, business: name, ruc: business.ruc, sire, sunat }),
+    [connections, periodKey, ledger, name, business.ruc, sire, sunat],
   )
   const [params, setParams] = useSearchParams()
   const [messages, setMessages] = useState<Message[]>([])
