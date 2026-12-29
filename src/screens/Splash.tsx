@@ -17,7 +17,7 @@ export function Splash() {
           Todo cuadra.
         </motion.h1>
         <motion.p className={styles.subtitle} variants={fadeUp}>
-          Ordena la plata de tu negocio y aprende con tus propios números: Zenity concilia, te avisa y te explica.
+          Ordena el dinero de tu negocio y aprende con tus propios números: Zenity concilia, te avisa y te explica.
         </motion.p>
         <motion.div variants={fadeUp}>
           <Button size="lg" fullWidth to="/login?modo=registro">

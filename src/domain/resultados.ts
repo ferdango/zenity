@@ -1,7 +1,7 @@
 /**
  * Estado de resultados del negocio, mes a mes (devengado simplificado para una mype):
  * - Lo que tiene comprobante cuenta en el mes en que se emitió, sin IGV (base imponible).
- * - Lo que no tiene comprobante cuenta en el mes en que se movió la plata. Una venta sin boleta se
+ * - Lo que no tiene comprobante cuenta en el mes en que se movió el dinero. Una venta sin boleta se
  *   lleva sin IGV (igual se debe a SUNAT); un pago sin factura cuenta completo (su IGV no se recupera).
  * - Un movimiento conciliado con un comprobante no se cuenta dos veces: manda el comprobante.
  * - La ganancia es la utilidad operativa: ventas − compras − gastos del negocio. Por ahora no resta

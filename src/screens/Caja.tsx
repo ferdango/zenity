@@ -77,9 +77,9 @@ export function Caja() {
   const deHoy = a.movements.filter((m) => m.fecha.startsWith(HOY))
   const entroHoy = deHoy.filter((m) => m.monto > 0).reduce((t, m) => t + m.monto, 0)
   const salioHoy = deHoy.filter((m) => m.monto < 0).reduce((t, m) => t - m.monto, 0)
-  // Sin plata: el primer día en negativo; justa: el primer día bajo una semana de gastos
-  const sinPlata = alerta?.cruza === 'CERO'
-  const desde = alerta && ((sinPlata ? caja.serie.find((p) => p.base < 0)?.fecha : tramoBajoColchon(caja.serie, caja.colchon)?.desde) ?? alerta.fecha)
+  // Sin dinero: el primer día en negativo; justa: el primer día bajo una semana de gastos
+  const sinDinero = alerta?.cruza === 'CERO'
+  const desde = alerta && ((sinDinero ? caja.serie.find((p) => p.base < 0)?.fecha : tramoBajoColchon(caja.serie, caja.colchon)?.desde) ?? alerta.fecha)
   const pesimista = Math.min(...caja.serie.map((p) => p.pesimista))
   // Fechas seguras de cobros y pagos (las estimaciones por semana ya están en los totales)
   const fechas = caja.eventos.filter((e) => seCuenta(e) && e.fuente !== 'VENTAS_ESTIMADAS' && e.fuente !== 'COMPRAS_ESTIMADAS')
@@ -113,12 +113,12 @@ export function Caja() {
           <p className={styles.heroMeta}>
             {deHoy.length ? `Hoy entró ${f(entroHoy)} y salió ${f(salioHoy)}.` : 'Hoy todavía no hay movimientos.'}
           </p>
-          <div className={propios.aviso} data-estado={alerta ? (sinPlata ? 'falta' : 'justo') : 'bien'} role={alerta ? 'alert' : undefined}>
+          <div className={propios.aviso} data-estado={alerta ? (sinDinero ? 'falta' : 'justo') : 'bien'} role={alerta ? 'alert' : undefined}>
             <Icon name={alerta ? 'warning' : 'verified'} size={22} />
             {alerta && desde ? (
               <>
                 <strong>
-                  {sinPlata ? 'Te quedarías sin plata' : 'Queda justa'} desde el {fmtDiaTexto(desde)}
+                  {sinDinero ? 'Te quedarías sin dinero' : 'Queda justa'} desde el {fmtDiaTexto(desde)}
                 </strong>
                 <span>
                   El {fmtDiaTexto(alerta.fecha)} bajaría a {f(alerta.saldo)}

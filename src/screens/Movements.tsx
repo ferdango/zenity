@@ -312,7 +312,7 @@ export function Movements() {
                           caption: `${incomeCats[0].transactions.length} movimientos`,
                           amount: <Amount value={incomeCats[0].total} sign="always" />,
                           trend: 'up',
-                          note: 'Lo que más plata te trajo.',
+                          note: 'Lo que más dinero te trajo.',
                         },
                         {
                           id: expenseCats[0].id,
@@ -320,7 +320,7 @@ export function Movements() {
                           caption: `${expenseCats[0].transactions.length} movimientos`,
                           amount: <Amount value={-expenseCats[0].total} sign="always" />,
                           trend: 'down',
-                          note: 'En lo que más se te fue la plata.',
+                          note: 'En lo que más se te fue el dinero.',
                         },
                       ]}
                     />

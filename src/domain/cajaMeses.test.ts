@@ -47,7 +47,7 @@ describe('caja por mes', () => {
     cerca(total(r.sale), meses.reduce((t, m) => t + m.saldria, 0), 1)
   })
 
-  test('las facturas vencidas van aparte: no se cuentan como plata segura', () => {
+  test('las facturas vencidas van aparte: no se cuentan como dinero seguro', () => {
     assert.equal(resumenProyeccion(caja).vencido, 4130)
   })
 })

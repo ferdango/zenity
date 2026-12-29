@@ -172,13 +172,13 @@ export function Rentabilidad() {
                 <strong className={styles.bannerTitle}>
                   {pierde.label}: perdiste <Money value={pierde.perdida} />
                 </strong>
-                {pierde.id === 'comisiones' ? 'Pide Yape o transferencia en vez de tarjeta.' : 'Compraste sin factura. Pídela con tu RUC y recuperas esa plata.'}
+                {pierde.id === 'comisiones' ? 'Pide Yape o transferencia en vez de tarjeta.' : 'Compraste sin factura. Pídela con tu RUC y recuperas ese dinero.'}
               </span>
             </div>
           ) : (
             <p className={styles.nota}>
               <Icon name="verified" size={18} />
-              <span>No encontré plata perdida. Abajo ves cuánto se lleva cada gasto.</span>
+              <span>No encontré dinero perdido. Abajo ves cuánto se lleva cada gasto.</span>
             </p>
           )}
           <div className={c.barras}>

@@ -31,7 +31,7 @@ function useNow(): number {
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 
 /**
- * «Conexiones» separadas por tipo: las cuentas (donde está la plata, su saldo se suma), los canales de
+ * «Conexiones» separadas por tipo: las cuentas (donde está el dinero, su saldo se suma), los canales de
  * venta (por dónde te pagan; lo que cobran ya se abonó en una cuenta, así que no se suman), las
  * tarjetas de crédito (deuda) y los archivos.
  */

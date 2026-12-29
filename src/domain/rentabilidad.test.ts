@@ -28,7 +28,7 @@ describe('rentabilidad por canal', () => {
     assert.equal(ferreteria.mejorOperacion?.id, ops[0].id)
   })
 
-  test('cada venta cuenta en la conexión donde entró la plata', () => {
+  test('cada venta cuenta en la conexión donde entró el dinero', () => {
     assert.equal(canalDeVenta({ canal: 'YAPE', glosa: 'YAPE MARIA' }), 'yape')
     assert.equal(canalDeVenta({ canal: 'POS_LIQUIDACION', glosa: 'ABONO LIQUIDACION NIUBIZ 0012' }), 'niubiz')
     assert.equal(canalDeVenta({ canal: 'POS_LIQUIDACION', glosa: 'ABONO IZIPAY' }), 'izipay')

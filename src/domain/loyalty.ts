@@ -111,7 +111,7 @@ export interface DefLogro {
 
 export const LOGROS: DefLogro[] = [
   // Resultados en el negocio: lo que el dueño gana de verdad al aprender
-  { id: 'plata-vuelve', tipo: 'resultado', titulo: 'La plata vuelve', detalle: 'Recibe el pago de un cliente que te debía', icon: 'savings', xp: 40, meta: 1, actual: (d) => d.cobrosRecibidos ?? 0 },
+  { id: 'plata-vuelve', tipo: 'resultado', titulo: 'El dinero vuelve', detalle: 'Recibe el pago de un cliente que te debía', icon: 'savings', xp: 40, meta: 1, actual: (d) => d.cobrosRecibidos ?? 0 },
   { id: 'caja-colchon', tipo: 'resultado', titulo: 'Caja con colchón', detalle: 'Que tu caja de los próximos 60 días no baje de tu colchón', icon: 'shield', xp: 50, meta: 1, actual: (d) => (d.cajaConColchon ? 1 : 0) },
   { id: 'mes-en-orden', tipo: 'resultado', titulo: 'Mes en orden', detalle: 'Llega a 90% conciliado este mes', icon: 'task_alt', xp: 50, meta: 90, formato: 'pct', actual: (d) => d.conciliadoPct ?? 0 },
   // Hábitos: la constancia que hace que los resultados lleguen
@@ -121,7 +121,7 @@ export const LOGROS: DefLogro[] = [
   { id: 'decide', tipo: 'habito', titulo: 'Decides con tus números', detalle: 'Toma tu decisión de la semana en el Inicio', icon: 'lightbulb', xp: 20, meta: 1, actual: (d) => d.decisiones ?? 0 },
   { id: 'estudiante', tipo: 'habito', titulo: 'Buen estudiante', detalle: 'Aprueba 3 lecciones', icon: 'school', xp: 30, meta: 3, actual: (d) => d.lecciones },
   { id: 'cobrador', tipo: 'habito', titulo: 'Cobrador puntual', detalle: 'Recuérdale el pago a 2 clientes', icon: 'payments', xp: 30, meta: 2, actual: (d) => d.recordatorios },
-  { id: 'plata-ordenada', tipo: 'habito', titulo: 'Plata ordenada', detalle: 'Completa la unidad «Ordena tu plata»', icon: 'account_balance_wallet', xp: 50, meta: 1, actual: (d) => (d.unidadesCompletas.includes('ordena') ? 1 : 0) },
+  { id: 'plata-ordenada', tipo: 'habito', titulo: 'Dinero ordenado', detalle: 'Completa la unidad «Ordena tu dinero»', icon: 'account_balance_wallet', xp: 50, meta: 1, actual: (d) => (d.unidadesCompletas.includes('ordena') ? 1 : 0) },
   { id: 'racha-7', tipo: 'habito', titulo: 'Una semana seguida', detalle: 'Haz tareas 7 días seguidos', icon: 'local_fire_department', xp: 50, meta: 7, actual: (d) => d.racha },
   { id: 'nivel-3', tipo: 'habito', titulo: 'Previsor', detalle: 'Llega al nivel 3', icon: 'military_tech', xp: 40, meta: 3, actual: (d) => d.nivel },
 ]

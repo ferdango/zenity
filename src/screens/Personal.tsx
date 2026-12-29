@@ -83,7 +83,7 @@ export function Personal() {
           <ProgressBar value={reto.dias / RETO_DIAS} label={`Reto de ${RETO_DIAS} días con cuentas separadas`} />
           <p className={styles.small}>
             {reto.dias >= RETO_DIAS
-              ? 'Listo. 30 días sin pagar lo tuyo con la plata del negocio.'
+              ? 'Listo. 30 días sin pagar lo tuyo con el dinero del negocio.'
               : reto.reinicio
                 ? `Volvió a empezar el ${fmtDiaMes(reto.reinicio.fecha)} por «${tituloMovimiento(reto.reinicio)}».`
                 : 'No pagues lo tuyo con la cuenta del negocio.'}

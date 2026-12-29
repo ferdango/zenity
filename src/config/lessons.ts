@@ -47,10 +47,10 @@ export const LESSONS: Record<LessonId, Builder> = {
     accion: { label: 'Ver pagos sin factura', to: '/conciliacion?estado=PAGADO_SIN_FACTURA' },
   }),
   L03: (c) => ({
-    titulo: '¿Qué es la detracción y dónde está esa plata?',
+    titulo: '¿Qué es la detracción y dónde está ese dinero?',
     disparador: 'Cuando un cobro llega con detracción',
     cuerpo:
-      'En algunos servicios tu cliente no te paga todo: deposita un porcentaje en tu cuenta de detracciones del Banco de la Nación. No lo perdiste. Esa plata sirve para pagar tus impuestos y, si sobra, puedes pedir que la liberen.',
+      'En algunos servicios tu cliente no te paga todo: deposita un porcentaje en tu cuenta de detracciones del Banco de la Nación. No lo perdiste. Ese dinero sirve para pagar tus impuestos y, si sobra, puedes pedir que lo liberen.',
     comoTeAfecta: c.detraccion
       ? `En la factura ${c.detraccion.doc} te detrajeron ${c.detraccion.monto}. Están en tu cuenta de detracciones del Banco de la Nación.`
       : 'Cuando un cliente te pague con detracción, aquí verás cuánto quedó en el Banco de la Nación.',
@@ -70,7 +70,7 @@ export const LESSONS: Record<LessonId, Builder> = {
     titulo: 'Separa tu bolsillo del de tu negocio',
     disparador: 'Cuando marcas un gasto como personal',
     cuerpo:
-      'Si pagas gastos de tu casa con la cuenta del negocio, ya no sabes cuánto gana tu negocio de verdad. Separarlos te deja ver tu utilidad real, pedir crédito con números claros y no gastar la plata de tus proveedores.',
+      'Si pagas gastos de tu casa con la cuenta del negocio, ya no sabes cuánto gana tu negocio de verdad. Separarlos te deja ver tu utilidad real, pedir crédito con números claros y no gastar el dinero de tus proveedores.',
     comoTeAfecta: `Este mes salieron ${c.personalMes.monto} del negocio para gastos personales (${c.personalMes.count} movimientos).`,
     accion: { label: 'Ver mis gastos personales', to: '/personal' },
   }),
@@ -78,9 +78,9 @@ export const LESSONS: Record<LessonId, Builder> = {
     titulo: 'Vender al crédito también cuesta',
     disparador: 'Cuando una factura pasa 30 días vencida',
     cuerpo:
-      'Cuando vendes al crédito, financias a tu cliente con tu propia plata. Mientras no te paga, tú igual pagas proveedores, sueldos e impuestos. Cobrar a tiempo es tan importante como vender.',
+      'Cuando vendes al crédito, financias a tu cliente con tu propio dinero. Mientras no te paga, tú igual pagas proveedores, sueldos e impuestos. Cobrar a tiempo es tan importante como vender.',
     comoTeAfecta: c.vencida
-      ? `${c.vencida.cliente} te debe ${c.vencida.monto} hace ${c.vencida.dias} días. Si pidieras esa plata prestada al 2.5% mensual, te costaría unos ${c.vencida.costo}.`
+      ? `${c.vencida.cliente} te debe ${c.vencida.monto} hace ${c.vencida.dias} días. Si pidieras ese dinero prestado al 2.5% mensual, te costaría unos ${c.vencida.costo}.`
       : 'No tienes facturas con más de 30 días de atraso.',
     accion: { label: 'Ver quién te debe', to: '/cobrar' },
   }),

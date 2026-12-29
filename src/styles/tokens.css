@@ -91,7 +91,7 @@
   /*
    * Colores sólidos que guían la vista, cada uno con un solo significado:
    * violeta = te toca responder o tocar · verde = ganas o va bien · rojo = urgente o pierdes ·
-   * champán = cuidado o por cobrar · noche = tu plata. Sobre champán el texto va en noche; en el resto, blanco.
+   * champán = cuidado o por cobrar · noche = tu dinero. Sobre champán el texto va en noche; en el resto, blanco.
    */
   --z-chip-violet: #6236d6;
   --z-chip-green: #12804a;
