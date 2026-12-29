@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BusinessSwitcher } from '../components/Business'
 import { Button } from '../components/Button'
@@ -46,52 +46,48 @@ const ACCIONES = [
 const HOY_MES = MONTHS[Number(HOY.slice(5, 7)) - 1].toLowerCase()
 
 /**
- * El día en una mirada: cuánto vendió y cuánto le falta para cubrir lo que cuesta abrir. Cuando lo cubre,
- * la cifra pasa a ser lo que gana de verdad. Así nunca dice «estás ganando» antes de tiempo.
+ * Lo ganado solo hoy, en pequeño bajo la cifra del mes. Mientras no cubre lo que cuesta abrir, dice cuánto
+ * vendió y cuánto le falta: nunca «ganaste» antes de tiempo. Al tocarlo explica de dónde sale.
  */
-function DiaDeHoy({ g, ojo }: { g: GananciaHoy; ojo: ReactNode }) {
+function Hoy({ g }: { g: GananciaHoy }) {
   const [abierto, setAbierto] = useState(false)
   const { hideBalances } = useApp()
   // Lo estimado va en soles redondos; lo que ya se cobró, exacto
   const aprox = (n: number) => (hideBalances ? 'S/ ••••' : fmtSolesCorto(Math.round(n)))
   const gana = g.neto !== null && g.neto >= 0 && g.vendido > 0
-  const falta = g.meta === null ? 0 : Math.max(0, Math.ceil(g.meta - g.vendido))
-  return (
+  const porCubrir = !gana && g.meta !== null && g.meta > 0
+  const cabecera = (
     <>
-      <span className={styles.bandLabel}>
-        {gana ? 'Hoy ya estás ganando' : 'Hoy vendiste'}
-        {ojo}
+      <span className={styles.hoyTexto}>
+        <span className={styles.cifraLabel}>{gana ? 'Solo hoy ganaste' : 'Hoy vendiste'}</span>
+        {gana && (
+          <span className={styles.hoyNota}>
+            Vendiste <Money value={g.vendido} />
+          </span>
+        )}
+        {porCubrir && <span className={styles.hoyNota}>Vende {aprox(Math.max(0, Math.ceil(g.meta! - g.vendido)))} más y empiezas a ganar</span>}
       </span>
-      <Money animated value={gana ? g.neto! : g.vendido} className={styles.bandAmount} />
-      {g.meta !== null && g.quedaPor100 !== null && (gana || g.meta > 0) && (
-        <div className={styles.dia}>
-          {!gana && <ProgressBar value={g.vendido / g.meta} label="Cuánto cubriste de los gastos de hoy" />}
-          <p className={styles.diaFrase}>
-            {gana ? (
-              <>
-                Vendiste <Money value={g.vendido} />
-                {g.costoDia > 0 ? ' y ya cubriste los gastos de tu día.' : '.'}
-              </>
-            ) : (
-              <>
-                Vende <strong>{aprox(falta)}</strong> más y empiezas a ganar hoy.
-              </>
-            )}
-          </p>
-          <button type="button" className={styles.diaBoton} onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
-            {abierto ? 'Ocultar' : '¿Cómo lo sé?'}
-            <Icon name={abierto ? 'expand_less' : 'expand_more'} size={18} />
-          </button>
-          {abierto && (
-            <p className={styles.diaDetalle}>
-              De cada S/ 100 que cobras te quedan S/&nbsp;{Math.round(g.quedaPor100)}, {g.conIgv ? 'ya sin IGV ni mercadería' : 'ya sin la mercadería'}.
-              {g.costoDia > 0 && ` Tu día cuesta ${aprox(g.costoDia)} en alquiler, servicios y contador: empiezas a ganar cuando vendes ${aprox(g.meta)}.`} No cuenta sueldos ni impuestos. Es un estimado con tus datos de{' '}
-              {MONTHS[Number(g.mesMargen!.slice(5, 7)) - 1].toLowerCase()}.
-            </p>
-          )}
-        </div>
-      )}
+      <Money value={gana ? g.neto! : g.vendido} className={styles.cifraValor} />
     </>
+  )
+  if (g.quedaPor100 === null || g.meta === null) return <div className={`${styles.cifra} ${styles.hoy}`}>{cabecera}</div>
+  return (
+    <button type="button" className={`${styles.cifra} ${styles.hoy}`} onClick={() => setAbierto(!abierto)} aria-expanded={abierto} data-ripple="">
+      {cabecera}
+      <Icon name={abierto ? 'expand_less' : 'expand_more'} size={18} />
+      {porCubrir && (
+        <span className={styles.hoyBarra}>
+          <ProgressBar value={g.vendido / g.meta} label="Cuánto cubriste de los gastos de hoy" />
+        </span>
+      )}
+      {abierto && (
+        <span className={styles.hoyDetalle}>
+          De cada S/ 100 que cobras te quedan S/&nbsp;{Math.round(g.quedaPor100)}, {g.conIgv ? 'ya sin IGV ni mercadería' : 'ya sin la mercadería'}.
+          {g.costoDia > 0 && ` Tu día cuesta ${aprox(g.costoDia)} en alquiler, servicios y contador: empiezas a ganar cuando vendes ${aprox(g.meta)}.`} Es un estimado con tus datos de{' '}
+          {MONTHS[Number(g.mesMargen!.slice(5, 7)) - 1].toLowerCase()}.
+        </span>
+      )}
+    </button>
   )
 }
 
@@ -233,7 +229,14 @@ export function Home() {
                 {greeting.text}, {profile.firstName}
               </h1>
               {ganancia ? (
-                <DiaDeHoy g={ganancia} ojo={ojo} />
+                <>
+                  <span className={styles.bandLabel}>
+                    En {HOY_MES} {ganancia.mes.utilidadOperativa >= 0 ? 'llevas ganando' : 'vas perdiendo'}
+                    {ojo}
+                  </span>
+                  <Money animated value={Math.abs(ganancia.mes.utilidadOperativa)} className={styles.bandAmount} />
+                  <p className={styles.bandMeta}>Hasta hoy, antes de sueldos e impuestos</p>
+                </>
               ) : (
                 <>
                   <span className={styles.bandLabel}>
@@ -245,15 +248,7 @@ export function Home() {
               )}
               {ganancia ? (
                 <div className={styles.cifras}>
-                  <Link to="/resultados" className={`${styles.cifra} ${styles.cifraMes}`} data-ripple="">
-                    <span className={styles.cifraLabel}>
-                      En {HOY_MES} {ganancia.mes.utilidadOperativa >= 0 ? 'llevas ganando' : 'vas perdiendo'}
-                    </span>
-                    <span className={styles.cifraFin}>
-                      <Money value={Math.abs(ganancia.mes.utilidadOperativa)} className={styles.cifraValor} />
-                      <Icon name="chevron_right" size={18} />
-                    </span>
-                  </Link>
+                  <Hoy g={ganancia} />
                   <Link to="/caja" className={styles.cifra} data-ripple="">
                     <span className={styles.cifraLabel}>
                       <Icon name="account_balance_wallet" size={16} />
