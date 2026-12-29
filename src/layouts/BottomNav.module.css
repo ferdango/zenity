@@ -93,3 +93,15 @@
     display: none;
   }
 }
+
+/* Celulares angostos: «Pregúntale» entra completo */
+@media (max-width: 350px) {
+  .nav {
+    padding-inline: 2px;
+  }
+
+  .item {
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+  }
+}
