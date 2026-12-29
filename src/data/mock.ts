@@ -229,7 +229,7 @@ export const HOME_INSIGHTS: Insight[] = [
 
 /* ── Fuentes de conexión ────────────────────────────────────── */
 
-export type SourceKind = 'bank' | 'wallet' | 'api' | 'file'
+export type SourceKind = 'bank' | 'wallet' | 'pos' | 'api' | 'file'
 
 export interface Source {
   id: string
@@ -258,6 +258,7 @@ export const SOURCE_FILTERS: Array<{ id: 'all' | SourceKind; label: string }> = 
   { id: 'all', label: 'Todos' },
   { id: 'bank', label: 'Bancos' },
   { id: 'wallet', label: 'Billeteras' },
+  { id: 'pos', label: 'POS y pasarelas' },
   { id: 'api', label: 'APIs' },
   { id: 'file', label: 'Archivos' },
 ]

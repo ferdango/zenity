@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 import { seedBodega } from '../data/seed/bodega.ts'
 import { seedFerreteria } from '../data/seed/ferreteria.ts'
 import { analyze } from './engine.ts'
-import { deVentasAGanancia, rentabilidad, rentabilidadDelMes } from './rentabilidad.ts'
+import { canalDeVenta, deVentasAGanancia, rentabilidad, rentabilidadDelMes } from './rentabilidad.ts'
 import { resultadoAlDia } from './resultados.ts'
 
 const HOY = '2026-11-18'
@@ -12,8 +12,8 @@ const vacio = { corrections: [], rules: [], extraMovements: [], overrides: {} }
 const ferreteria = rentabilidad(analyze(seedFerreteria(), vacio), HOY)
 const bodega = rentabilidad(analyze(seedBodega(), vacio), HOY)
 
-describe('rentabilidad por operación', () => {
-  test('mira los últimos 90 días y reparte todas las ventas entre las operaciones', () => {
+describe('rentabilidad por canal', () => {
+  test('mira los últimos 90 días y reparte todas las ventas entre los canales', () => {
     assert.equal(ferreteria.desde, '2026-08-21')
     const suma = ferreteria.operaciones.reduce((s, o) => s + o.ventas, 0)
     assert.ok(Math.abs(suma - ferreteria.ventas) < 1)
@@ -22,23 +22,40 @@ describe('rentabilidad por operación', () => {
   })
 
   test('ordena por utilidad y cada una resta mercadería y sus costos propios', () => {
-    const ops = ferreteria.operaciones
+    const ops = ferreteria.operaciones.filter((o) => o.id !== 'pendiente')
     for (let i = 1; i < ops.length; i++) assert.ok(ops[i - 1].utilidad >= ops[i].utilidad)
     for (const o of ops) assert.ok(Math.abs(o.ventas - o.costoMercaderia - o.costosPropios - o.utilidad) < 0.05, o.id)
     assert.equal(ferreteria.mejorOperacion?.id, ops[0].id)
   })
 
-  test('el crédito paga el costo de esperar y la tarjeta la comisión del POS', () => {
-    const credito = ferreteria.operaciones.find((o) => o.id === 'credito')!
-    const yape = ferreteria.operaciones.find((o) => o.id === 'yape')!
-    const tarjeta = ferreteria.operaciones.find((o) => o.id === 'tarjeta')!
-    assert.ok(credito.costosPropios > 0 && /días para cobrar/.test(credito.detalleCostos!))
-    assert.ok(tarjeta.costosPropios > 0 && /Comisión del POS/.test(tarjeta.detalleCostos!))
-    assert.equal(yape.costosPropios, 0)
-    assert.ok(yape.por100 > credito.por100)
-    // El crédito deja más en total, pero Yape deja más por cada S/ 100
-    assert.equal(ferreteria.mejorOperacion?.id, 'credito')
-    assert.equal(ferreteria.mejorPor100?.id, 'yape')
+  test('cada venta cuenta en la conexión donde entró la plata', () => {
+    assert.equal(canalDeVenta({ canal: 'YAPE', glosa: 'YAPE MARIA' }), 'yape')
+    assert.equal(canalDeVenta({ canal: 'POS_LIQUIDACION', glosa: 'ABONO LIQUIDACION NIUBIZ 0012' }), 'niubiz')
+    assert.equal(canalDeVenta({ canal: 'POS_LIQUIDACION', glosa: 'ABONO IZIPAY' }), 'izipay')
+    assert.equal(canalDeVenta({ canal: 'TRANSFERENCIA', glosa: 'PLIN JUAN' }), 'plin')
+    assert.equal(canalDeVenta({ canal: 'TRANSFERENCIA', glosa: 'TRANSF. ANDINA' }), 'banco')
+    assert.equal(canalDeVenta({ canal: 'DEPOSITO_EFECTIVO', glosa: 'DEPOSITO EFECTIVO' }), 'banco')
+    assert.equal(canalDeVenta(undefined), 'pendiente')
+  })
+
+  test('cada canal reparte sus ventas por forma de pago', () => {
+    for (const r of [ferreteria, bodega]) for (const o of r.operaciones) assert.ok(Math.abs(o.formas.reduce((s, x) => s + x.ventas, 0) - o.ventas) < 0.05, o.id)
+    const banco = ferreteria.operaciones.find((o) => o.id === 'banco')!
+    assert.deepEqual(banco.formas.map((x) => x.label).sort(), ['Depósitos de efectivo', 'Facturas al crédito', 'Transferencias'])
+    assert.deepEqual(bodega.operaciones.map((o) => o.formas.map((x) => x.label)), [['Depósitos de efectivo'], ['Yape']])
+  })
+
+  test('el POS paga su comisión, el crédito cuesta esperarlo y lo no cobrado va al final sin competir', () => {
+    const de = (id: string) => ferreteria.operaciones.find((o) => o.id === id)!
+    assert.ok(de('niubiz').comision > 0 && /Comisión del POS/.test(de('niubiz').detalleCostos!))
+    assert.ok(de('banco').espera > 0 && /días para cobrar/.test(de('banco').detalleCostos!))
+    assert.equal(de('yape').costosPropios, 0)
+    assert.equal(ferreteria.operaciones.at(-1)!.id, 'pendiente')
+    assert.equal(ferreteria.mejorOperacion?.id, 'banco')
+    // Yape y el banco dejan S/ 40 de cada S/ 100: no se dice que uno gana al otro
+    assert.equal(ferreteria.mejorPor100, null)
+    const mes = rentabilidad(analyze(seedFerreteria(), vacio), HOY, 18)
+    assert.equal(mes.peorPor100?.id, 'niubiz')
   })
 })
 
@@ -62,7 +79,8 @@ describe('gasto que más te hace perder', () => {
   test('en el Nuevo RUS no hay IGV que recuperar: no se inventa una pérdida', () => {
     assert.equal(bodega.gastoQueMasPierde, null)
     assert.equal(bodega.perdidaTotal, 0)
-    assert.equal(bodega.mejorOperacion?.id, 'efectivo')
+    // Lo que vende en efectivo solo se ve al depositarlo: cuenta en su banco
+    assert.deepEqual(bodega.operaciones.map((o) => o.id), ['banco', 'yape'])
   })
 })
 

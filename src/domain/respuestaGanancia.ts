@@ -4,7 +4,7 @@
  * Función pura: el chat solo pinta lo que sale de aquí.
  */
 import type { Analysis } from './engine.ts'
-import { OPERACIONES, type OperacionId, rentabilidad } from './rentabilidad.ts'
+import { CANALES_VENTA, type CanalId, rentabilidad, type Rentabilidad } from './rentabilidad.ts'
 import { compararMismaFecha, estadoResultados, gananciaDeHoy, mesesConDatos, resultadoAlDia } from './resultados.ts'
 import { rangoDe } from './rangos.ts'
 import { addDays, addMonths, diffDays, fmtSoles, fmtSolesCorto, lastDayOfMonth, monthOf, round2 } from './util.ts'
@@ -27,13 +27,22 @@ const MI_MES = { label: 'Ver Mi mes', to: '/resultados', icon: 'receipt_long' }
 const DONDE = { label: 'Ver dónde gano', to: '/rentabilidad', icon: 'emoji_events' }
 const ANTES = 'Es tu ganancia antes de sueldos e impuestos.'
 
-const CANALES: [RegExp, OperacionId][] = [
-  [/\b(yape|plin)\b/, 'yape'],
-  [/\b(tarjetas?|pos)\b/, 'tarjeta'],
-  [/\befectivo\b/, 'efectivo'],
-  [/\btransferencias?\b/, 'transferencia'],
-  [/\b(al|a) credito\b|\bcreditos?\b/, 'credito'],
+/** Un canal es una conexión del negocio. `ids` vacío: se puede conectar, pero aún no trae ventas al motor. */
+interface Canal {
+  nombre: string
+  ids: CanalId[]
+}
+const CANALES: [RegExp, Canal][] = [
+  [/\byape\b/, { nombre: 'Yape', ids: ['yape'] }],
+  [/\bplin\b/, { nombre: 'Plin', ids: ['plin'] }],
+  [/\bizipay\b/, { nombre: 'Izipay', ids: ['izipay'] }],
+  [/\b(niubiz|visanet)\b/, { nombre: 'Niubiz', ids: ['niubiz'] }],
+  [/\bculqi\b/, { nombre: 'Culqi', ids: ['culqi'] }],
+  [/\b(tarjetas?|pos)\b/, { nombre: 'tarjeta', ids: ['niubiz', 'izipay', 'culqi', 'pos'] }],
+  [/\b(excel|google sheets)\b/, { nombre: 'Excel', ids: [] }],
+  [/\b(bcp|transferencias?|depositos?)\b/, { nombre: CANALES_VENTA.banco.label, ids: ['banco'] }],
 ]
+const opDe = (r: Rentabilidad, canal: Canal) => r.operaciones.find((o) => canal.ids.includes(o.id))
 const GANAR = /\b(gan(o|e|as|a|ando|ado|amos|aste|ancias?)|utilidad(es)?|margen|perd(i|iendo|ido|imos)|pierdo|deja|dejo|dejan|le queda|me queda)\b/
 const COMPARAR = /\b(compar\w*|mejor|peor|versus|vs)\b|\b(mas|menos|igual) que\b/
 const MES_PASADO = /\bmes (pasado|anterior)\b/
@@ -46,7 +55,9 @@ export function respuestaGanancia(q: string, a: Analysis, hoy: string): Respuest
     /\b(canal(es)?|medios? de pago|tipos? de venta|donde (gano|pierdo|estoy ganando))\b/.test(q) || /\b(que|cual)\b.*\b(ventas?|operacion)\b.*\b(deja|dejan|conviene|mas|mejor)\b/.test(q)
   const vende = /\b(vend\w+|ventas?)\b/.test(q)
   const contraMes = COMPARAR.test(q) && (MES_PASADO.test(q) || /\bcomo (voy|vamos|va)\b|\bvoy (mejor|peor)\b/.test(q))
-  if (!GANAR.test(q) && !contraMes && !canales && !(canal && vende)) return null
+  const efectivo = /\befectivo\b/.test(q)
+  const credito = /\b(al|a) credito\b|\bcreditos?\b/.test(q)
+  if (!GANAR.test(q) && !contraMes && !canales && !((canal || efectivo || credito) && vende)) return null
 
   const mesHoy = monthOf(hoy)
   const diaHoy = Number(hoy.slice(8, 10))
@@ -70,11 +81,15 @@ export function respuestaGanancia(q: string, a: Analysis, hoy: string): Respuest
   const corto = /\bhoy\b/.test(q) && !/\bhasta hoy\b/.test(q) ? 'hoy' : /\bayer\b/.test(q) ? 'ayer' : /\besta semana\b/.test(q) ? 'semana' : null
 
   if (contraMes) return comparar(a, mes, dia ?? (mes === mesHoy ? diaHoy : 31), hoy)
-  if (corto) return pocosDias(a, corto, canal, hoy)
-
   const cierre = mes === mesHoy ? hoy : lastDayOfMonth(mes)
   const fecha = dia === null ? cierre : [`${mes}-${String(dia).padStart(2, '0')}`, cierre].sort()[0]
   const cuando = dia !== null ? `Del 1 al ${Number(fecha.slice(8, 10))} de ${nombre(mes)}` : mes === mesHoy ? `En lo que va de ${nombre(mes)}` : `En ${nombre(mes)}`
+  if (!canal && (efectivo || credito)) {
+    const rango = corto ? rangoDe(corto, hoy) : { desde: `${mes}-01`, hasta: fecha }
+    const frase = corto === 'hoy' ? 'Hoy' : corto === 'ayer' ? 'Ayer' : corto ? 'Esta semana' : cuando
+    return efectivo ? enEfectivo(a, rango, frase) : alCredito(a, rango, frase)
+  }
+  if (corto) return pocosDias(a, corto, canal, hoy)
   if (canal || canales) return porCanal(a, canal, fecha, cuando, hoy)
 
   const e = dia === null ? estadoResultados(a, mes, hoy) : resultadoAlDia(a, mes, dia, hoy)
@@ -124,15 +139,15 @@ function comparar(a: Analysis, mes: string, dia: number, hoy: string): Respuesta
 }
 
 /** Hoy, ayer o la semana: lo vendido y si ya cubre lo que cuestan esos días (como el Inicio). */
-function pocosDias(a: Analysis, preset: 'hoy' | 'ayer' | 'semana', canal: OperacionId | null, hoy: string): RespuestaGanancia {
+function pocosDias(a: Analysis, preset: 'hoy' | 'ayer' | 'semana', canal: Canal | null, hoy: string): RespuestaGanancia {
   const { desde, hasta } = rangoDe(preset, hoy)
   const largo = diffDays(desde, hasta) + 1
   const cuando = preset === 'hoy' ? 'Hoy' : preset === 'ayer' ? 'Ayer' : 'Esta semana'
   const dias = Array.from({ length: largo }, (_, i) => gananciaDeHoy(a, addDays(desde, i)))
   const margen = dias[0].margen
-  const op = canal ? rentabilidad(a, hasta, largo).operaciones.find((o) => o.id === canal) : null
+  const op = canal ? opDe(rentabilidad(a, hasta, largo), canal) : null
   const ventas = canal ? (op?.ventas ?? 0) : round2(dias.reduce((s, g) => s + g.ventas, 0))
-  const donde = canal ? ` en ${OPERACIONES[canal].label.toLowerCase()}`.replace('yape o plin', 'Yape o Plin').replace('(pos)', '(POS)') : ''
+  const donde = canal ? ` por ${op?.label ?? canal.nombre}` : ''
   const accion = canal ? DONDE : { label: 'Ver ingresos', to: '/movimientos/ingresos', icon: 'trending_up' }
   if (ventas <= 0) return { frase: [`${cuando} no hay ventas registradas${donde}.`], accion }
   if (margen === null) return { frase: [`${cuando} vendiste `, { b: fmtSoles(ventas) }, `${donde}. Aún no tengo un mes cerrado para estimar tu ganancia.`], accion }
@@ -161,7 +176,7 @@ function pocosDias(a: Analysis, preset: 'hoy' | 'ayer' | 'semana', canal: Operac
   const gana = round2(ventas * margen - (op?.costosPropios ?? 0))
   return {
     // «Te dejan», no «ganas»: falta restar los gastos del negocio
-    frase: [`${cuando} tus ventas${donde.replace(' en ventas', '')} te ${preset === 'ayer' ? 'dejaron' : 'dejan'} unos `, monto(gana), '.'],
+    frase: [`${cuando} tus ventas${donde} te ${preset === 'ayer' ? 'dejaron' : 'dejan'} unos `, monto(gana), '.'],
     nota: [
       'Vendiste ',
       { b: fmtSoles(ventas) },
@@ -171,21 +186,43 @@ function pocosDias(a: Analysis, preset: 'hoy' | 'ayer' | 'semana', canal: Operac
   }
 }
 
-function porCanal(a: Analysis, canal: OperacionId | null, fecha: string, cuando: string, hoy: string): RespuestaGanancia {
+/** El efectivo que se queda en la caja no se ve: solo lo que se deposita, que cuenta en el banco. */
+function enEfectivo(a: Analysis, { desde, hasta }: { desde: string; hasta: string }, cuando: string): RespuestaGanancia {
+  const depositos = round2(
+    a.movements.filter((m) => m.canal === 'DEPOSITO_EFECTIVO' && m.monto > 0 && m.fecha.slice(0, 10) >= desde && m.fecha.slice(0, 10) <= hasta).reduce((s, m) => s + m.monto, 0),
+  )
+  return {
+    frase: ['Solo veo el efectivo que depositas, no el que se queda en tu caja. ', ...(depositos > 0 ? [`${cuando} depositaste `, { b: fmtSoles(depositos) }, '.'] : [`${cuando} no hay depósitos.`])],
+    nota: [`Lo que depositas cuenta en tu canal ${CANALES_VENTA.banco.label}.`],
+    accion: DONDE,
+  }
+}
+
+/** Una venta al crédito cuenta en el canal por donde la pagan; mientras tanto, falta cobrarla. */
+function alCredito(a: Analysis, { desde, hasta }: { desde: string; hasta: string }, cuando: string): RespuestaGanancia {
+  const falta = rentabilidad(a, hasta, diffDays(desde, hasta) + 1).operaciones.find((o) => o.id === 'pendiente')?.ventas ?? 0
+  return {
+    frase: falta > 0 ? [`De lo que vendiste ${cuando.replace(/^En lo/, 'en lo').replace(/^(Del|En|Hoy|Ayer|Esta)/, (x) => x.toLowerCase())}, todavía no te pagan `, { b: fmtSoles(falta) }, ' (sin IGV).'] : [`${cuando}, no hay ventas pendientes de cobro.`],
+    nota: ['Tus ventas al crédito cuentan en el canal por donde te las pagan.'],
+    accion: { label: 'Ver quién me debe', to: '/cobrar', icon: 'payments' },
+  }
+}
+
+function porCanal(a: Analysis, canal: Canal | null, fecha: string, cuando: string, hoy: string): RespuestaGanancia {
   const r = rentabilidad(a, fecha, Number(fecha.slice(8, 10)))
   const nota = ['Es lo que queda después de la mercadería y la comisión, antes de alquiler y otros gastos.']
   if (canal) {
-    const op = r.operaciones.find((o) => o.id === canal)
-    const label = OPERACIONES[canal].label
-    if (!op) return { frase: [`${cuando} no hay `, { b: label[0].toLowerCase() + label.slice(1) }, '.'], accion: DONDE }
+    const op = opDe(r, canal)
+    if (!op) return { frase: [`${cuando}, no veo ventas por `, { b: canal.nombre }, '.'], accion: DONDE }
     return {
-      frase: [`${cuando}, tus `, { b: label[0].toLowerCase() + label.slice(1) }, ' te dejaron ', monto(op.utilidad), '.'],
+      frase: [`${cuando}, tus ventas por `, { b: op.label }, ' te dejaron ', monto(op.utilidad), '.'],
       tabla: {
         head: ['Concepto', 'Monto'],
         rows: [
           ['Vendiste (sin IGV)', fmtSoles(op.ventas)],
           ['Mercadería', fmtSoles(-op.costoMercaderia)],
-          ...(op.costosPropios > 0 ? [[canal === 'tarjeta' ? 'Comisión del POS' : 'Costo de esperar el cobro', fmtSoles(-op.costosPropios)]] : []),
+          ...(op.comision > 0 ? [['Comisión del POS', fmtSoles(-op.comision)]] : []),
+          ...(op.espera > 0 ? [['Costo de esperar cobros', fmtSoles(-op.espera)]] : []),
         ],
         foot: ['Te deja', fmtSoles(op.utilidad)],
       },
@@ -193,12 +230,14 @@ function porCanal(a: Analysis, canal: OperacionId | null, fecha: string, cuando:
       accion: DONDE,
     }
   }
-  const lista = [...r.operaciones].sort((x, y) => y.utilidad - x.utilidad)
+  const lista = r.operaciones
   if (!lista.length) return { frase: [`${cuando} no hay ventas registradas.`], accion: DONDE }
   const final = resultadoAlDia(a, monthOf(fecha), Number(fecha.slice(8, 10)), hoy)
   return {
-    frase: [`${cuando}, lo que más te deja son las `, { b: lista[0].label[0].toLowerCase() + lista[0].label.slice(1) }, ': ', monto(lista[0].utilidad), '.'],
-    tabla: { head: ['Canal', 'Vendiste', 'Te deja'], rows: lista.map((o) => [o.label.replace(/^Ventas (con |por |en |al contado por |al )?/, '').replace(/^./, (l) => l.toUpperCase()), entero(o.ventas), entero(o.utilidad)]) },
+    frase: r.mejorOperacion
+      ? [`${cuando}, el canal que más te deja es `, { b: r.mejorOperacion.label }, ': ', monto(r.mejorOperacion.utilidad), '.']
+      : [`${cuando} vendiste, pero todavía no te pagan.`],
+    tabla: { head: ['Canal', 'Vendiste', 'Te deja'], rows: lista.map((o) => [o.id === 'pendiente' ? 'Por cobrar' : o.label, entero(o.ventas), entero(o.utilidad)]) },
     nota: [`${nota[0]} Al final ${final.utilidadOperativa >= 0 ? 'te quedan' : 'pierdes'} `, monto(final.utilidadOperativa), '.'],
     accion: DONDE,
   }

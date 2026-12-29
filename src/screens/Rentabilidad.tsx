@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { SegmentedTabs } from '../components/SegmentedTabs'
 import { TopBar } from '../components/TopBar'
 import { Icon } from '../components/Icon'
@@ -12,16 +12,17 @@ import { deVentasAGanancia } from '../domain/rentabilidad'
 import { fmtDiaMes } from '../domain/util'
 import { fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
+import { tipoDe } from '../state/useConexiones'
 import { useRentabilidad, useResultados } from '../state/useZen'
 
 type Periodo = 'mes' | 'trimestre'
 
 /**
- * «¿Dónde ganas y dónde pierdes?»: qué operación le deja más utilidad al negocio y qué gasto le hace
+ * «¿Dónde ganas y dónde pierdes?»: qué canal (conexión) le deja más utilidad al negocio y qué gasto le hace
  * perder más, en el mes en curso (o en los últimos 3 meses).
  */
 export function Rentabilidad() {
-  const { business } = useApp()
+  const { business, connections } = useApp()
   const [params] = useSearchParams()
   const [periodo, setPeriodo] = useState<Periodo>(params.get('periodo') === 'trimestre' ? 'trimestre' : 'mes')
   const r = useRentabilidad(periodo)
@@ -54,6 +55,9 @@ export function Rentabilidad() {
     )
   }
 
+  // Canales conectados que todavía no traen ventas en el periodo
+  const conVentas = new Set(r.operaciones.map((o) => o.label.toLowerCase()))
+  const sinVentas = connections.filter((x) => tipoDe(x) === 'canal' && !conVentas.has(x.name.toLowerCase()))
   const maxUtilidad = Math.max(...r.operaciones.map((o) => o.utilidad), 1)
   const maxGasto = Math.max(...r.gastos.map((g) => g.total), 1)
   const pierde = r.gastoQueMasPierde
@@ -66,46 +70,70 @@ export function Rentabilidad() {
       <motion.div className={`z-container ${styles.page}`} variants={staggerContainer(0.05)} initial="hidden" animate="show">
         {filtro}
 
-        {/* 1 · Qué operación te deja más utilidad */}
+        {/* 1 · Qué canal te deja más utilidad: cada canal es una conexión del negocio */}
         <motion.section className={styles.section} variants={fadeUp} aria-labelledby="ops-titulo">
-          <SectionHead title="¿Qué venta te deja más?" />
+          <SectionHead title="¿Qué canal te deja más?" />
           <div className={c.barras}>
             {r.operaciones.map((o) => (
               <div key={o.id} className={c.barra}>
                 <div className={c.barraHead}>
-                  <span className={`${styles.rowIcon} ${styles.tonePositive}`}>
+                  <span className={`${styles.rowIcon} ${o.id === 'pendiente' ? styles.toneInfo : styles.tonePositive}`}>
                     <Icon name={o.icon} size={20} />
                   </span>
                   <span className={c.barraLabel}>
                     {o.label}
                     <small>
-                      Te quedan S/ {Math.round(o.por100)} de cada S/ 100
+                      {o.id === 'pendiente' ? 'Facturaste' : 'Vendiste'} <Money value={o.ventas} />
                     </small>
+                    <small>{o.id === 'pendiente' ? 'Aún no entra a ninguna conexión' : `Te quedan S/ ${Math.round(o.por100)} de cada S/ 100`}</small>
                   </span>
                   <span className={c.barraValor}>
                     <Money value={o.utilidad} />
+                    <small>{o.id === 'pendiente' ? 'te dejará' : 'te deja'}</small>
                   </span>
                 </div>
                 <div className={c.track} aria-hidden>
                   <div className={c.fill} data-tono={o.id === r.mejorOperacion?.id ? 'mejor' : undefined} style={{ width: `${Math.max(2, (o.utilidad / maxUtilidad) * 100)}%` }} />
                 </div>
+                {/* Al banco llegan varias formas de pago: cuánto vendió con cada una */}
+                {(o.formas.length > 1 || o.id === 'banco') && (
+                  <ul className={c.formas}>
+                    {o.formas.map((f) => (
+                      <li key={f.label}>
+                        <span>{f.label}</span>
+                        <Money value={f.ventas} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {(o.id === r.mejorOperacion?.id || o.id === r.mejorPor100?.id) && (
                   <span className={c.motivo}>
-                    {o.id === r.mejorOperacion?.id && <span className={c.badge}>La que más te deja en total</span>}
-                    {o.id === r.mejorPor100?.id && <span className={c.badge}>La que más te deja por venta</span>}
+                    {o.id === r.mejorOperacion?.id && <span className={c.badge}>El que más te deja en total</span>}
+                    {o.id === r.mejorPor100?.id && <span className={c.badge}>El que más te deja por venta</span>}
                   </span>
                 )}
               </div>
+            ))}
+            {sinVentas.map((x) => (
+              <Link key={x.id} to={`/conexion/${x.id}`} className={c.barraHead}>
+                <span className={`${styles.rowIcon} ${styles.toneInfo}`}>
+                  <Icon name="storefront" size={20} />
+                </span>
+                <span className={c.barraLabel}>
+                  {x.name}
+                  <small>Conectado. Aún no veo ventas por aquí</small>
+                </span>
+              </Link>
             ))}
           </div>
           <p className={styles.nota}>
             <Icon name="lightbulb" size={18} />
             <span>
               {r.mejorPor100
-                ? `Si puedes elegir, empuja ${r.mejorPor100.frase}: te deja más por cada venta.`
+                ? `Si puedes elegir, cobra por ${r.mejorPor100.label}: te deja más por cada venta.`
                 : r.peorPor100
-                  ? `Lo que menos te deja por venta: ${r.peorPor100.frase}${r.peorPor100.detalleCostos ? ` (${r.peorPor100.detalleCostos.charAt(0).toLowerCase()}${r.peorPor100.detalleCostos.slice(1)})` : ''}.`
-                  : 'Todas tus ventas te dejan parecido: ganas más si vendes más o compras mejor.'}
+                  ? `El que menos te deja por venta es ${r.peorPor100.label}${r.peorPor100.detalleCostos ? ` (${r.peorPor100.detalleCostos.charAt(0).toLowerCase()}${r.peorPor100.detalleCostos.slice(1)})` : ''}.`
+                  : 'Todos tus canales te dejan parecido: ganas más si vendes más o compras mejor.'}
             </span>
           </p>
         </motion.section>
@@ -190,7 +218,7 @@ export function Rentabilidad() {
           </summary>
           <p>
             Tomo tus {r.operaciones.reduce((t, o) => t + o.operaciones, 0)} ventas del periodo (<Money value={r.ventas} />). A cada una le resto lo que te costó la mercadería
-            {r.margen !== null ? ` (${100 - Math.round(r.margen * 100)} de cada S/ 100, según tus compras)` : ''}, la comisión del POS y lo que te cuesta esperar los cobros al crédito. {pasos ? 'El alquiler y los servicios se cuentan por los días que van del mes.' : 'Los gastos salen de los pagos de tus cuentas.'} Sueldos e impuestos no entran.
+            {r.margen !== null ? ` (${100 - Math.round(r.margen * 100)} de cada S/ 100, según tus compras)` : ''}, la comisión del POS y lo que te cuesta esperar los cobros al crédito. {pasos ? 'El alquiler y los servicios se cuentan por los días que van del mes.' : 'Los gastos salen de los pagos de tus cuentas.'} Sueldos e impuestos no entran. El efectivo que se queda en tu caja no lo veo: cuenta cuando lo depositas en tu banco.
           </p>
         </motion.details>
       </motion.div>

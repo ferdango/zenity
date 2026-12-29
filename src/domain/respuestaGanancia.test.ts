@@ -75,12 +75,21 @@ describe('preguntas sobre la ganancia', () => {
     const ops = rentabilidad(f, HOY, 18).operaciones
     const de = (id: string) => ops.find((o) => o.id === id)!.utilidad
     dice('¿cuanto gane por yape este mes?', de('yape'))
-    dice('cuanto gano con tarjeta', de('tarjeta'))
-    dice('cuanto vendi en efectivo', de('efectivo'))
-    for (const q of ['que canal me deja mas', 'que venta me deja mas', 'donde gano mas', 'que canal me conviene']) dice(q, de('transferencia'))
+    dice('cuanto gano con tarjeta', de('niubiz'))
+    dice('cuanto me deja niubiz', de('niubiz'))
+    dice('cuanto gane por transferencia', de('banco'))
+    assert.match(texto('cuanto gane por izipay'), /no veo ventas por .*Izipay/)
+    assert.match(texto('cuanto vendi por excel'), /no veo ventas por .*Excel/)
+    for (const q of ['que canal me deja mas', 'que venta me deja mas', 'donde gano mas', 'que canal me conviene']) dice(q, de('banco'))
     // Y termina en la ganancia de Mi mes: no hay dos respuestas
     dice('que venta me deja mas', mes)
-    assert.match(texto('cuanto gane hoy por yape'), /Hoy tus ventas por Yape o Plin te dejan/)
+    assert.match(texto('cuanto gane hoy por yape'), /Hoy tus ventas por Yape te dejan/)
+  })
+  test('el efectivo solo se ve cuando se deposita, y el crédito cuando se cobra', () => {
+    const depositos = f.movements.filter((m) => m.canal === 'DEPOSITO_EFECTIVO' && m.fecha.slice(0, 7) === '2026-11').reduce((s, m) => s + m.monto, 0)
+    dice('cuanto vendi en efectivo', depositos)
+    assert.match(texto('cuanto gane en efectivo'), /no el que se queda en tu caja/)
+    dice('cuanto vendi al credito', rentabilidad(f, HOY, 18).operaciones.find((o) => o.id === 'pendiente')!.ventas)
   })
   test('contra el mes pasado, a la misma fecha', () => {
     const d = compararMismaFecha(f, '2026-11', 18, HOY)!.diferencia

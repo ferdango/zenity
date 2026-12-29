@@ -1,9 +1,10 @@
 /**
  * Las dos preguntas que el banco no responde:
- *  1. ¿Qué operación me deja más utilidad? Las ventas se agrupan por cómo se venden y se cobran
- *     (Yape, efectivo, tarjeta, transferencia o al crédito). A cada una se le resta el costo de la
- *     mercadería (margen bruto real del periodo) y sus costos propios: la comisión del POS y el costo de
- *     esperar el cobro de las facturas a crédito.
+ *  1. ¿Qué canal me deja más utilidad? Un canal es una conexión del negocio (su banco, Yape, Niubiz,
+ *     Izipay…): cada venta cuenta en la conexión donde entró la plata. A cada canal se le resta el costo
+ *     de la mercadería (margen bruto real del periodo) y sus costos propios: la comisión del POS y el
+ *     costo de esperar el cobro de las facturas a crédito. El efectivo solo se ve cuando se deposita, así
+ *     que cuenta en el banco; lo facturado que aún no entra a ninguna conexión va aparte.
  *  2. ¿Qué gasto me hace perder más? La plata que se pierde sin necesidad: compras sin factura (el IGV
  *     que no se descuenta y la renta que no se deduce) y comisiones. Junto a eso, el gasto que más pesa
  *     sobre las ventas.
@@ -18,28 +19,37 @@ import type { EstadoResultados } from './resultados.ts'
 import type { BankMovement, CategoriaId, Comprobante } from './types.ts'
 import { addDays, diffDays, round2 } from './util.ts'
 
-export type OperacionId = 'yape' | 'efectivo' | 'tarjeta' | 'transferencia' | 'credito'
+export type CanalId = 'banco' | 'yape' | 'plin' | 'niubiz' | 'izipay' | 'culqi' | 'pos' | 'pendiente'
 
-/** `frase`: cómo se dice dentro de una oración («te conviene vender por Yape o Plin»). */
-export const OPERACIONES: Record<OperacionId, { label: string; frase: string; icon: string; detalle: string }> = {
-  yape: { label: 'Ventas por Yape o Plin', frase: 'vender por Yape o Plin', icon: 'qr_code_2', detalle: 'Cobradas al instante con QR' },
-  efectivo: { label: 'Ventas en efectivo', frase: 'vender en efectivo', icon: 'payments', detalle: 'Cobradas en caja y depositadas' },
-  tarjeta: { label: 'Ventas con tarjeta (POS)', frase: 'vender con tarjeta', icon: 'contactless', detalle: 'Pagan comisión al POS' },
-  transferencia: { label: 'Ventas al contado por transferencia', frase: 'vender al contado por transferencia', icon: 'swap_horiz', detalle: 'Facturas pagadas al momento' },
-  credito: { label: 'Ventas al crédito', frase: 'vender al crédito', icon: 'request_quote', detalle: 'Facturas que te pagan después' },
+export const CANALES_VENTA: Record<CanalId, { label: string; icon: string }> = {
+  banco: { label: 'BCP', icon: 'account_balance' },
+  yape: { label: 'Yape', icon: 'qr_code_2' },
+  plin: { label: 'Plin', icon: 'qr_code_2' },
+  niubiz: { label: 'Niubiz', icon: 'contactless' },
+  izipay: { label: 'Izipay', icon: 'contactless' },
+  culqi: { label: 'Culqi', icon: 'contactless' },
+  pos: { label: 'POS', icon: 'contactless' },
+  pendiente: { label: 'Todavía no te pagan', icon: 'request_quote' },
 }
 
+const CON_COMISION: CanalId[] = ['niubiz', 'izipay', 'culqi', 'pos']
+
 export interface UtilidadOperacion {
-  id: OperacionId
+  id: CanalId
   label: string
-  frase: string
   icon: string
   /** Ventas sin IGV */
   ventas: number
+  /** Las mismas ventas por forma de pago, de más a menos */
+  formas: { label: string; ventas: number }[]
   /** Parte del total de ventas (0 a 1) */
   participacion: number
   costoMercaderia: number
-  /** Comisión del POS o costo de esperar el cobro */
+  /** Comisión del POS */
+  comision: number
+  /** Lo que cuesta esperar los cobros al crédito (no se paga) */
+  espera: number
+  /** Comisión más espera */
   costosPropios: number
   /** «Comisión del POS 3.4%» · «Esperas 21 días para cobrar» */
   detalleCostos: string | null
@@ -73,11 +83,11 @@ export interface Rentabilidad {
   /** Margen bruto del periodo con el que se calcula la mercadería */
   margen: number | null
   operaciones: UtilidadOperacion[]
-  /** La que más utilidad deja en total */
+  /** El canal que más utilidad deja en total */
   mejorOperacion: UtilidadOperacion | null
-  /** La que más deja por cada S/ 100 (si es otra) */
+  /** El que más deja por cada S/ 100 (si es otro) */
   mejorPor100: UtilidadOperacion | null
-  /** La que menos deja por cada S/ 100 */
+  /** El que menos deja por cada S/ 100 */
   peorPor100: UtilidadOperacion | null
   /** Gastos del negocio, del que más pesa al que menos (sin mercadería, retiros, préstamos ni impuestos) */
   gastos: GastoAnalizado[]
@@ -96,17 +106,22 @@ const FUERA_DE_GASTOS: CategoriaId[] = ['planilla', 'retiro_dueno', 'prestamos',
 
 const enSoles = (c: Comprobante, monto: number) => (c.moneda === 'USD' ? monto * tipoCambio(c.fechaEmision) : monto)
 
-function operacionPorCanal(m: BankMovement | undefined): OperacionId {
-  switch (m?.canal) {
-    case 'YAPE':
-      return 'yape'
-    case 'POS_LIQUIDACION':
-      return 'tarjeta'
-    case 'TRANSFERENCIA':
-      return 'transferencia'
-    default:
-      return 'efectivo'
-  }
+/** La conexión donde entró la plata. Sin movimiento, todavía no entra a ninguna. */
+export function canalDeVenta(m: Pick<BankMovement, 'canal' | 'glosa'> | undefined): CanalId {
+  if (!m) return 'pendiente'
+  if (m.canal === 'YAPE') return 'yape'
+  if (m.canal === 'POS_LIQUIDACION') return /IZIPAY/i.test(m.glosa) ? 'izipay' : /CULQI/i.test(m.glosa) ? 'culqi' : /NIUBIZ|VISANET/i.test(m.glosa) ? 'niubiz' : 'pos'
+  return /\bPLIN\b/i.test(m.glosa) ? 'plin' : 'banco'
+}
+
+/** Cómo pagó el cliente. Un canal puede juntar varias: al banco llegan transferencias, depósitos y facturas al crédito. */
+function formaDePago(m: BankMovement | undefined, credito: boolean): string {
+  if (credito) return 'Facturas al crédito'
+  if (!m) return 'Ventas sin cobro registrado'
+  const canal = canalDeVenta(m)
+  if (canal === 'yape' || canal === 'plin') return CANALES_VENTA[canal].label
+  if (CON_COMISION.includes(canal)) return 'Tarjeta'
+  return m.canal === 'DEPOSITO_EFECTIVO' ? 'Depósitos de efectivo' : 'Transferencias'
 }
 
 /**
@@ -147,11 +162,11 @@ export interface PasoGanancia {
  */
 export function deVentasAGanancia(r: Rentabilidad, e: EstadoResultados): PasoGanancia[] {
   const suma = round2(r.operaciones.reduce((s, o) => s + o.utilidad, 0))
-  const propios = (id: OperacionId) => r.operaciones.find((o) => o.id === id)?.costosPropios ?? 0
-  // La comisión del POS ya está restada en las ventas con tarjeta: no se resta otra vez
-  const gastos = -round2(e.gastosOperativos.total - propios('tarjeta'))
+  const total = (de: 'comision' | 'espera') => r.operaciones.reduce((s, o) => s + o[de], 0)
+  // La comisión del POS ya está restada en las ventas del POS: no se resta otra vez
+  const gastos = -round2(e.gastosOperativos.total - total('comision'))
   // Esperar un cobro al crédito cuesta, pero nadie lo paga: se devuelve para llegar a la ganancia del mes
-  const espera = round2(propios('credito'))
+  const espera = round2(total('espera'))
   const pasos: PasoGanancia[] = [
     { id: 'ventas', label: 'Te dejan tus ventas', monto: suma },
     { id: 'gastos', label: 'Gastos del negocio', monto: gastos },
@@ -178,28 +193,32 @@ export function rentabilidad(a: Analysis, hoy: string, dias: number = DIAS): Ren
   const conIgv = regimen !== 'NRUS'
   const factorIgv = conIgv ? 1 + TAX_2026.igv : 1
 
-  /* 1 · Ventas del periodo por operación */
-  const ventas = new Map<OperacionId, { ventas: number; n: number }>()
-  const sumar = (id: OperacionId, monto: number, n = 1) => {
-    const v = ventas.get(id) ?? { ventas: 0, n: 0 }
-    ventas.set(id, { ventas: v.ventas + monto, n: v.n + n })
+  /* 1 · Ventas del periodo por canal */
+  const ventas = new Map<CanalId, { ventas: number; credito: number; n: number; formas: Map<string, number> }>()
+  const sumar = (m: BankMovement | undefined, monto: number, n = 1, credito = false) => {
+    const id = canalDeVenta(m)
+    const v = ventas.get(id) ?? { ventas: 0, credito: 0, n: 0, formas: new Map<string, number>() }
+    const forma = formaDePago(m, credito)
+    v.formas.set(forma, (v.formas.get(forma) ?? 0) + monto)
+    ventas.set(id, { ventas: v.ventas + monto, credito: v.credito + (credito ? monto : 0), n: v.n + n, formas: v.formas })
   }
-  const operacionDe = new Map<string, OperacionId>()
+  const pagoDe = (id: string) => {
+    const match = a.matchByComprobante.get(id)
+    return match ? a.movementsById.get(match.movementIds[0]) : undefined
+  }
   const diasCobro: number[] = []
   for (const c of a.data.comprobantes) {
     if (c.direccion !== 'VENTA' || (c.tipo !== 'FACTURA' && c.tipo !== 'BOLETA') || !enPeriodo(c.fechaEmision)) continue
-    const match = a.matchByComprobante.get(c.id)
-    const mov = match ? a.movementsById.get(match.movementIds[0]) : undefined
-    const id: OperacionId = c.formaPago === 'CREDITO' ? 'credito' : operacionPorCanal(mov)
-    if (id === 'credito' && mov && mov.monto > 0) diasCobro.push(diffDays(c.fechaEmision, mov.fecha.slice(0, 10)))
-    operacionDe.set(c.id, id)
-    sumar(id, enSoles(c, c.base))
+    const mov = pagoDe(c.id)
+    const credito = c.formaPago === 'CREDITO'
+    if (credito && mov && mov.monto > 0) diasCobro.push(diffDays(c.fechaEmision, mov.fecha.slice(0, 10)))
+    sumar(mov, enSoles(c, c.base), 1, credito)
   }
-  // Notas de crédito: restan de la operación de la venta que corrigen
+  // Notas de crédito: restan del canal de la venta que corrigen
   for (const c of a.data.comprobantes) {
     if (c.direccion !== 'VENTA' || c.tipo !== 'NOTA_CREDITO' || !enPeriodo(c.fechaEmision)) continue
-    const id = (c.referenciaId && operacionDe.get(c.referenciaId)) || 'efectivo'
-    sumar(id, -enSoles(c, c.base), 0)
+    const original = c.referenciaId ? a.comprobantesById.get(c.referenciaId) : undefined
+    sumar(original && pagoDe(original.id), -enSoles(c, c.base), 0, original?.formaPago === 'CREDITO')
   }
   // Cobros de venta sin comprobante (ventas sin boleta)
   for (const m of a.movements) {
@@ -207,7 +226,7 @@ export function rentabilidad(a: Analysis, hoy: string, dias: number = DIAS): Ren
     const match = a.matchByMovement.get(m.id)
     if (match && match.comprobanteIds.length > 0) continue
     if (a.classifications.get(m.id)?.categoriaId !== 'ventas') continue
-    sumar(operacionPorCanal(m), m.monto / factorIgv)
+    sumar(m, m.monto / factorIgv)
   }
 
   /* Margen bruto del periodo: ventas totales contra la mercadería comprada */
@@ -237,22 +256,21 @@ export function rentabilidad(a: Analysis, hoy: string, dias: number = DIAS): Ren
     .filter(([, v]) => v.ventas > 0)
     .map(([id, v]) => {
       const costoMercaderia = margen === null ? 0 : v.ventas * (1 - margen)
-      let costosPropios = 0
-      let detalleCostos: string | null = null
-      if (id === 'tarjeta' && tasaPos > 0) {
-        costosPropios = v.ventas * factorIgv * tasaPos
-        detalleCostos = `Comisión del POS de ${(tasaPos * 100).toFixed(1)}%`
-      } else if (id === 'credito') {
-        costosPropios = v.ventas * factorIgv * COSTO_MENSUAL_ESPERA * (diasEspera / 30)
-        detalleCostos = `Esperas ${diasEspera} días para cobrar: es como prestarle plata a tu cliente`
-      }
+      const comision = CON_COMISION.includes(id) ? v.ventas * factorIgv * tasaPos : 0
+      const espera = Math.max(0, v.credito) * factorIgv * COSTO_MENSUAL_ESPERA * (diasEspera / 30)
+      const costosPropios = comision + espera
+      const detalleCostos =
+        comision > 0 ? `Comisión del POS de ${(tasaPos * 100).toFixed(1)}%` : espera > 0 ? `Esperas ${diasEspera} días para cobrar tus facturas al crédito` : null
       const utilidad = v.ventas - costoMercaderia - costosPropios
       return {
         id,
-        ...OPERACIONES[id],
+        ...CANALES_VENTA[id],
         ventas: round2(v.ventas),
+        formas: [...v.formas].map(([label, x]) => ({ label, ventas: round2(x) })).sort((x, y) => y.ventas - x.ventas),
         participacion: totalVentas > 0 ? v.ventas / totalVentas : 0,
         costoMercaderia: round2(costoMercaderia),
+        comision: round2(comision),
+        espera: round2(espera),
         costosPropios: round2(costosPropios),
         detalleCostos,
         utilidad: round2(utilidad),
@@ -260,15 +278,19 @@ export function rentabilidad(a: Analysis, hoy: string, dias: number = DIAS): Ren
         operaciones: v.n,
       }
     })
-    .sort((x, y) => y.utilidad - x.utilidad)
+    .sort((x, y) => Number(x.id === 'pendiente') - Number(y.id === 'pendiente') || y.utilidad - x.utilidad)
 
-  const mejorOperacion = operaciones[0] ?? null
-  // Solo se comparan por cada S/ 100 las que pesan (al menos 5% de las ventas)
-  const relevantes = operaciones.filter((o) => o.participacion >= 0.05)
+  // Lo que todavía no pagan no es un canal: no compite
+  const canales = operaciones.filter((o) => o.id !== 'pendiente')
+  const mejorOperacion = canales[0] ?? null
+  // Solo se comparan por cada S/ 100 los que pesan (al menos 5% de las ventas)
+  const relevantes = canales.filter((o) => o.participacion >= 0.05)
+  // y solo si la diferencia se nota en soles redondos («S/ 40 contra S/ 40» no dice nada)
+  const redondo = (o: UtilidadOperacion) => Math.round(o.por100)
   const porCien = [...relevantes].sort((x, y) => y.por100 - x.por100)
-  const mejorPor100 = porCien[0] && porCien[0].id !== mejorOperacion?.id ? porCien[0] : null
+  const mejorPor100 = porCien[0] && mejorOperacion && redondo(porCien[0]) > redondo(mejorOperacion) ? porCien[0] : null
   const peor = porCien.at(-1)
-  const peorPor100 = peor && porCien.length > 1 && peor.por100 < porCien[0].por100 - 0.5 ? peor : null
+  const peorPor100 = peor && porCien.length > 1 && redondo(peor) < redondo(porCien[0]) ? peor : null
 
   /* 2 · Gastos del periodo y la plata que se pierde sin necesidad */
   const gastos = new Map<CategoriaId, { total: number; sinFactura: number; perdida: number }>()

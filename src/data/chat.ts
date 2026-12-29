@@ -21,7 +21,7 @@ export type ChatBlock =
 /** Las preguntas que todo dueño de negocio necesita responder en segundos. */
 export const SUGGESTIONS = [
   { label: '¿Cómo está mi negocio?', icon: 'query_stats' },
-  { label: '¿Qué venta me deja más?', icon: 'emoji_events' },
+  { label: '¿Qué canal me deja más?', icon: 'emoji_events' },
   { label: '¿Cuánto salió este mes?', icon: 'trending_down' },
   { label: '¿Cuánto voy ganando este mes?', icon: 'savings' },
   { label: 'Subir un archivo', icon: 'upload_file', upload: true },
