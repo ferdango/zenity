@@ -1,11 +1,11 @@
 /**
  * Las dos preguntas que el banco no responde:
  *  1. ¿Qué canal me deja más utilidad? Un canal es una conexión del negocio (su banco, Yape, Niubiz,
- *     Izipay…): cada venta cuenta en la conexión donde entró la plata. A cada canal se le resta el costo
+ *     Izipay…): cada venta cuenta en la conexión donde entró el dinero. A cada canal se le resta el costo
  *     de la mercadería (margen bruto real del periodo) y sus costos propios: la comisión del POS y el
  *     costo de esperar el cobro de las facturas a crédito. El efectivo solo se ve cuando se deposita, así
  *     que cuenta en el banco; lo facturado que aún no entra a ninguna conexión va aparte.
- *  2. ¿Qué gasto me hace perder más? La plata que se pierde sin necesidad: compras sin factura (el IGV
+ *  2. ¿Qué gasto me hace perder más? El dinero que se pierde sin necesidad: compras sin factura (el IGV
  *     que no se descuenta y la renta que no se deduce) y comisiones. Junto a eso, el gasto que más pesa
  *     sobre las ventas.
  * Todavía no hay ventas por producto: cuando el dueño conecte su sistema de ventas, la operación se
@@ -69,7 +69,7 @@ export interface GastoAnalizado {
   por100: number
   /** Pagado sin factura cuando debía tenerla */
   sinFactura: number
-  /** Plata perdida sin necesidad: IGV y renta de lo pagado sin factura, o la comisión completa */
+  /** Dinero perdido sin necesidad: IGV y renta de lo pagado sin factura, o la comisión completa */
   perdida: number
   motivoPerdida: string | null
 }
@@ -106,7 +106,7 @@ const FUERA_DE_GASTOS: CategoriaId[] = ['planilla', 'retiro_dueno', 'prestamos',
 
 const enSoles = (c: Comprobante, monto: number) => (c.moneda === 'USD' ? monto * tipoCambio(c.fechaEmision) : monto)
 
-/** La conexión donde entró la plata. Sin movimiento, todavía no entra a ninguna. */
+/** La conexión donde entró el dinero. Sin movimiento, todavía no entra a ninguna. */
 export function canalDeVenta(m: Pick<BankMovement, 'canal' | 'glosa'> | undefined): CanalId {
   if (!m) return 'pendiente'
   if (m.canal === 'YAPE') return 'yape'
@@ -292,7 +292,7 @@ export function rentabilidad(a: Analysis, hoy: string, dias: number = DIAS): Ren
   const peor = porCien.at(-1)
   const peorPor100 = peor && porCien.length > 1 && redondo(peor) < redondo(porCien[0]) ? peor : null
 
-  /* 2 · Gastos del periodo y la plata que se pierde sin necesidad */
+  /* 2 · Gastos del periodo y el dinero que se pierde sin necesidad */
   const gastos = new Map<CategoriaId, { total: number; sinFactura: number; perdida: number }>()
   const gasto = (cat: CategoriaId) => {
     const g = gastos.get(cat) ?? { total: 0, sinFactura: 0, perdida: 0 }
@@ -322,7 +322,7 @@ export function rentabilidad(a: Analysis, hoy: string, dias: number = DIAS): Ren
       }
     }
   }
-  // La comisión del POS también es plata que se va
+  // La comisión del POS también es dinero que se va
   const comisionPos = lotes.reduce((s, b) => s + b.comision, 0)
   if (comisionPos > 0) {
     const g = gasto('comisiones')
@@ -344,7 +344,7 @@ export function rentabilidad(a: Analysis, hoy: string, dias: number = DIAS): Ren
         g.perdida <= 0
           ? null
           : id === 'comisiones'
-            ? 'Comisiones del banco y del POS: plata que no vuelve'
+            ? 'Comisiones del banco y del POS: dinero que no vuelve'
             : `Pagaste ${'S/ ' + Math.round(g.sinFactura).toLocaleString('es-PE')} sin factura: no descuentas el IGV${renta ? ' ni deduces la renta' : ''}`,
     }))
   const gastosOrdenados = lista.filter((g) => g.id !== 'insumos').sort((x, y) => y.total - x.total)

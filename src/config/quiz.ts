@@ -35,17 +35,17 @@ export const QUIZ: Partial<Record<LessonId, Pregunta>> = {
     pregunta: 'Vendiste al crédito y tu cliente te paga 45 días tarde. ¿Qué pasa mientras tanto?',
     opciones: [
       'Nada, igual te va a pagar',
-      'Financias a tu cliente con tu propia plata',
+      'Financias a tu cliente con tu propio dinero',
       'SUNAT te devuelve el IGV',
     ],
     correcta: 1,
-    explicacion: 'Mientras no te paga, tú igual cubres proveedores, sueldos e impuestos: le estás prestando tu plata.',
+    explicacion: 'Mientras no te paga, tú igual cubres proveedores, sueldos e impuestos: le estás prestando tu dinero.',
   },
   L08: {
     pregunta: '¿Cómo te preparas para un pago grande?',
     opciones: ['Con lo que venda ese día', 'Separando un poco cada semana', 'Con un préstamo'],
     correcta: 1,
-    explicacion: 'Los sueldos y los impuestos tienen fecha fija: si separas un poco cada semana, llegas con la plata lista.',
+    explicacion: 'Los sueldos y los impuestos tienen fecha fija: si separas un poco cada semana, llegas con el dinero listo.',
   },
   L01: {
     pregunta: 'Te pagaron por Yape una venta pequeña. ¿Necesita boleta?',
@@ -67,7 +67,7 @@ export const QUIZ: Partial<Record<LessonId, Pregunta>> = {
 
 /**
  * La misma práctica, pero con los números del negocio y planteada como una decisión: el dueño
- * practica con su propia plata (fórmula de Zenity: datos reales + interés + juego + aprendizaje).
+ * practica con su propio dinero (fórmula de Zenity: datos reales + interés + juego + aprendizaje).
  * Si falta el dato, queda la pregunta general de arriba.
  */
 const CON_TUS_NUMEROS: Partial<Record<LessonId, (c: LessonContext) => Pregunta | null>> = {
@@ -94,7 +94,7 @@ const CON_TUS_NUMEROS: Partial<Record<LessonId, (c: LessonContext) => Pregunta |
     c.vencida
       ? {
           pregunta: `${c.vencida.cliente} te debe ${c.vencida.monto} hace ${c.vencida.dias} días. ¿Qué pasa mientras no te paga?`,
-          opciones: ['Nada, igual te va a pagar', 'Lo financias con tu propia plata', 'SUNAT te devuelve el IGV de esa factura'],
+          opciones: ['Nada, igual te va a pagar', 'Lo financias con tu propio dinero', 'SUNAT te devuelve el IGV de esa factura'],
           correcta: 1,
           explicacion: `Mientras no te paga, tú igual cubres proveedores y sueldos: esperar te cuesta unos ${c.vencida.costo}. Recordarle hoy es la decisión más barata.`,
         }
@@ -109,7 +109,7 @@ const CON_TUS_NUMEROS: Partial<Record<LessonId, (c: LessonContext) => Pregunta |
             'Pido un préstamo ese día',
           ],
           correcta: 1,
-          explicacion: `Separando ${c.caja.porSemana} por semana llegas al ${c.caja.fecha} con la plata lista y sin apretar tu caja.`,
+          explicacion: `Separando ${c.caja.porSemana} por semana llegas al ${c.caja.fecha} con el dinero listo y sin apretar tu caja.`,
         }
       : null,
   L01: (c) =>

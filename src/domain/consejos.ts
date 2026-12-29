@@ -104,7 +104,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tema: 'caja',
       tono: cero ? 'riesgo' : 'atencion',
       icon: 'warning',
-      titulo: cero ? 'Te vas a quedar sin plata' : 'Tu caja se pone justa',
+      titulo: cero ? 'Te vas a quedar sin dinero' : 'Tu caja se pone justa',
       indicacion: `Cobra lo que te deben o mueve un pago antes del ${fmtDiaTexto(desde)}.`,
       dato: `${textoAlerta(caja.alerta)} Tu colchón es de ${fmtSolesCorto(Math.round(caja.colchon))}.`,
       cuando: enDias(dias),
@@ -171,7 +171,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
     })
   }
 
-  /* SUNAT: separar la plata antes del vencimiento */
+  /* SUNAT: separar el dinero antes del vencimiento */
   if (e.sunat.total > 0 && e.sunat.dias >= 0 && e.sunat.dias <= 15) {
     const alcanza = caja.saldoInicial >= e.sunat.total + caja.colchon
     lista.push({
@@ -181,7 +181,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tono: e.sunat.dias <= 3 ? 'atencion' : 'info',
       icon: 'account_balance',
       titulo: 'Se viene el pago a SUNAT',
-      indicacion: alcanza ? 'Separa esa plata desde hoy.' : 'Cobra o mueve un pago para llegar.',
+      indicacion: alcanza ? 'Separa ese dinero desde hoy.' : 'Cobra o mueve un pago para llegar.',
       dato: `IGV y renta${e.sunat.estimado ? ' (estimados)' : ''} vencen el ${fmtDiaTexto(e.sunat.vence)}. ${alcanza ? 'Hoy te alcanza y te sigue quedando una semana de gastos.' : 'Hoy, si lo pagas, te quedaría menos de una semana de gastos.'}`,
       cuando: enDias(e.sunat.dias),
       cifra: { monto: Math.round(e.sunat.total), etiqueta: `vence el ${fmtDiaTexto(e.sunat.vence)}` },
@@ -293,7 +293,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tema: 'perdida',
       tono: 'atencion',
       icon: 'trending_down',
-      titulo: `Pierdes plata en ${nombreGasto(g)}`,
+      titulo: `Pierdes dinero en ${nombreGasto(g)}`,
       indicacion: comoEvitar,
       dato: `${g.motivoPerdida}. Perdiste ${fmtSolesCorto(Math.round(g.perdida))} ${periodo}.`,
       cuando: cuandoR,

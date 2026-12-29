@@ -318,7 +318,7 @@ function ComoSeCalcula() {
           <strong>Ventas y compras con comprobante:</strong> en el mes en que se emitieron y sin IGV. El IGV no es tuyo: lo cobras para SUNAT.
         </li>
         <li>
-          <strong>Lo que no tiene comprobante:</strong> en el mes en que se movió la plata. Una compra sin factura cuenta completa porque su IGV no lo recuperas.
+          <strong>Lo que no tiene comprobante:</strong> en el mes en que se movió el dinero. Una compra sin factura cuenta completa porque su IGV no lo recuperas.
         </li>
         <li>
           <strong>El mes en curso:</strong> el alquiler, los servicios y el contador se cuentan por día, aunque los pagues a fin de mes. Así tu ganancia no sale inflada.
@@ -327,7 +327,7 @@ function ComoSeCalcula() {
           <strong>Tu ganancia es la utilidad operativa:</strong> ventas menos compras y gastos del negocio. No resta sueldos, impuestos ni préstamos.
         </li>
         <li>
-          <strong>Que entre plata no es ganar:</strong> tu flujo del mes (entró menos salió) puede ser positivo y tu utilidad negativa, o al revés.
+          <strong>Que entre dinero no es ganar:</strong> tu flujo del mes (entró menos salió) puede ser positivo y tu utilidad negativa, o al revés.
         </li>
         <li>
           <strong>El costo de lo vendido</strong> es la mercadería que compraste en el mes; no descuenta lo que quedó en tu almacén.
@@ -355,7 +355,7 @@ function Historico({ historico, elegido, onElegir, negocio }: { historico: Estad
           {perdidas.length > 0 && (
             <>
               {' '}
-              En {perdidas.map((p) => nombreMes(p.mes)).join(' y ')} perdiste plata.
+              En {perdidas.map((p) => nombreMes(p.mes)).join(' y ')} perdiste dinero.
             </>
           )}
         </p>

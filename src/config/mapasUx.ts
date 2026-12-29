@@ -54,7 +54,7 @@ export const MAPAS: MapaMeta[] = [
     seccion: 'entender',
     titulo: 'Mapa de afinidad',
     pregunta: '¿Qué patrones salen del research?',
-    respuesta: 'Seis patrones: no sabe si gana, su plata está en muchos lados, lo personal se mezcla, cobrar incomoda, diciembre asusta y desconfía.',
+    respuesta: 'Seis patrones: no sabe si gana, su dinero está en muchos lados, lo personal se mezcla, cobrar incomoda, diciembre asusta y desconfía.',
     comoLeer: 'Cada nota es un hallazgo con su fuente; las notas se agrupan por patrón y cada grupo termina en una pregunta de diseño.',
   },
   {
@@ -163,7 +163,7 @@ export const EMPATIA: Record<CuadranteEmpatia, { titulo: string; items: string[]
   dice: {
     titulo: 'Dice',
     items: [
-      '«Vendo bien, pero a fin de mes no sé a dónde se fue la plata.»',
+      '«Vendo bien, pero a fin de mes no sé a dónde se fue el dinero.»',
       '«Eso lo ve mi contador.»',
       '«Por Yape me pagan rápido; la boleta la doy después.»',
       '«En diciembre siempre me falta para la gratificación.»',
@@ -174,7 +174,7 @@ export const EMPATIA: Record<CuadranteEmpatia, { titulo: string; items: string[]
     items: [
       '¿Me alcanza para pagar a mis 4 trabajadores y a SUNAT?',
       'Si le cobro fuerte a un cliente, lo pierdo.',
-      'La plata del negocio y la mía son la misma.',
+      'El dinero del negocio y el mío son el mismo.',
       'Sin papeles ordenados, el banco no me presta.',
     ],
   },
@@ -239,7 +239,7 @@ export const AFINIDAD: GrupoAfinidad[] = [
   },
   {
     id: 'plata',
-    titulo: 'Su plata está en muchos lados',
+    titulo: 'Su dinero está en muchos lados',
     notas: [
       { texto: 'En un mismo día: BCP, Yape, POS Niubiz y efectivo.', fuente: 'demo' },
       { texto: 'Cada banco ve solo su dato; ninguno junta los de la competencia.', fuente: 'competencia' },

@@ -1,5 +1,5 @@
 /**
- * Tipos de conexión y saldo real. No todas las conexiones guardan plata: los canales de venta (Yape,
+ * Tipos de conexión y saldo real. No todas las conexiones guardan dinero: los canales de venta (Yape,
  * Plin, POS, pasarelas, tiendas por API, un Excel de ventas) son por dónde vendes, y lo que cobran se abona en una cuenta. Si se
  * sumaran sus saldos con los de las cuentas, la misma venta contaría dos veces. Las tarjetas de crédito
  * son deuda y los PDF son datos: tampoco se suman.
@@ -9,7 +9,7 @@ import type { AvatarKind, Connection, SourceKind } from '../data/mock.ts'
 export type TipoConexion = 'cuenta' | 'canal' | 'tarjeta' | 'archivo'
 
 export const TIPOS_CONEXION: Record<TipoConexion, { titulo: string; detalle: string; icon: string }> = {
-  cuenta: { titulo: 'Cuentas', detalle: 'Donde está tu plata', icon: 'account_balance' },
+  cuenta: { titulo: 'Cuentas', detalle: 'Donde está tu dinero', icon: 'account_balance' },
   canal: { titulo: 'Canales de venta', detalle: 'Por dónde vendes y te pagan', icon: 'storefront' },
   tarjeta: { titulo: 'Tarjetas de crédito', detalle: 'Lo que debes', icon: 'credit_card' },
   archivo: { titulo: 'Archivos', detalle: 'Datos que lee Zenity', icon: 'description' },

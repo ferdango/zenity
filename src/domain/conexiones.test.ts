@@ -1,4 +1,4 @@
-/** Tipos de conexión: los canales de venta y las tarjetas no se suman al saldo (no se duplica la plata). */
+/** Tipos de conexión: los canales de venta y las tarjetas no se suman al saldo (no se duplica el dinero). */
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { saldoEnCuentas, seAbonaEn, tipoConexion } from './conexiones.ts'

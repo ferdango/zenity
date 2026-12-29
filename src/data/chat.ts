@@ -224,7 +224,7 @@ export function answer(question: string, { connections, periodKey, ledger, busin
   }
 
   if (q.includes('consolidado') || q.includes('todas mis cuentas') || q.includes('general')) {
-    // Solo las cuentas guardan plata: los canales de venta ya se abonaron en ellas y las tarjetas son deuda
+    // Solo las cuentas guardan dinero: los canales de venta ya se abonaron en ellas y las tarjetas son deuda
     const tipo = (c: Connection) => tipoConexion(c, getSource(c.sourceId)?.kind)
     const cuentas = connections.filter((c) => tipo(c) === 'cuenta')
     const total = saldoEnCuentas(connections.map((c) => ({ balance: c.balance, tipo: tipo(c) })))

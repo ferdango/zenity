@@ -178,7 +178,7 @@ export function camino(a: Analysis, e: EntradaProgreso, conexiones: number): Uni
   const base: Omit<Unidad, 'estado' | 'hechos'>[] = [
     {
       id: 'ordena',
-      titulo: 'Ordena tu plata',
+      titulo: 'Ordena tu dinero',
       meta: 'Sabe cuánto entra y cuánto sale de verdad',
       icon: 'account_balance_wallet',
       pasos: [
@@ -210,7 +210,7 @@ export function camino(a: Analysis, e: EntradaProgreso, conexiones: number): Uni
     {
       id: 'cobra',
       titulo: 'Cobra a tiempo',
-      meta: 'Que tu plata no se quede en manos de otros',
+      meta: 'Que tu dinero no se quede en manos de otros',
       icon: 'payments',
       pasos: [
         { id: 'cobrados', tipo: 'tarea', titulo: 'Mira quién ya te pagó', detalle: 'Zenity marca sola las facturas que llegan a tu cuenta', hecho: `${id}:cobrar` in e.hitos, xp: XP.hito, to: '/cobrar' },

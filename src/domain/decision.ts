@@ -86,7 +86,7 @@ export function decisionDeLaSemana(e: EntradaDecision): Decision | null {
         efectoBueno: r.minimo.base >= colchon,
         minimo: r.minimo.base,
         mejor: false,
-        porque: `Cobrar lo que ya vendiste es la plata más barata: no pagas intereses ni dependes de nadie más. Con ${fmtSolesCorto(totalVencido)} cobrados, ${efectoDe(r).charAt(0).toLowerCase()}${efectoDe(r).slice(1)}.`,
+        porque: `Cobrar lo que ya vendiste es el dinero más barato: no pagas intereses ni dependes de nadie más. Con ${fmtSolesCorto(totalVencido)} cobrados, ${efectoDe(r).charAt(0).toLowerCase()}${efectoDe(r).slice(1)}.`,
         accion: { label: 'Ir a cobrar', to: '/cobrar' },
       })
     }
@@ -126,7 +126,7 @@ export function decisionDeLaSemana(e: EntradaDecision): Decision | null {
         efecto: 'Cubre el bache, pero pagas intereses',
         efectoBueno: false,
         mejor: false,
-        porque: 'Un préstamo resuelve el bache, pero pagas intereses por plata que ya te deben o que puedes ordenar. Déjalo para cuando no haya otra salida.',
+        porque: 'Un préstamo resuelve el bache, pero pagas intereses por dinero que ya te deben o que puedes ordenar. Déjalo para cuando no haya otra salida.',
       },
       {
         id: 'esperar',
@@ -176,7 +176,7 @@ export function decisionDeLaSemana(e: EntradaDecision): Decision | null {
           efecto: `Dejas de ganar ${fmtSolesCorto(round2(totalVencido * DESCUENTO_PRONTO_PAGO))}`,
           efectoBueno: false,
           mejor: false,
-          porque: 'Sirve con clientes difíciles, pero regalas parte de tu plata. Primero recuerda; el descuento es el último recurso.',
+          porque: 'Sirve con clientes difíciles, pero regalas parte de tu dinero. Primero recuerda; el descuento es el último recurso.',
         },
         {
           id: 'esperar',
@@ -185,7 +185,7 @@ export function decisionDeLaSemana(e: EntradaDecision): Decision | null {
           efecto: `Te cuesta cerca de ${fmtSolesCorto(costoMes)} cada mes`,
           efectoBueno: false,
           mejor: false,
-          porque: 'Mientras esperas, financias a tus clientes con tu propia plata y tú igual pagas proveedores y sueldos.',
+          porque: 'Mientras esperas, financias a tus clientes con tu propio dinero y tú igual pagas proveedores y sueldos.',
         },
       ],
     }
@@ -206,7 +206,7 @@ export function decisionDeLaSemana(e: EntradaDecision): Decision | null {
           id: 'separar',
           titulo: `Separar ${porSemana} cada semana`,
           detalle: `Durante ${plural(semanas, 'semana', 'semanas')}`,
-          efecto: 'Llegas con la plata lista',
+          efecto: 'Llegas con el dinero listo',
           efectoBueno: true,
           mejor: true,
           porque: 'Separar un poco cada semana convierte un pago grande en varios pequeños: no aprieta tu caja y no hay sorpresas.',
