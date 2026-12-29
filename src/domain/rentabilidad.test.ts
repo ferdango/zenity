@@ -4,7 +4,8 @@ import { describe, test } from 'node:test'
 import { seedBodega } from '../data/seed/bodega.ts'
 import { seedFerreteria } from '../data/seed/ferreteria.ts'
 import { analyze } from './engine.ts'
-import { rentabilidad } from './rentabilidad.ts'
+import { deVentasAGanancia, rentabilidad, rentabilidadDelMes } from './rentabilidad.ts'
+import { resultadoAlDia } from './resultados.ts'
 
 const HOY = '2026-11-18'
 const vacio = { corrections: [], rules: [], extraMovements: [], overrides: {} }
@@ -53,14 +54,32 @@ describe('gasto que más te hace perder', () => {
     assert.ok(ferreteria.perdidaTotal >= pierde.perdida)
   })
 
-  test('el gasto que más pesa sale sin la mercadería, retiros, préstamos ni impuestos', () => {
-    assert.equal(ferreteria.gastoQueMasPesa?.id, 'planilla')
-    for (const g of ferreteria.gastos) assert.ok(!['insumos', 'retiro_dueno', 'prestamos', 'impuestos'].includes(g.id))
+  test('el gasto que más pesa sale sin la mercadería, sueldos, retiros, préstamos ni impuestos', () => {
+    assert.equal(ferreteria.gastoQueMasPesa?.id, 'alquiler')
+    for (const g of ferreteria.gastos) assert.ok(!['insumos', 'planilla', 'retiro_dueno', 'prestamos', 'impuestos'].includes(g.id))
   })
 
   test('en el Nuevo RUS no hay IGV que recuperar: no se inventa una pérdida', () => {
     assert.equal(bodega.gastoQueMasPierde, null)
     assert.equal(bodega.perdidaTotal, 0)
     assert.equal(bodega.mejorOperacion?.id, 'efectivo')
+  })
+})
+
+describe('de lo que dejan las ventas a la ganancia', () => {
+  test('los pasos suman exactamente la ganancia de Mi mes, cualquier día y en los dos negocios', () => {
+    for (const x of [analyze(seedFerreteria(), vacio), analyze(seedBodega(), vacio)])
+      for (const mes of ['2026-10', '2026-11'])
+        for (let d = 1; d <= (mes === '2026-10' ? 31 : 18); d++) {
+          const dia = `${mes}-${String(d).padStart(2, '0')}`
+          const e = resultadoAlDia(x, mes, d, HOY)
+          const pasos = deVentasAGanancia(rentabilidad(x, dia, d), e)
+          const suma = pasos.filter((p) => p.id !== 'ganancia').reduce((s, p) => s + p.monto, 0)
+          assert.ok(Math.abs(suma - e.utilidadOperativa) < 0.02, `${dia}: ${suma} ≠ ${e.utilidadOperativa}`)
+          assert.equal(pasos.at(-1)!.monto, e.utilidadOperativa)
+          // La lista de gastos suma los gastos de Mi mes
+          const lista = rentabilidadDelMes(x, dia, e).gastos.reduce((s, y) => s + y.total, 0)
+          assert.ok(Math.abs(lista - e.gastosOperativos.total) < 0.02, dia)
+        }
   })
 })

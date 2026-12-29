@@ -21,7 +21,7 @@ export type ChatBlock =
 /** Las preguntas que todo dueño de negocio necesita responder en segundos. */
 export const SUGGESTIONS = [
   { label: '¿Cómo está mi negocio?', icon: 'query_stats' },
-  { label: '¿Cuánto ingresó este mes?', icon: 'trending_up' },
+  { label: '¿Qué venta me deja más?', icon: 'emoji_events' },
   { label: '¿Cuánto salió este mes?', icon: 'trending_down' },
   { label: '¿Cuánto voy ganando este mes?', icon: 'savings' },
   { label: 'Subir un archivo', icon: 'upload_file', upload: true },
@@ -65,7 +65,6 @@ export function answer(question: string, { connections, periodKey, ledger, busin
   const dIn = variation(ledger, periodKey, 'ingresos')
   const dOut = variation(ledger, periodKey, 'egresos')
   const comparado = periodoComparado(ledger, periodKey) ?? 'el mes anterior'
-  const margin = t.ingresos ? Math.round((t.neto / t.ingresos) * 100) : 0
   const [topAccount] = accountTotals(txs, connections, 'income')
   const idle = connections.find((c) => c.balance === 0)
 
@@ -204,15 +203,14 @@ export function answer(question: string, { connections, periodKey, ledger, busin
         rows: [
           ['Ingresos (entró)', m(t.ingresos)],
           ['Egresos (salió)', m(t.egresos)],
-          ['Utilidad (te queda)', m(t.neto)],
+          ['Te queda en tus cuentas', m(t.neto)],
         ],
       },
       {
         type: 'p',
         text: [
-          t.neto >= 0 ? 'Ganas dinero: tu margen es de ' : 'Este mes salió más de lo que entró: tu margen es de ',
-          t.neto >= 0 ? { pos: `${margin}%` } : { neg: `${margin}%` },
-          '.',
+          t.neto >= 0 ? 'Entró más de lo que salió. ' : 'Salió más de lo que entró. ',
+          'Para saber cuánto ganas, conecta también tus comprobantes.',
         ],
       },
       {
@@ -316,7 +314,7 @@ export function answer(question: string, { connections, periodKey, ledger, busin
     ]
   }
 
-  if (/\b(queda|quedo|quedan|utilidad|ganancias?|gane|gano|margen)\b/.test(q)) {
+  if (/\b(queda|quedo|quedan|utilidad|ganancias?|gane|gano|ganando|margen)\b/.test(q)) {
     const index = ledger.periods.findIndex((p) => p.key === period.key)
     const prev = index > 0 ? ledger.periods[index - 1] : null
     const prevNeto = prev ? Math.round((prev.ingresos - prev.egresos) * 100) / 100 : null
@@ -341,15 +339,11 @@ export function answer(question: string, { connections, periodKey, ledger, busin
           ['Ingresos (entró)', m(t.ingresos)],
           ['Egresos (salió)', m(-t.egresos)],
         ],
-        foot: ['Utilidad (te queda)', m(t.neto)],
+        foot: ['Te queda en tus cuentas', m(t.neto)],
       },
       {
         type: 'p',
-        text: !t.ingresos
-          ? 'Aún no hay ingresos este mes, así que no puedo calcular tu margen.'
-          : margin >= 0
-            ? ['Tu margen es de ', { b: `${margin}%` }, `: de cada S/ 100 que entran, te quedan S/ ${margin}.`]
-            : ['Tu margen es de ', { neg: `${margin}%` }, `: por cada S/ 100 que entran, salen S/ ${100 - margin}.`],
+        text: 'Es lo que entró menos lo que salió, no tu ganancia. Para saber cuánto ganas, conecta también tus comprobantes.',
       },
       {
         type: 'actions',
@@ -456,7 +450,7 @@ export function answer(question: string, { connections, periodKey, ledger, busin
           ],
           a
             ? [{ b: 'Entró menos salió: ' }, t.neto >= 0 ? { pos: m(t.neto, 'always') } : { neg: m(t.neto) }, '. No es tu ganancia: esa la ves en Mi mes.']
-            : [{ b: 'Utilidad: ' }, t.neto >= 0 ? { pos: m(t.neto, 'always') } : { neg: m(t.neto) }, `, un margen de ${margin}%.`],
+            : [{ b: 'Te quedó en tus cuentas: ' }, t.neto >= 0 ? { pos: m(t.neto, 'always') } : { neg: m(t.neto) }, '.'],
         ],
       },
       {
@@ -492,7 +486,7 @@ export function answer(question: string, { connections, periodKey, ledger, busin
         ': hoy, en el mes, un día cualquiera o por canal. También puedo explicar tu balance o armar un consolidado de tus cuentas.',
       ],
     },
-    { type: 'p', text: 'Prueba con una de las sugerencias o pregúntame algo como «¿cuánto gasté en comercial este mes?».' },
+    { type: 'p', text: 'Prueba con una de las sugerencias o pregúntame algo como «¿cuánto gané por Yape?».' },
   ]
 }
 

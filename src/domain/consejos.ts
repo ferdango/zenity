@@ -190,41 +190,24 @@ export function consejos(e: EntradaConsejos): Consejo[] {
     })
   }
 
-  /* Ventas de hoy contra un día normal: actuar mientras pasa */
+  /* Un día por encima de lo normal. Uno flojo no se avisa: a media mañana siempre parecería malo, y el
+     Inicio ya dice cuánto falta vender para cubrir el día. */
   const g = e.ganancia
-  if (g && g.ganancia !== null && g.promedioDia && g.promedioDia > 0) {
-    const ratio = g.ganancia / g.promedioDia
-    if (g.ventas > 0 && ratio < 0.6) {
-      lista.push({
-        id: 'ventas-bajas',
-        momento: 'ahora',
-        tema: 'ventas',
-        tono: 'atencion',
-        icon: 'trending_down',
-        titulo: 'Hoy vendes menos que un día normal',
-        indicacion: 'Manda una oferta por WhatsApp a tus clientes.',
-        dato: `Llevas ${fmtSolesCorto(Math.round(g.ganancia))} de ganancia; un día normal deja ${fmtSolesCorto(Math.round(g.promedioDia))}. Aún queda día para moverlo.`,
-        cuando: 'Hoy',
-        cifra: { monto: Math.round(g.ganancia), etiqueta: `ganados hoy · un día normal ${fmtSolesCorto(Math.round(g.promedioDia))}` },
-        opciones: [{ label: 'Pregúntale a Zenity qué hacer', to: '/chat' }],
-        prioridad: 60,
-      })
-    } else if (ratio >= 1.3) {
-      lista.push({
-        id: 'ventas-altas',
-        momento: 'ahora',
-        tema: 'ventas',
-        tono: 'bien',
-        icon: 'trending_up',
-        titulo: 'Hoy es un buen día de ventas',
-        indicacion: 'Revisa que no te falte lo que más sale.',
-        dato: `Llevas ${fmtSolesCorto(Math.round(g.ganancia))} de ganancia, ${pct(ratio - 1)} más que un día normal.`,
-        cuando: 'Hoy',
-        cifra: { monto: Math.round(g.ganancia), etiqueta: 'ganados hoy' },
-        opciones: [{ label: 'Ver mis ingresos', to: '/movimientos/ingresos' }],
-        prioridad: 30,
-      })
-    }
+  if (g && g.ganancia !== null && g.promedioDia && g.promedioDia > 0 && g.ganancia / g.promedioDia >= 1.3) {
+    lista.push({
+      id: 'ventas-altas',
+      momento: 'ahora',
+      tema: 'ventas',
+      tono: 'bien',
+      icon: 'trending_up',
+      titulo: 'Hoy es un buen día de ventas',
+      indicacion: 'Revisa que no te falte lo que más sale.',
+      dato: `Vendiste ${fmtSolesCorto(Math.round(g.vendido))}, ${pct(g.ganancia / g.promedioDia - 1)} más que un día normal.`,
+      cuando: 'Hoy',
+      cifra: { monto: Math.round(g.vendido), etiqueta: 'vendidos hoy' },
+      opciones: [{ label: 'Ver mis ingresos', to: '/movimientos/ingresos' }],
+      prioridad: 30,
+    })
   }
 
   /* Margen y gastos: comparar los dos últimos meses cerrados */
@@ -272,8 +255,13 @@ export function consejos(e: EntradaConsejos): Consejo[] {
     }
   }
 
-  /* Dónde ganas y dónde pierdes (últimos 90 días) */
+  /* Dónde ganas y dónde pierdes: en el mes en curso, o en los últimos 90 días si se pide así */
   const r = e.rentabilidad
+  const delMes = !!r && r.desde.slice(0, 7) === r.hasta.slice(0, 7)
+  const periodo = delMes ? 'este mes' : 'en 90 días'
+  const cuandoR = delMes ? 'Este mes' : '90 días'
+  const verR = delMes ? '/rentabilidad' : '/rentabilidad?periodo=trimestre'
+  const nombreGasto = (g: { id: string; label: string }) => (g.id === 'otros' ? 'otros gastos' : g.label.toLowerCase())
   if (r?.mejorOperacion && r.operaciones.length > 1) {
     const m = r.mejorOperacion
     const comparar = r.mejorPor100
@@ -287,12 +275,12 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tema: 'operacion',
       tono: 'bien',
       icon: 'emoji_events',
-      titulo: `Lo que más te deja: ${m.frase}`,
+      titulo: delMes ? `Este mes te deja más ${m.frase}` : `En 90 días te dejó más ${m.frase}`,
       indicacion: 'Empuja más este tipo de venta.',
-      dato: `En los últimos 90 días te dejaron ${fmtSolesCorto(Math.round(m.utilidad))} de ganancia (${pct(m.participacion)} de tus ventas).${comparar}`,
-      cuando: '90 días',
-      cifra: { monto: Math.round(m.utilidad), etiqueta: 'de utilidad en 90 días' },
-      opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad?periodo=trimestre' }],
+      dato: `Te dejó ${fmtSolesCorto(Math.round(m.utilidad))} ${periodo}, antes de tus gastos. Es el ${pct(m.participacion)} de tus ventas.${comparar}`,
+      cuando: cuandoR,
+      cifra: { monto: Math.round(m.utilidad), etiqueta: `te dejó ${periodo}` },
+      opciones: [{ label: 'Ver dónde ganas y pierdes', to: verR }],
       prioridad: 38,
     })
   }
@@ -305,12 +293,12 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tema: 'perdida',
       tono: 'atencion',
       icon: 'trending_down',
-      titulo: `Pierdes plata en ${g.label.toLowerCase()}`,
+      titulo: `Pierdes plata en ${nombreGasto(g)}`,
       indicacion: comoEvitar,
-      dato: `${g.motivoPerdida}. En 90 días perdiste ${fmtSolesCorto(Math.round(g.perdida))}.`,
-      cuando: '90 días',
-      cifra: { monto: Math.round(g.perdida), etiqueta: 'perdidos en 90 días' },
-      opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad?periodo=trimestre', efecto: `Recuperas hasta ${fmtSolesCorto(Math.round(g.perdida))} cada 3 meses` }],
+      dato: `${g.motivoPerdida}. Perdiste ${fmtSolesCorto(Math.round(g.perdida))} ${periodo}.`,
+      cuando: cuandoR,
+      cifra: { monto: Math.round(g.perdida), etiqueta: `perdidos ${periodo}` },
+      opciones: [{ label: 'Ver dónde ganas y pierdes', to: verR, efecto: `Recuperas hasta ${fmtSolesCorto(Math.round(g.perdida))} ${delMes ? 'al mes' : 'cada 3 meses'}` }],
       prioridad: 42,
     })
   } else if (r?.gastoQueMasPesa && r.gastoQueMasPesa.por100 >= 5) {
@@ -321,12 +309,12 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       tema: 'perdida',
       tono: 'info',
       icon: 'donut_large',
-      titulo: `Tu gasto más grande: ${g.label.toLowerCase()}`,
+      titulo: `Tu gasto más grande: ${nombreGasto(g)}`,
       indicacion: 'Si lo bajas un poco, ganas más.',
-      dato: `Se lleva S/ ${Math.round(g.por100)} de cada S/ 100 que vendes (${fmtSolesCorto(Math.round(g.total))} en 90 días).`,
-      cuando: '90 días',
+      dato: `Se lleva S/ ${Math.round(g.por100)} de cada S/ 100 que vendes (${fmtSolesCorto(Math.round(g.total))} ${periodo}).`,
+      cuando: cuandoR,
       cifra: { texto: `S/ ${Math.round(g.por100)}`, etiqueta: 'de cada S/ 100 vendidos' },
-      opciones: [{ label: 'Ver dónde ganas y pierdes', to: '/rentabilidad?periodo=trimestre' }],
+      opciones: [{ label: 'Ver dónde ganas y pierdes', to: verR }],
       prioridad: 22,
     })
   }

@@ -117,11 +117,11 @@ export function Negocio() {
             )}
             {actual && (
               <Ficha
-                color={actual.utilidadNeta >= 0 ? 'verde' : 'rojo'}
+                color={actual.utilidadOperativa >= 0 ? 'verde' : 'rojo'}
                 to="/resultados"
-                titulo={actual.utilidadNeta >= 0 ? `Gano en ${mesActual}` : `Pierdo en ${mesActual}`}
-                monto={Math.abs(actual.utilidadNeta)}
-                nota={actual.enCurso ? 'Faltan pagos del mes' : 'Después de pagar todo'}
+                titulo={actual.utilidadOperativa >= 0 ? `Gano en ${mesActual}` : `Pierdo en ${mesActual}`}
+                monto={Math.abs(actual.utilidadOperativa)}
+                nota="Antes de sueldos"
               />
             )}
             {a && (

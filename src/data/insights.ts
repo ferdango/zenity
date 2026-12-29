@@ -176,7 +176,6 @@ export function balanceInsights(ledger: Ledger, periodKey: string, connections: 
   const previous = index > 0 ? ledger.periods[index - 1] : null
   const txs = getTransactions(ledger, periodKey)
   const t = totals(txs)
-  const margin = t.ingresos ? Math.round((t.neto / t.ingresos) * 100) : 0
   const delta = variation(ledger, periodKey, 'balance')
   const [bestAccount] = accountTotals(txs, connections, 'income')
   const [topExpense] = categoryTotals(txs, 'expense')
@@ -194,9 +193,9 @@ export function balanceInsights(ledger: Ledger, periodKey: string, connections: 
       { pos: money(t.ingresos) },
       ' y salieron ',
       { neg: money(t.egresos) },
-      ', un margen de ',
-      { b: `${margin}%` },
-      '.',
+      t.neto >= 0 ? ': te quedaron ' : ': te faltaron ',
+      { b: money(Math.abs(t.neto)) },
+      ' en tus cuentas.',
     ],
   }
 

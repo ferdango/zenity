@@ -18,9 +18,8 @@ interface Props {
 
 const NO_RESTA = [
   { icon: 'storefront', texto: 'Alquiler' },
-  { icon: 'groups', texto: 'Sueldos' },
   { icon: 'bolt', texto: 'Luz, agua, internet' },
-  { icon: 'account_balance', texto: 'Impuestos' },
+  { icon: 'calculate', texto: 'Contador' },
 ] as const
 
 /**
@@ -132,7 +131,7 @@ export function UtilidadBrutaSheet({ open, onClose, mes, ventas, costo, utilidad
             ))}
           </ul>
           <p className={styles.nota}>
-            Cuando restas esos gastos, lo que queda es tu <strong>utilidad neta</strong>: lo que de verdad ganaste.
+            Cuando restas esos gastos, lo que queda es tu <strong>utilidad operativa</strong>: tu ganancia, antes de sueldos e impuestos.
           </p>
         </section>
 

@@ -25,7 +25,7 @@ const monto = (n: number): Trozo => (n >= 0 ? { pos: fmtSoles(n) } : { neg: fmtS
 const entero = (n: number) => fmtSolesCorto(Math.round(n))
 const MI_MES = { label: 'Ver Mi mes', to: '/resultados', icon: 'receipt_long' }
 const DONDE = { label: 'Ver dónde gano', to: '/rentabilidad', icon: 'emoji_events' }
-const FALTAN = 'El mes no termina: faltan pagos, como los sueldos si se pagan a fin de mes, y puede bajar.'
+const ANTES = 'Es tu ganancia antes de sueldos e impuestos.'
 
 const CANALES: [RegExp, OperacionId][] = [
   [/\b(yape|plin)\b/, 'yape'],
@@ -42,10 +42,11 @@ const MES_PASADO = /\bmes (pasado|anterior)\b/
 export function respuestaGanancia(q: string, a: Analysis, hoy: string): RespuestaGanancia | null {
   if (/\b(gast\w*|egres\w*|cuentas?|sald\w*)\b/.test(q)) return null
   const canal = CANALES.find(([re]) => re.test(q))?.[1] ?? null
-  const canales = /\b(canal(es)?|medios? de pago|tipos? de venta)\b/.test(q)
+  const canales =
+    /\b(canal(es)?|medios? de pago|tipos? de venta|donde (gano|pierdo|estoy ganando))\b/.test(q) || /\b(que|cual)\b.*\b(ventas?|operacion)\b.*\b(deja|dejan|conviene|mas|mejor)\b/.test(q)
   const vende = /\b(vend\w+|ventas?)\b/.test(q)
   const contraMes = COMPARAR.test(q) && (MES_PASADO.test(q) || /\bcomo (voy|vamos|va)\b|\bvoy (mejor|peor)\b/.test(q))
-  if (!GANAR.test(q) && !contraMes && !((canal || canales) && vende)) return null
+  if (!GANAR.test(q) && !contraMes && !canales && !(canal && vende)) return null
 
   const mesHoy = monthOf(hoy)
   const diaHoy = Number(hoy.slice(8, 10))
@@ -74,23 +75,21 @@ export function respuestaGanancia(q: string, a: Analysis, hoy: string): Respuest
   const cierre = mes === mesHoy ? hoy : lastDayOfMonth(mes)
   const fecha = dia === null ? cierre : [`${mes}-${String(dia).padStart(2, '0')}`, cierre].sort()[0]
   const cuando = dia !== null ? `Del 1 al ${Number(fecha.slice(8, 10))} de ${nombre(mes)}` : mes === mesHoy ? `En lo que va de ${nombre(mes)}` : `En ${nombre(mes)}`
-  if (canal || canales) return porCanal(a, canal, fecha, cuando)
+  if (canal || canales) return porCanal(a, canal, fecha, cuando, hoy)
 
   const e = dia === null ? estadoResultados(a, mes, hoy) : resultadoAlDia(a, mes, dia, hoy)
   return {
-    frase: [`${cuando}, ${e.utilidadNeta >= 0 ? (!e.enCurso ? 'ganaste' : dia === null ? 'llevas ganado' : 'llevabas ganado') : !e.enCurso ? 'perdiste' : dia === null ? 'vas perdiendo' : 'ibas perdiendo'} `, monto(e.utilidadNeta), '.'],
+    frase: [`${cuando}, ${e.utilidadOperativa >= 0 ? (!e.enCurso ? 'ganaste' : dia === null ? 'llevas ganado' : 'llevabas ganado') : !e.enCurso ? 'perdiste' : dia === null ? 'vas perdiendo' : 'ibas perdiendo'} `, monto(e.utilidadOperativa), '.'],
     tabla: {
       head: ['Concepto', 'Monto'],
       rows: [
         ['Vendiste (sin IGV)', fmtSoles(e.ventas.total)],
         ['Mercadería', fmtSoles(-e.costoVentas)],
-        ['Gastos del negocio', fmtSoles(-round2(e.gastosOperativos.total + e.gastosFinancieros))],
-        ...(e.otrosIngresos > 0 ? [['Otros ingresos', fmtSoles(e.otrosIngresos)]] : []),
-        [a.business.regimenTributario === 'NRUS' ? 'Cuota del Nuevo RUS' : 'Impuesto a la renta', fmtSoles(-e.impuestoRenta)],
+        ['Gastos del negocio', fmtSoles(-e.gastosOperativos.total)],
       ],
-      foot: [e.utilidadNeta >= 0 ? 'Ganancia' : 'Pérdida', fmtSoles(e.utilidadNeta)],
+      foot: [e.utilidadOperativa >= 0 ? 'Ganancia' : 'Pérdida', fmtSoles(e.utilidadOperativa)],
     },
-    nota: e.enCurso ? [dia === null ? FALTAN : 'Ese día aún faltaban pagos del mes, como los sueldos si se pagan a fin de mes.'] : undefined,
+    nota: [ANTES],
     accion: MI_MES,
   }
 }
@@ -115,16 +114,16 @@ function comparar(a: Analysis, mes: string, dia: number, hoy: string): Respuesta
       rows: [
         fila('Ventas', (e) => e.ventas.total),
         fila('Mercadería', (e) => -e.costoVentas),
-        fila('Gastos e impuestos', (e) => round2(e.utilidadNeta - e.utilidadBruta)),
+        fila('Gastos', (e) => -e.gastosOperativos.total),
       ],
-      foot: fila('Ganancia', (e) => e.utilidadNeta),
+      foot: fila('Ganancia', (e) => e.utilidadOperativa),
     },
     nota: ['Comparo los mismos días de cada mes, no medio mes contra uno completo.'],
     accion: MI_MES,
   }
 }
 
-/** Hoy, ayer o la semana: ventas de esos días por el margen del último mes cerrado (como el Inicio). */
+/** Hoy, ayer o la semana: lo vendido y si ya cubre lo que cuestan esos días (como el Inicio). */
 function pocosDias(a: Analysis, preset: 'hoy' | 'ayer' | 'semana', canal: OperacionId | null, hoy: string): RespuestaGanancia {
   const { desde, hasta } = rangoDe(preset, hoy)
   const largo = diffDays(desde, hasta) + 1
@@ -137,21 +136,44 @@ function pocosDias(a: Analysis, preset: 'hoy' | 'ayer' | 'semana', canal: Operac
   const accion = canal ? DONDE : { label: 'Ver ingresos', to: '/movimientos/ingresos', icon: 'trending_up' }
   if (ventas <= 0) return { frase: [`${cuando} no hay ventas registradas${donde}.`], accion }
   if (margen === null) return { frase: [`${cuando} vendiste `, { b: fmtSoles(ventas) }, `${donde}. Aún no tengo un mes cerrado para estimar tu ganancia.`], accion }
+  if (!canal) {
+    const vendido = round2(dias.reduce((s, g) => s + g.vendido, 0))
+    const neto = round2(dias.reduce((s, g) => s + (g.neto ?? 0), 0))
+    const costo = round2(dias.reduce((s, g) => s + g.costoDia, 0))
+    const falta = Math.max(0, Math.ceil(dias.reduce((s, g) => s + (g.meta ?? 0), 0) - vendido))
+    const pasado = preset === 'ayer'
+    const e = estadoResultados(a, monthOf(hoy), hoy)
+    return {
+      frase:
+        neto >= 0
+          ? [`${cuando} ${pasado ? 'ganaste' : 'ya vas ganando'} unos `, monto(neto), '. Vendiste ', { b: fmtSoles(vendido) }, costo > 0 ? ` y ${pasado ? 'cubriste' : 'ya cubriste'} tus gastos.` : '.']
+          : pasado
+            ? [`${cuando} vendiste `, { b: fmtSoles(vendido) }, '. Te faltó vender ', { b: entero(falta) }, ' para cubrir los gastos del día.']
+            : [`${cuando} vendiste `, { b: fmtSoles(vendido) }, '. Vende ', { b: entero(falta) }, ' más y empiezas a ganar.'],
+      nota: [
+        `${costo > 0 ? `${largo === 1 ? 'Tu día cuesta' : `Esos ${largo} días cuestan`} ${entero(costo)} en alquiler, servicios y contador. ` : ''}Es un estimado antes de sueldos e impuestos. En ${nombre(monthOf(hoy))} ${e.utilidadOperativa >= 0 ? 'llevas ganando' : 'vas perdiendo'} `,
+        monto(e.utilidadOperativa),
+        '.',
+      ],
+      accion: MI_MES,
+    }
+  }
   const gana = round2(ventas * margen - (op?.costosPropios ?? 0))
   return {
-    frase: [`${cuando} ${preset === 'ayer' ? 'ganaste' : 'vas ganando'} unos `, monto(gana), donde, '.'],
+    // «Te dejan», no «ganas»: falta restar los gastos del negocio
+    frase: [`${cuando} tus ventas${donde.replace(' en ventas', '')} te ${preset === 'ayer' ? 'dejaron' : 'dejan'} unos `, monto(gana), '.'],
     nota: [
       'Vendiste ',
       { b: fmtSoles(ventas) },
-      ` sin IGV y te quedan cerca de S/ ${Math.round((gana / ventas) * 100)} de cada S/ 100. Es un estimado, antes de alquiler, sueldos y otros gastos del mes.`,
+      ` sin IGV y te quedan cerca de S/ ${Math.round((gana / ventas) * 100)} de cada S/ 100. Es un estimado, antes de alquiler y otros gastos del mes.`,
     ],
     accion,
   }
 }
 
-function porCanal(a: Analysis, canal: OperacionId | null, fecha: string, cuando: string): RespuestaGanancia {
+function porCanal(a: Analysis, canal: OperacionId | null, fecha: string, cuando: string, hoy: string): RespuestaGanancia {
   const r = rentabilidad(a, fecha, Number(fecha.slice(8, 10)))
-  const nota = ['Es lo que queda después de la mercadería y la comisión, antes de alquiler, sueldos y otros gastos.']
+  const nota = ['Es lo que queda después de la mercadería y la comisión, antes de alquiler y otros gastos.']
   if (canal) {
     const op = r.operaciones.find((o) => o.id === canal)
     const label = OPERACIONES[canal].label
@@ -173,10 +195,11 @@ function porCanal(a: Analysis, canal: OperacionId | null, fecha: string, cuando:
   }
   const lista = [...r.operaciones].sort((x, y) => y.utilidad - x.utilidad)
   if (!lista.length) return { frase: [`${cuando} no hay ventas registradas.`], accion: DONDE }
+  const final = resultadoAlDia(a, monthOf(fecha), Number(fecha.slice(8, 10)), hoy)
   return {
     frase: [`${cuando}, lo que más te deja son las `, { b: lista[0].label[0].toLowerCase() + lista[0].label.slice(1) }, ': ', monto(lista[0].utilidad), '.'],
     tabla: { head: ['Canal', 'Vendiste', 'Te deja'], rows: lista.map((o) => [o.label.replace(/^Ventas (con |por |en |al contado por |al )?/, '').replace(/^./, (l) => l.toUpperCase()), entero(o.ventas), entero(o.utilidad)]) },
-    nota,
+    nota: [`${nota[0]} Al final ${final.utilidadOperativa >= 0 ? 'te quedan' : 'pierdes'} `, monto(final.utilidadOperativa), '.'],
     accion: DONDE,
   }
 }

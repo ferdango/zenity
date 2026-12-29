@@ -327,6 +327,13 @@ a.row:hover {
   --z-num: proportional-nums;
 }
 
+/* En celulares angostos el monto entra completo */
+@media (max-width: 350px) {
+  .ficha:not([data-ancha]) .fichaMonto {
+    font-size: 1.125rem;
+  }
+}
+
 .ficha[data-ancha] .fichaMonto {
   font-size: clamp(2rem, 9vw, 2.5rem);
   font-weight: 300;

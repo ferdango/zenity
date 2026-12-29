@@ -133,8 +133,7 @@ button.bandPill:hover {
 /* Caja y por cobrar: las cifras que acompañan a lo que vas ganando */
 .cifras {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   width: min(100%, 420px);
   margin-top: 14px;
@@ -150,6 +149,73 @@ button.bandPill:hover {
   background: var(--z-hero-chip);
   color: var(--z-on-hero);
   transition: background-color var(--z-dur-short) var(--z-ease-standard);
+}
+
+.cifraMes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 10px 10px 10px 14px;
+}
+
+.cifraFin {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Sin nada por cobrar, la caja ocupa todo el ancho */
+.cifraMes + .cifra:last-child {
+  grid-column: 1 / -1;
+}
+
+/* El día: barra de avance, lo que falta y el porqué a un toque */
+.dia {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 420px);
+  margin-top: 8px;
+  --z-bar: var(--z-gold);
+  --z-surface-highest: rgb(255 255 255 / 0.16);
+}
+
+.dia > [role='progressbar'] {
+  width: 100%;
+}
+
+.diaFrase {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  text-wrap: balance;
+}
+
+.diaBoton {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: -10px 0;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--z-on-hero-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.diaDetalle {
+  padding: 12px 14px;
+  border-radius: var(--z-radius-lg);
+  background: var(--z-hero-chip);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: left;
 }
 
 .cifra:hover {

@@ -78,8 +78,8 @@ export function Movements() {
   const etiqueta = porRango ? etiquetaRango(preset, rango) : month
   const txs = filterByAccount(porRango ? getTransactionsInRange(ledger, rango) : getTransactions(ledger, periodKey), accountId)
   const t = totals(txs)
-  // «Vs. mes anterior» solo tiene sentido viendo el mes
-  const rapidos = (items: QuickInsight[]) => (preset === 'mes' ? items : items.filter((i) => i.id !== 'delta'))
+  // La comparación con el mes anterior solo tiene sentido viendo el mes
+  const rapidos = (items: QuickInsight[]) => (preset === 'mes' ? items : items.filter((i) => i.id !== 'delta' && i.id !== 'alert'))
   const cuentaActual = connections.find((c) => c.id === accountId) ?? null
   const incomeCats = categoryTotals(txs, 'income')
   const expenseCats = categoryTotals(txs, 'expense')

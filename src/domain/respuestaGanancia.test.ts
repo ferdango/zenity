@@ -7,7 +7,7 @@ import { analyze } from './engine.ts'
 import { rentabilidad } from './rentabilidad.ts'
 import { respuestaGanancia } from './respuestaGanancia.ts'
 import { compararMismaFecha, estadoResultados, gananciaDeHoy, resultadoAlDia } from './resultados.ts'
-import { fmtSoles } from './util.ts'
+import { fmtSoles, fmtSolesCorto } from './util.ts'
 
 const HOY = '2026-11-18'
 const vacio = { corrections: [], rules: [], extraMovements: [], overrides: {} }
@@ -19,8 +19,8 @@ const dice = (q: string, n: number, a = f) => assert.ok(texto(q, a).includes(fmt
 describe('ganancia a cualquier fecha', () => {
   test('al día de hoy y al cierre coincide con el estado de resultados', () => {
     for (const a of [f, b]) {
-      assert.equal(resultadoAlDia(a, '2026-11', 18, HOY).utilidadNeta, estadoResultados(a, '2026-11', HOY).utilidadNeta)
-      assert.equal(resultadoAlDia(a, '2026-10', 31, HOY).utilidadNeta, estadoResultados(a, '2026-10', HOY).utilidadNeta)
+      assert.equal(resultadoAlDia(a, '2026-11', 18, HOY).utilidadOperativa, estadoResultados(a, '2026-11', HOY).utilidadOperativa)
+      assert.equal(resultadoAlDia(a, '2026-10', 31, HOY).utilidadOperativa, estadoResultados(a, '2026-10', HOY).utilidadOperativa)
     }
   })
   test('las ventas acumuladas a mitad de mes no pasan de las del mes', () => {
@@ -41,20 +41,33 @@ describe('ganancia a cualquier fecha', () => {
 })
 
 describe('preguntas sobre la ganancia', () => {
-  const mes = estadoResultados(f, '2026-11', HOY).utilidadNeta
+  const mes = estadoResultados(f, '2026-11', HOY).utilidadOperativa
   test('el mes: la cifra de Mi mes, se diga como se diga', () => {
     for (const q of ['¿cuanto voy ganando este mes?', 'cuanto llevo ganado', 'cual es mi utilidad', 'cuanto le queda al negocio', 'cuanto he ganado hasta hoy']) dice(q, mes)
-    dice('cuanto gano este mes', estadoResultados(b, '2026-11', HOY).utilidadNeta, b)
+    dice('cuanto gano este mes', estadoResultados(b, '2026-11', HOY).utilidadOperativa, b)
   })
-  test('hoy: la cifra del Inicio', () => dice('¿cuanto gane hoy?', gananciaDeHoy(f, HOY).ganancia!))
+  test('hoy: lo vendido, lo que falta para ganar y lo que va del mes, como en el Inicio', () => {
+    const g = gananciaDeHoy(f, HOY)
+    dice('¿cuanto gane hoy?', g.vendido)
+    dice('¿cuanto gane hoy?', mes)
+    dice('¿cuanto gane hoy?', g.neto!)
+    // Un día que aún no se cubre: dice cuánto falta, no que ya gana
+    const flojo = gananciaDeHoy(f, '2026-11-08')
+    const r = JSON.stringify(respuestaGanancia('cuanto gane hoy', f, '2026-11-08'))
+    assert.ok(r.includes(fmtSolesCorto(Math.ceil(flojo.meta! - flojo.vendido))) && /empiezas a ganar/.test(r), r)
+    dice('¿cuanto gane hoy?', gananciaDeHoy(b, HOY).neto!, b)
+    assert.match(texto('cuanto gane ayer'), /Ayer/)
+    assert.match(texto('cuanto gane esta semana'), /Esta semana/)
+  })
+  test('dice que la ganancia es antes de sueldos e impuestos', () => assert.match(texto('cuanto voy ganando'), /antes de sueldos e impuestos/))
   test('un mes cerrado', () => {
-    const oct = estadoResultados(f, '2026-10', HOY).utilidadNeta
+    const oct = estadoResultados(f, '2026-10', HOY).utilidadOperativa
     dice('cuanto gane en octubre', oct)
     dice('cuanto gane el mes pasado', oct)
   })
   test('un día cualquiera', () => {
-    dice('cuanto llevaba ganado el dia 10', resultadoAlDia(f, '2026-11', 10, HOY).utilidadNeta)
-    dice('cuanto llevaba ganado el 10 de octubre', resultadoAlDia(f, '2026-10', 10, HOY).utilidadNeta)
+    dice('cuanto llevaba ganado el dia 10', resultadoAlDia(f, '2026-11', 10, HOY).utilidadOperativa)
+    dice('cuanto llevaba ganado el 10 de octubre', resultadoAlDia(f, '2026-10', 10, HOY).utilidadOperativa)
     assert.match(texto('cuanto llevo ganado al 25'), /todavía no llega/)
     assert.match(texto('cuanto gane en marzo'), /no tengo datos/)
   })
@@ -64,8 +77,10 @@ describe('preguntas sobre la ganancia', () => {
     dice('¿cuanto gane por yape este mes?', de('yape'))
     dice('cuanto gano con tarjeta', de('tarjeta'))
     dice('cuanto vendi en efectivo', de('efectivo'))
-    dice('que canal me deja mas', de('transferencia'))
-    assert.match(texto('cuanto gane hoy por yape'), /Hoy/)
+    for (const q of ['que canal me deja mas', 'que venta me deja mas', 'donde gano mas', 'que canal me conviene']) dice(q, de('transferencia'))
+    // Y termina en la ganancia de Mi mes: no hay dos respuestas
+    dice('que venta me deja mas', mes)
+    assert.match(texto('cuanto gane hoy por yape'), /Hoy tus ventas por Yape o Plin te dejan/)
   })
   test('contra el mes pasado, a la misma fecha', () => {
     const d = compararMismaFecha(f, '2026-11', 18, HOY)!.diferencia

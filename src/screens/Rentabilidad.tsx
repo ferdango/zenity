@@ -8,10 +8,11 @@ import { Money, NoDemoData, SectionHead } from '../components/zen'
 import c from '../components/zen/Consejos.module.css'
 import styles from '../components/zen/zen.module.css'
 import { businessName } from '../data/businesses'
+import { deVentasAGanancia } from '../domain/rentabilidad'
 import { fmtDiaMes } from '../domain/util'
 import { fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
-import { DIAS_MES_EN_CURSO, useRentabilidad } from '../state/useZen'
+import { useRentabilidad, useResultados } from '../state/useZen'
 
 type Periodo = 'mes' | 'trimestre'
 
@@ -23,7 +24,8 @@ export function Rentabilidad() {
   const { business } = useApp()
   const [params] = useSearchParams()
   const [periodo, setPeriodo] = useState<Periodo>(params.get('periodo') === 'trimestre' ? 'trimestre' : 'mes')
-  const r = useRentabilidad(periodo === 'mes' ? DIAS_MES_EN_CURSO : 90)
+  const r = useRentabilidad(periodo)
+  const actual = useResultados().at(-1)
   // Filtro de periodo: abre en el mes en curso; 3 meses para una tendencia que no dependa de una semana rara
   const filtro = (
     <motion.div variants={fadeUp}>
@@ -55,6 +57,8 @@ export function Rentabilidad() {
   const maxUtilidad = Math.max(...r.operaciones.map((o) => o.utilidad), 1)
   const maxGasto = Math.max(...r.gastos.map((g) => g.total), 1)
   const pierde = r.gastoQueMasPierde
+  // El mes en curso: de lo que dejan las ventas a la misma ganancia de «Mi mes»
+  const pasos = periodo === 'mes' && actual?.enCurso ? deVentasAGanancia(r, actual) : null
 
   return (
     <div className="z-page">
@@ -100,11 +104,33 @@ export function Rentabilidad() {
               {r.mejorPor100
                 ? `Si puedes elegir, empuja ${r.mejorPor100.frase}: te deja más por cada venta.`
                 : r.peorPor100
-                  ? `Lo que menos te deja por venta: ${r.peorPor100.label.toLowerCase()}${r.peorPor100.detalleCostos ? ` (${r.peorPor100.detalleCostos.charAt(0).toLowerCase()}${r.peorPor100.detalleCostos.slice(1)})` : ''}.`
+                  ? `Lo que menos te deja por venta: ${r.peorPor100.frase}${r.peorPor100.detalleCostos ? ` (${r.peorPor100.detalleCostos.charAt(0).toLowerCase()}${r.peorPor100.detalleCostos.slice(1)})` : ''}.`
                   : 'Todas tus ventas te dejan parecido: ganas más si vendes más o compras mejor.'}
             </span>
           </p>
         </motion.section>
+
+        {/* De lo que dejan las ventas a lo que gana: así las dos cifras cuadran a la vista */}
+        {pasos ? (
+          <motion.section className={styles.section} variants={fadeUp}>
+            <SectionHead title="¿Y cuánto te queda al final?" />
+            <dl className={c.pasos}>
+              {pasos.map((p) => (
+                <div key={p.id} className={c.paso} data-total={p.id === 'ganancia' || undefined} data-pierde={(p.id === 'ganancia' && p.monto < 0) || undefined}>
+                  <dt>{p.id === 'ganancia' ? `${p.label} este mes` : p.label}</dt>
+                  <dd>
+                    <Money value={p.id === 'ganancia' ? Math.abs(p.monto) : p.monto} sign={p.id === 'espera' ? 'always' : 'auto'} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </motion.section>
+        ) : (
+          <motion.p className={styles.nota} variants={fadeUp}>
+            <Icon name="info" size={18} />
+            <span>Es lo que te dejan tus ventas antes de pagar alquiler, servicios y otros gastos.</span>
+          </motion.p>
+        )}
 
         {/* 2 · Qué gasto te hace perder más */}
         <motion.section className={styles.section} variants={fadeUp}>
@@ -136,7 +162,9 @@ export function Rentabilidad() {
                   </span>
                   <span className={c.barraLabel}>
                     {g.label}
-                    <small>S/ {g.por100 < 0.95 ? g.por100.toFixed(1) : Math.round(g.por100)} de cada S/ 100</small>
+                    <small>
+                      {pasos && g.id === 'comisiones' ? 'Ya restada en tus ventas' : `S/ ${g.por100 < 0.95 ? g.por100.toFixed(1) : Math.round(g.por100)} de cada S/ 100`}
+                    </small>
                   </span>
                   <span className={c.barraValor}>
                     <Money value={g.total} />
@@ -162,7 +190,7 @@ export function Rentabilidad() {
           </summary>
           <p>
             Tomo tus {r.operaciones.reduce((t, o) => t + o.operaciones, 0)} ventas del periodo (<Money value={r.ventas} />). A cada una le resto lo que te costó la mercadería
-            {r.margen !== null ? ` (${100 - Math.round(r.margen * 100)} de cada S/ 100, según tus compras)` : ''}, la comisión del POS y lo que te cuesta esperar los cobros al crédito. Los gastos salen de los pagos de tus cuentas.
+            {r.margen !== null ? ` (${100 - Math.round(r.margen * 100)} de cada S/ 100, según tus compras)` : ''}, la comisión del POS y lo que te cuesta esperar los cobros al crédito. {pasos ? 'El alquiler y los servicios se cuentan por los días que van del mes.' : 'Los gastos salen de los pagos de tus cuentas.'} Sueldos e impuestos no entran.
           </p>
         </motion.details>
       </motion.div>
