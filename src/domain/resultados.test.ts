@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 import { seedBodega } from '../data/seed/bodega.ts'
 import { seedFerreteria } from '../data/seed/ferreteria.ts'
 import { analyze } from './engine.ts'
-import { hojaResultados, estadoResultados, historicoResultados, mesesConDatos, gananciaDeHoy } from './resultados.ts'
+import { hojaResultados, estadoResultados, historicoResultados, mesesConDatos, gananciaDeHoy, mismaFechaAntes } from './resultados.ts'
 
 const HOY = '2026-11-18'
 const sinCambios = { corrections: [], rules: [], extraMovements: [], overrides: {} }
@@ -64,6 +64,38 @@ describe('estado de resultados', () => {
   })
 })
 
+describe('el mes en curso, hasta hoy', () => {
+  const linea = (e: ReturnType<typeof estadoResultados>, id: string) => e.gastosOperativos.lineas.find((l) => l.id === id)?.monto ?? 0
+
+  test('descuenta los sueldos y el alquiler de los días que van, aunque se paguen a fin de mes', () => {
+    const e = estadoResultados(ferreteria, '2026-11', HOY)
+    assert.deepEqual([e.prorrateo?.dia, e.prorrateo?.dias], [18, 30])
+    // 4 sueldos de S/ 1,400 más EsSalud, por 18 de 30 días
+    assert.equal(e.prorrateo?.sueldos, 3662.4)
+    // El depósito de CTS ya salió completo: no se reparte
+    assert.ok(cerca(linea(e, 'planilla'), 3662.4 + 1400))
+    assert.ok(cerca(linea(e, 'alquiler'), 2118.64 * 0.6))
+  })
+
+  test('el último día del mes da lo mismo que el mes cerrado: no hay salto', () => {
+    const cerrado = estadoResultados(ferreteria, '2026-10', HOY)
+    assert.equal(cerrado.prorrateo, null)
+    assert.ok(cerca(estadoResultados(ferreteria, '2026-10', '2026-10-31').utilidadNeta, cerrado.utilidadNeta))
+  })
+
+  test('no cuenta nada posterior a hoy y se compara con la misma fecha del mes anterior', () => {
+    const antes = mismaFechaAntes(ferreteria, HOY)!
+    assert.equal(antes.hasta, '2026-10-18')
+    assert.ok(antes.ventas.total < estadoResultados(ferreteria, '2026-10', HOY).ventas.total)
+    assert.equal(mismaFechaAntes(ferreteria, '2026-08-18'), null)
+  })
+
+  test('la comisión del POS es un gasto', () => {
+    const e = estadoResultados(ferreteria, '2026-11', HOY)
+    assert.ok(cerca(e.gastosFinancieros, ferreteria.data.posBatches.reduce((s, b) => s + b.comision, 0)))
+  })
+})
+
 describe('descarga del mes', () => {
   test('en el Excel, ventas menos compras, gastos e impuestos da lo que ganaste', () => {
     for (const e of historicoResultados(ferreteria, HOY)) {
@@ -89,9 +121,26 @@ describe('ganancia de hoy (primera cifra del Inicio)', () => {
     assert.equal(g.ganancia, Math.round(g.ventas * g.margen! * 100) / 100)
   })
 
-  test('el día de la demo ya hay ventas: «Hoy estás ganando»', () => {
+  test('no dice que gana hasta cubrir lo que cuesta el día', () => {
     const g = gananciaDeHoy(a, '2026-11-18')
-    assert.ok(g.ventas > 0 && (g.ganancia ?? 0) > 0)
+    // Los dos Yape de la mañana, con IGV: 304.60 + 190.10
+    assert.equal(g.vendido, 494.7)
+    // (sueldos y fijos de 18 días + impuesto) / 18
+    const p = estadoResultados(a, '2026-11', '2026-11-18')
+    assert.ok(cerca(g.costoDia, (p.prorrateo!.sueldos + p.prorrateo!.fijos + p.impuestoRenta) / 18))
+    assert.ok(g.neto! < 0 && g.meta! > g.vendido)
+    // Vender justo la meta cubre el día (con S/ 1 de redondeo)
+    assert.ok(Math.abs((g.meta! * g.quedaPor100!) / 100 - g.costoDia) < 1)
+  })
+
+  test('con una venta grande, lo que gana es lo que dejan las ventas menos el costo del día', () => {
+    const dia = ['2026-11-04', '2026-11-05', '2026-11-10', '2026-11-13'].map((h) => gananciaDeHoy(a, h)).find((g) => g.neto! > 0)!
+    assert.ok(dia.vendido >= dia.meta! - 1)
+    assert.ok(cerca(dia.neto!, dia.ganancia! - dia.costoDia))
+  })
+
+  test('el mes que muestra Inicio es la misma ganancia de Mi mes', () => {
+    assert.equal(gananciaDeHoy(a, '2026-11-25').mes.utilidadNeta, estadoResultados(a, '2026-11', '2026-11-25').utilidadNeta)
   })
 
   test('un día sin ventas registradas, igual dice cuánto va ganando en el mes (dato real)', () => {

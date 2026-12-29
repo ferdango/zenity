@@ -1,26 +1,22 @@
 import { saldoEnCuentas, tipoConexion } from '../domain/conexiones'
 import type { ResumenSunat } from '../domain/sunat'
 import { formatMoney, MONTHS } from '../lib/format'
+import type { ChatBlock, ChatText } from './chatBloques'
+import { type GananciaNegocio, respuestaGanancia } from './chatGanancia'
 import { getSource } from './sources'
 import type { Ledger } from './ledger'
-import type { Connection, RichText } from './mock'
-import { accountTotals, categoryTotals, getPeriod, getTransactions, periodLabel, totals, variation } from './selectors'
+import type { Connection } from './mock'
+import { accountTotals, categoryTotals, comparacion, getPeriod, getTransactions, periodLabel, totals } from './selectors'
 import { formatDue, rateLabel, REGIMENES, renta, type Sire, sirePeriod, vencimiento } from './sire'
 
-export type ChatText = RichText | string
-
-export type ChatBlock =
-  | { type: 'p'; text: ChatText }
-  | { type: 'list'; items: ChatText[] }
-  | { type: 'table'; head: string[]; rows: string[][]; foot?: string[] }
-  | { type: 'actions'; items: Array<{ label: string; to: string; icon: string }> }
+export type { ChatBlock, ChatText }
 
 /** Las preguntas que todo dueño de negocio necesita responder en segundos. */
 export const SUGGESTIONS = [
   { label: '¿Cómo está mi negocio?', icon: 'query_stats' },
-  { label: '¿Cuánto ingresó este mes?', icon: 'trending_up' },
+  { label: '¿Qué venta me deja más?', icon: 'emoji_events' },
   { label: '¿Cuánto salió este mes?', icon: 'trending_down' },
-  { label: '¿Cuánto le queda al negocio?', icon: 'savings' },
+  { label: '¿Cuánto voy ganando este mes?', icon: 'savings' },
   { label: 'Subir un archivo', icon: 'upload_file', upload: true },
 ] as const
 
@@ -44,12 +40,14 @@ interface Context {
   sire: Sire
   /** Próximo pago a SUNAT con los comprobantes reales (el mismo de «Mi dinero»); null si el negocio no tiene datos */
   sunat: (ResumenSunat & { nrus: boolean }) | null
+  /** La ganancia de «Hoy», «Mi mes» y «Dónde gano»; null si el negocio no tiene datos */
+  ganancia: GananciaNegocio | null
 }
 
 const signed = (n: number) => `${n > 0 ? '+' : ''}${n}%`
 
 /** Genera una respuesta simulada (demo sin backend) con los datos del negocio activo. */
-export function answer(question: string, { connections, periodKey, ledger, business, ruc, sire, sunat }: Context): ChatBlock[] {
+export function answer(question: string, { connections, periodKey, ledger, business, ruc, sire, sunat, ganancia }: Context): ChatBlock[] {
   const q = normalize(question)
   const period = getPeriod(ledger, periodKey)
   const month = periodLabel(period).toLowerCase()
@@ -57,9 +55,10 @@ export function answer(question: string, { connections, periodKey, ledger, busin
   const t = totals(txs)
   const incomeCats = categoryTotals(txs, 'income')
   const expenseCats = categoryTotals(txs, 'expense')
-  const dIn = variation(ledger, periodKey, 'ingresos')
-  const dOut = variation(ledger, periodKey, 'egresos')
-  const margin = t.ingresos ? Math.round((t.neto / t.ingresos) * 100) : 0
+  const cIn = comparacion(ledger, periodKey, 'ingresos')
+  const cOut = comparacion(ledger, periodKey, 'egresos')
+  const vsIn = cIn?.delta != null ? ` (${signed(cIn.delta)} vs. ${cIn.contra})` : ''
+  const vsOut = cOut?.delta != null ? ` (${signed(cOut.delta)} vs. ${cOut.contra})` : ''
   const [topAccount] = accountTotals(txs, connections, 'income')
   const idle = connections.find((c) => c.balance === 0)
 
@@ -176,7 +175,11 @@ export function answer(question: string, { connections, periodKey, ledger, busin
     ]
   }
 
-  // Ingresos, egresos y utilidad de un vistazo
+  // La ganancia (hoy, del mes, por canal, contra el mes anterior): las cifras de las pantallas
+  const deGanancia = ganancia && respuestaGanancia(q, ganancia, business, (n) => m(n))
+  if (deGanancia) return deGanancia
+
+  // Sin comprobantes solo se sabe lo que entró y salió de las cuentas
   if (/\bcomo (esta|va|anda|vamos|voy)\b/.test(q)) {
     return [
       { type: 'p', text: ['Así está ', { b: business }, ' en ', month, ':'] },
@@ -186,15 +189,14 @@ export function answer(question: string, { connections, periodKey, ledger, busin
         rows: [
           ['Ingresos (entró)', m(t.ingresos)],
           ['Egresos (salió)', m(t.egresos)],
-          ['Utilidad (te queda)', m(t.neto)],
+          ['Te queda en tus cuentas', m(t.neto)],
         ],
       },
       {
         type: 'p',
         text: [
-          t.neto >= 0 ? 'Ganas dinero: tu margen es de ' : 'Este mes salió más de lo que entró: tu margen es de ',
-          t.neto >= 0 ? { pos: `${margin}%` } : { neg: `${margin}%` },
-          '.',
+          t.neto >= 0 ? 'Entró más de lo que salió. ' : 'Salió más de lo que entró. ',
+          'Para saber cuánto ganas, conecta también tus comprobantes.',
         ],
       },
       {
@@ -298,7 +300,7 @@ export function answer(question: string, { connections, periodKey, ledger, busin
     ]
   }
 
-  if (/\b(queda|quedo|quedan|utilidad|ganancias?|gane|gano|margen)\b/.test(q)) {
+  if (/\b(queda|quedo|quedan|utilidad|ganancias?|gane|gano|ganando|margen)\b/.test(q)) {
     const index = ledger.periods.findIndex((p) => p.key === period.key)
     const prev = index > 0 ? ledger.periods[index - 1] : null
     const prevNeto = prev ? Math.round((prev.ingresos - prev.egresos) * 100) / 100 : null
@@ -323,15 +325,11 @@ export function answer(question: string, { connections, periodKey, ledger, busin
           ['Ingresos (entró)', m(t.ingresos)],
           ['Egresos (salió)', m(-t.egresos)],
         ],
-        foot: ['Utilidad (te queda)', m(t.neto)],
+        foot: ['Te queda en tus cuentas', m(t.neto)],
       },
       {
         type: 'p',
-        text: !t.ingresos
-          ? 'Aún no hay ingresos este mes, así que no puedo calcular tu margen.'
-          : margin >= 0
-            ? ['Tu margen es de ', { b: `${margin}%` }, `: de cada S/ 100 que entran, te quedan S/ ${margin}.`]
-            : ['Tu margen es de ', { neg: `${margin}%` }, `: por cada S/ 100 que entran, salen S/ ${100 - margin}.`],
+        text: 'Es lo que entró menos lo que salió, no tu ganancia. Para saber cuánto ganas, conecta también tus comprobantes.',
       },
       {
         type: 'actions',
@@ -368,7 +366,7 @@ export function answer(question: string, { connections, periodKey, ledger, busin
           { b: business },
           ' gastó ',
           { neg: m(t.egresos) },
-          dOut !== null ? ` (${signed(dOut)} vs. el mes anterior)` : '',
+          vsOut,
           '.',
         ],
       },
@@ -396,7 +394,7 @@ export function answer(question: string, { connections, periodKey, ledger, busin
           { b: business },
           ' recibió ',
           { pos: m(t.ingresos) },
-          dIn !== null ? ` (${signed(dIn)} vs. el mes anterior)` : '',
+          vsIn,
           '.',
         ],
       },
@@ -425,18 +423,18 @@ export function answer(question: string, { connections, periodKey, ledger, busin
           [
             { b: 'Ingresos: ' },
             { pos: m(t.ingresos) },
-            dIn !== null ? ` (${dIn > 0 ? '+' : ''}${dIn}% vs. el mes anterior)` : '',
+            vsIn,
             incomeCats[0] ? `, liderados por ${incomeCats[0].label} (${m(incomeCats[0].total)})` : '',
             '.',
           ],
           [
             { b: 'Egresos: ' },
             { neg: m(t.egresos) },
-            dOut !== null ? ` (${dOut > 0 ? '+' : ''}${dOut}%)` : '',
+            vsOut,
             expenseCats[0] ? `, donde ${expenseCats[0].label} pesa ${expenseCats[0].share}%` : '',
             '.',
           ],
-          [{ b: 'Utilidad: ' }, t.neto >= 0 ? { pos: m(t.neto, 'always') } : { neg: m(t.neto) }, `, un margen de ${margin}%.`],
+          [{ b: 'Te quedó en tus cuentas: ' }, t.neto >= 0 ? { pos: m(t.neto, 'always') } : { neg: m(t.neto) }, '.'],
         ],
       },
       {
@@ -464,15 +462,15 @@ export function answer(question: string, { connections, periodKey, ledger, busin
       type: 'p',
       text: [
         'Puedo decirte en segundos ',
-        { b: 'cuánto entró' },
+        { b: 'cuánto vas ganando' },
         ', ',
-        { b: 'cuánto salió' },
+        { b: 'qué venta te deja más' },
         ' y ',
-        { b: 'cuánto te queda' },
+        { b: 'cuánto entró o salió' },
         '. También puedo explicar tu balance o armar un consolidado de tus cuentas.',
       ],
     },
-    { type: 'p', text: 'Prueba con una de las sugerencias o pregúntame algo como «¿cuánto gasté en comercial este mes?».' },
+    { type: 'p', text: 'Prueba con una de las sugerencias o pregúntame algo como «¿cuánto gané por Yape?».' },
   ]
 }
 

@@ -5,7 +5,7 @@ import { proyectarCaja } from '../domain/cashflow'
 import { estadoCierres, eventoEfectivo } from '../domain/cierres'
 import { cobrosDetectados, porCobrar, totalCobranzas } from '../domain/collections'
 import { consejos } from '../domain/consejos'
-import { rentabilidad } from '../domain/rentabilidad'
+import { rentabilidad, rentabilidadDelMes } from '../domain/rentabilidad'
 import { decisionDeLaSemana, lunesDe, type TipoDecision } from '../domain/decision'
 import { type Analysis, resumenMes } from '../domain/engine'
 import { cambiosDelNegocio, type EntradaIndicadores, indicadores } from '../domain/indicadores'
@@ -13,7 +13,7 @@ import { evaluarLecciones } from '../domain/lessons'
 import { logros, puntosDisponibles, xpDeRecompensas } from '../domain/loyalty'
 import { personalesDelMes } from '../domain/personal'
 import { camino, progreso, siguientePaso } from '../domain/progreso'
-import { gananciaDeHoy, historicoResultados } from '../domain/resultados'
+import { estadoResultados, gananciaDeHoy, historicoResultados } from '../domain/resultados'
 import { resumenSunat } from '../domain/sunat'
 import { avisoLimite, datosSimulador } from '../domain/taxSimulator'
 import type { CashEvent, PromesaPago } from '../domain/types'
@@ -234,13 +234,13 @@ export function useGananciaHoy() {
   return useMemo(() => (a ? gananciaDeHoy(a, HOY) : null), [a])
 }
 
-/** Días que van del mes en curso: del 1 a hoy. */
-export const DIAS_MES_EN_CURSO = Number(HOY.slice(8, 10))
-
-/** Qué operación deja más utilidad y qué gasto hace perder más (por defecto, últimos 90 días). */
-export function useRentabilidad(dias = 90) {
+/** Qué operación deja más utilidad y qué gasto hace perder más: en lo que va del mes o en los últimos 90 días. */
+export function useRentabilidad(periodo: 'mes' | 'trimestre' = 'mes') {
   const { a } = useZen()
-  return useMemo(() => (a ? rentabilidad(a, HOY, dias) : null), [a, dias])
+  return useMemo(
+    () => (!a ? null : periodo === 'mes' ? rentabilidadDelMes(a, HOY, estadoResultados(a, HOY.slice(0, 7), HOY)) : rentabilidad(a, HOY)),
+    [a, periodo],
+  )
 }
 
 /**
@@ -253,6 +253,7 @@ export function useConsejos() {
   const cobranzas = useCobranzas()
   const resultados = useResultados()
   const ganancia = useGananciaHoy()
+  // El mismo periodo de «Dónde gano»: así el aviso y la pantalla dicen lo mismo
   const r = useRentabilidad()
   const d = useDecision()
   return useMemo(() => {

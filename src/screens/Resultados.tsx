@@ -8,8 +8,9 @@ import { TopBar } from '../components/TopBar'
 import { Money, NoDemoData, SectionHead } from '../components/zen'
 import { businessName } from '../data/businesses'
 import { crearExcel, paraArchivo } from '../domain/excel'
-import { type EstadoResultados, hojaResultados } from '../domain/resultados'
-import { fmtSolesCorto } from '../domain/util'
+import { type EstadoResultados, hojaResultados, mismaFechaAntes } from '../domain/resultados'
+import { HOY } from '../config/demo'
+import { fmtDiaTexto, fmtSolesCorto } from '../domain/util'
 import { descargarExcel } from '../lib/descargar'
 import { haptic } from '../lib/haptics'
 import { MONTHS, MONTHS_SHORT } from '../lib/format'
@@ -65,7 +66,10 @@ export function Resultados() {
   const elegido = mes ?? porDefecto
   const i = historico.findIndex((e) => e.mes === elegido)
   const e = historico[i]
-  const anterior = i > 0 ? historico[i - 1] : null
+  // El mes en curso se compara con el anterior hasta esta misma fecha; uno cerrado, con el mes completo
+  const mismaFecha = e.enCurso ? mismaFechaAntes(a, HOY) : null
+  const anterior = e.enCurso ? mismaFecha : i > 0 ? historico[i - 1] : null
+  const contra = mismaFecha ? `al ${fmtDiaTexto(mismaFecha.hasta)}` : anterior ? `en ${nombreMes(anterior.mes)}` : ''
   const nrus = a.business.regimenTributario === 'NRUS'
   const elegir = (m: string) => {
     haptic('select')
@@ -93,7 +97,7 @@ export function Resultados() {
             animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: ease.decelerate } }}
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
           >
-            <Resumen e={e} anterior={anterior} />
+            <Resumen e={e} anterior={anterior} contra={contra} />
             <Cascada e={e} nrus={nrus} />
             <FueraDelResultado e={e} />
           </motion.div>
@@ -119,10 +123,17 @@ export function Resultados() {
   )
 }
 
+/** Qué se descontó ya en el mes en curso, aunque se pague a fin de mes. */
+function yaDescontado(p: NonNullable<EstadoResultados['prorrateo']>): string {
+  if (p.sueldos > 0) return `Ya descontamos ${redondo(p.sueldos)} de sueldos por los ${p.dia} días que van.`
+  if (p.fijos > 0) return `Ya descontamos ${redondo(p.fijos)} de gastos fijos por los ${p.dia} días que van.`
+  return ''
+}
+
 /** La respuesta en una frase: cuánto ganó y cuánto le queda de cada S/ 100 vendidos. */
-function Resumen({ e, anterior }: { e: EstadoResultados; anterior: EstadoResultados | null }) {
+function Resumen({ e, anterior, contra }: { e: EstadoResultados; anterior: EstadoResultados | null; contra: string }) {
   const gano = e.utilidadNeta >= 0
-  const diferencia = anterior && !e.enCurso ? e.utilidadNeta - anterior.utilidadNeta : null
+  const diferencia = anterior ? e.utilidadNeta - anterior.utilidadNeta : null
   return (
     <section className={styles.hero} data-color={gano ? 'verde' : 'rojo'} aria-live="polite">
       <span className={styles.heroLabel}>
@@ -134,14 +145,14 @@ function Resumen({ e, anterior }: { e: EstadoResultados; anterior: EstadoResulta
         {e.ventas.total <= 0
           ? 'Este mes no hay ventas registradas.'
           : gano
-            ? `Vendiste ${redondo(e.ventas.total)} y, después de pagar todo, te quedaron S/ ${Math.round((e.margenNeto ?? 0) * 100)} de cada S/ 100.`
+            ? `Vendiste ${redondo(e.ventas.total)} ${e.enCurso ? 'y te quedan' : 'y, después de pagar todo, te quedaron'} S/ ${Math.round((e.margenNeto ?? 0) * 100)} de cada S/ 100.`
             : `Vendiste ${redondo(e.ventas.total)} sin IGV, pero tus costos y gastos fueron ${redondo(-e.utilidadNeta)} más.`}
-        {e.enCurso ? ' El mes no termina: faltan pagos, puede bajar.' : ''}
+        {e.prorrateo && ` ${yaDescontado(e.prorrateo)}`}
       </p>
       {diferencia !== null && anterior && (
         <span className={styles.heroPill} data-sube={diferencia >= 0 || undefined}>
           <Icon name={diferencia >= 0 ? 'trending_up' : 'trending_down'} size={16} />
-          {redondo(Math.abs(diferencia))} {diferencia >= 0 ? 'más' : 'menos'} que en {nombreMes(anterior.mes)}
+          {redondo(Math.abs(diferencia))} {diferencia >= 0 ? 'más' : 'menos'} que {contra}
         </span>
       )}
     </section>
@@ -167,7 +178,7 @@ function Cascada({ e, nrus }: { e: EstadoResultados; nrus: boolean }) {
     'gastos',
     { signo: '=', label: 'Después de tus gastos (utilidad operativa)', monto: e.utilidadOperativa, tipo: 'subtotal' },
     ...(e.otrosIngresos > 0 ? [{ signo: '+', label: 'Otros ingresos', monto: e.otrosIngresos, tipo: 'suma' } as Fila] : []),
-    ...(e.gastosFinancieros > 0 ? [{ signo: '−', label: 'Comisiones bancarias', monto: e.gastosFinancieros, tipo: 'resta' } as Fila] : []),
+    ...(e.gastosFinancieros > 0 ? [{ signo: '−', label: 'Comisiones del banco y POS', monto: e.gastosFinancieros, tipo: 'resta' } as Fila] : []),
     { signo: '−', label: nrus ? 'Cuota del Nuevo RUS' : 'Impuesto a la renta (pago a cuenta)', monto: e.impuestoRenta, tipo: 'resta' },
     { signo: '=', label: e.utilidadNeta >= 0 ? 'Lo que ganaste (utilidad neta)' : 'Lo que perdiste (utilidad neta)', monto: e.utilidadNeta, tipo: 'total', nota: `S/ ${Math.round((e.margenNeto ?? 0) * 100)} de cada S/ 100` },
   ]
@@ -203,7 +214,7 @@ function Cascada({ e, nrus }: { e: EstadoResultados; nrus: boolean }) {
                   <Icon name={verGastos ? 'expand_less' : 'expand_more'} size={18} />
                 </span>
                 <span className={styles.filaNota}>
-                  {e.gastosOperativos.lineas.length ? `${e.gastosOperativos.lineas.length} rubros · toca para ver el detalle` : 'Sin gastos registrados'}
+                  {e.gastosOperativos.lineas.length ? `${e.prorrateo?.sueldos || e.prorrateo?.fijos ? `${e.prorrateo.dia} de ${e.prorrateo.dias} días` : `${e.gastosOperativos.lineas.length} ${e.gastosOperativos.lineas.length === 1 ? 'rubro' : 'rubros'}`} · toca para ver el detalle` : 'Sin gastos registrados'}
                 </span>
               </span>
               <span className={styles.filaMonto}>−{redondo(e.gastosOperativos.total)}</span>
@@ -276,6 +287,9 @@ function ComoSeCalcula() {
         </li>
         <li>
           <strong>Lo que no tiene comprobante:</strong> en el mes en que se movió la plata. Una compra sin factura cuenta completa porque su IGV no lo recuperas.
+        </li>
+        <li>
+          <strong>El mes en curso:</strong> los sueldos, el alquiler, los servicios y el contador se cuentan por día, aunque los pagues a fin de mes. Así tu ganancia no sale inflada.
         </li>
         <li>
           <strong>Que entre plata no es ganar:</strong> tu flujo del mes (entró menos salió) puede ser positivo y tu utilidad negativa, o al revés.
@@ -385,7 +399,7 @@ function BarrasUtilidad({ historico, elegido, onElegir }: { historico: EstadoRes
           </span>
         ))}
       </div>
-      {historico.some((e) => e.enCurso) && <figcaption className={styles.barrasNota}>* Mes en curso: todavía faltan pagos.</figcaption>}
+      {historico.some((e) => e.enCurso) && <figcaption className={styles.barrasNota}>* Mes en curso: hasta hoy.</figcaption>}
     </figure>
   )
 }

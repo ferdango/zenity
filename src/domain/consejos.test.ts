@@ -38,6 +38,20 @@ describe('consejos', () => {
     assert.ok(gasto.opciones.every((o) => o.to === '/rentabilidad?periodo=trimestre'))
   })
 
+  test('con lo que va del mes, dice «este mes» y no el total de 90 días', () => {
+    const lista = consejos({ ...base, rentabilidad: rentabilidad(a, HOY, 18) })
+    const op = lista.find((c) => c.id === 'mejor-operacion')!
+    assert.equal(op.titulo, 'Este mes te deja más vender al contado por transferencia')
+    assert.equal(op.cifra?.monto, 4767)
+    assert.match(op.dato, /este mes, antes de tus gastos/)
+    assert.equal(op.opciones[0].to, '/rentabilidad')
+    for (const c of lista) assert.ok(c.titulo.length <= 60, c.titulo)
+  })
+
+  test('un día flojo a media mañana no es una alarma', () => {
+    assert.ok(!consejos(base).some((c) => c.tema === 'ventas' && c.tono === 'atencion'))
+  })
+
   test('cada consejo trae su dato y al menos una opción para actuar', () => {
     const lista = consejos(base)
     assert.ok(lista.length >= 3)

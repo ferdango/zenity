@@ -251,6 +251,50 @@
   border: 1px solid var(--z-card-border);
 }
 
+/* De lo que dejan las ventas a la ganancia del mes: una resta que se lee de arriba abajo */
+.pasos {
+  display: grid;
+  margin: 0;
+  padding: 4px 16px;
+  border-radius: var(--z-radius-xl, 20px);
+  background: var(--z-surface);
+  border: 1px solid var(--z-card-border);
+}
+
+.paso {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 0.9375rem;
+}
+
+.paso + .paso {
+  border-top: 1px solid var(--z-outline-variant);
+}
+
+.paso dd {
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.paso[data-total] {
+  font-weight: 700;
+}
+
+.paso[data-total] dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--z-positive);
+}
+
+.paso[data-pierde] dd {
+  color: var(--z-negative);
+}
+
 .barra {
   display: grid;
   gap: 6px;

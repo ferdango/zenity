@@ -2,15 +2,9 @@ import { formatMoney } from '../lib/format'
 import type { QuickInsight } from '../components/Insights'
 import type { Ledger } from './ledger'
 import type { Connection, Insight, Transaction } from './mock'
-import { accountTotals, categoryTotals, getTransactions, periodLabel, totals, variation } from './selectors'
+import { accountTotals, categoryTotals, comparacion, getTransactions, totals, variation } from './selectors'
 
 const money = (n: number) => formatMoney(n)
-
-/** "febrero": el mes anterior al periodo, o null si es el primero. */
-function previousMonth(ledger: Ledger, periodKey: string): string | null {
-  const index = ledger.periods.findIndex((p) => p.key === periodKey)
-  return index > 0 ? periodLabel(ledger.periods[index - 1]).toLowerCase() : null
-}
 
 /** Insights "Resumen de hoy" generados a partir de los datos filtrados. */
 export function movementInsights(
@@ -88,7 +82,8 @@ export function movementInsights(
 export function incomeQuickInsights(txs: Transaction[], connections: Connection[], ledger: Ledger, periodKey: string): QuickInsight[] {
   const [top] = categoryTotals(txs, 'income')
   const [bestAccount] = accountTotals(txs, connections, 'income')
-  const delta = variation(ledger, periodKey, 'ingresos')
+  const comp = comparacion(ledger, periodKey, 'ingresos')
+  const delta = comp?.delta ?? null
   // Zenity concilia sola: los pares de cobros del mes ya están resueltos
   const pairs = ledger.matches.filter((m) => m.legs[0].amount > 0 && m.legs[0].date.startsWith(periodKey)).length
   return [
@@ -108,7 +103,7 @@ export function incomeQuickInsights(txs: Transaction[], connections: Connection[
     },
     {
       id: 'delta',
-      label: 'Vs. mes anterior',
+      label: comp ? `Vs. ${comp.contra}` : 'Vs. mes anterior',
       icon: delta !== null && delta < 0 ? 'trending_down' : 'trending_up',
       value: delta === null ? '—' : `${delta > 0 ? '+' : ''}${delta}%`,
       hint: 'Variación de ingresos',
@@ -124,8 +119,8 @@ export function incomeQuickInsights(txs: Transaction[], connections: Connection[
 }
 
 export function expenseQuickInsights(txs: Transaction[], connections: Connection[], ledger: Ledger, periodKey: string): QuickInsight[] {
-  const delta = variation(ledger, periodKey, 'egresos')
-  const previous = previousMonth(ledger, periodKey)
+  const comp = comparacion(ledger, periodKey, 'egresos')
+  const delta = comp?.delta ?? null
   const rising = delta !== null && delta > 0
   const cats = categoryTotals(txs, 'expense')
   const [top] = cats
@@ -140,7 +135,7 @@ export function expenseQuickInsights(txs: Transaction[], connections: Connection
       label: rising ? 'Alerta' : 'Egresos',
       icon: rising ? 'warning' : 'trending_down',
       value: delta === null ? '—' : `Egresos ${rising ? 'subieron' : 'bajaron'} ${Math.abs(delta)}%`,
-      hint: previous ? `Respecto a ${previous}` : 'Sin mes anterior',
+      hint: comp ? `Vs. ${comp.contra}` : 'Sin mes anterior',
       warning: rising,
     },
     {
@@ -181,7 +176,6 @@ export function balanceInsights(ledger: Ledger, periodKey: string, connections: 
   const previous = index > 0 ? ledger.periods[index - 1] : null
   const txs = getTransactions(ledger, periodKey)
   const t = totals(txs)
-  const margin = t.ingresos ? Math.round((t.neto / t.ingresos) * 100) : 0
   const delta = variation(ledger, periodKey, 'balance')
   const [bestAccount] = accountTotals(txs, connections, 'income')
   const [topExpense] = categoryTotals(txs, 'expense')
@@ -199,9 +193,9 @@ export function balanceInsights(ledger: Ledger, periodKey: string, connections: 
       { pos: money(t.ingresos) },
       ' y salieron ',
       { neg: money(t.egresos) },
-      ', un margen de ',
-      { b: `${margin}%` },
-      '.',
+      t.neto >= 0 ? ': te quedaron ' : ': te faltaron ',
+      { b: money(Math.abs(t.neto)) },
+      ' en tus cuentas.',
     ],
   }
 

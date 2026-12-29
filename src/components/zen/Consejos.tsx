@@ -6,7 +6,7 @@ import { fmtSolesCorto } from '../../domain/util'
 import { FEATURES } from '../../lib/features'
 import { fadeUp } from '../../lib/motion'
 import { useApp } from '../../state/context'
-import { DIAS_MES_EN_CURSO, useConsejos, useRentabilidad } from '../../state/useZen'
+import { useConsejos, useRentabilidad } from '../../state/useZen'
 import { Icon } from '../Icon'
 import { DecisionSemana } from './DecisionSemana'
 import { Money } from './index'
@@ -164,7 +164,7 @@ export function Consejero() {
 
 /** Resumen de «¿Dónde ganas y dónde pierdes?» para Mi dinero, con lo que va del mes en curso. */
 export function DondeGanasResumen() {
-  const r = useRentabilidad(DIAS_MES_EN_CURSO)
+  const r = useRentabilidad()
   if (!r?.mejorOperacion) return null
   const pierde = r.gastoQueMasPierde
   const pesa = r.gastoQueMasPesa

@@ -53,6 +53,14 @@ export function lastDayOfMonth(month: string): string {
   return fromUtc(Date.UTC(y, m, 0))
 }
 
+/** El mismo día del mes anterior («2026-11-18» → «2026-10-18»; si ese mes es más corto, su último día). */
+export function mismaFechaMesAnterior(day: string): string {
+  const mes = addMonths(monthOf(day), -1)
+  const ultimo = lastDayOfMonth(mes)
+  const igual = `${mes}-${day.slice(8, 10)}`
+  return igual < ultimo ? igual : ultimo
+}
+
 export function addMonths(month: string, n: number): string {
   const [y, m] = month.split('-').map(Number)
   const d = new Date(Date.UTC(y, m - 1 + n, 1))

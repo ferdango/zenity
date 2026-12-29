@@ -1,7 +1,9 @@
 import { MONTHS, MONTHS_SHORT, percent } from '../lib/format'
 import type { Ledger } from './ledger'
 import { type AvatarKind, CATEGORIES, type CategoryId, type Connection, PERIODS, type Period, type Transaction, type TxType } from './mock'
+import { HOY } from '../config/demo'
 import { enRango, type Rango } from '../domain/rangos'
+import { mismaFechaMesAnterior } from '../domain/util'
 
 /** Mes y año de un periodo (calendario común a todos los negocios). */
 export function calendarPeriod(key: string): Period {
@@ -119,7 +121,25 @@ export function accountTotals(txs: Transaction[], connections: Connection[], typ
     .sort((a, b) => b.total - a.total)
 }
 
-/** Variación porcentual frente al periodo anterior */
+/**
+ * Lo que entró o salió frente al mes anterior. El mes en curso se compara hasta la misma fecha (18 días
+ * con 18 días); uno cerrado, completo. `contra`: con qué se compara («1–18 oct» o «octubre»).
+ */
+export function comparacion(ledger: Ledger, periodKey: string, field: 'ingresos' | 'egresos'): { delta: number | null; contra: string } | null {
+  const index = ledger.periods.findIndex((p) => p.key === periodKey)
+  if (index <= 0) return null
+  const previo = ledger.periods[index - 1]
+  if (periodKey !== HOY.slice(0, 7)) return { delta: variation(ledger, periodKey, field), contra: periodLabel(previo).toLowerCase() }
+  const hasta = mismaFechaMesAnterior(HOY)
+  const antes = totals(getTransactions(ledger, previo.key).filter((t) => t.date.slice(0, 10) <= hasta))[field]
+  const ahora = ledger.periods[index][field]
+  return {
+    delta: antes ? Math.round(((ahora - antes) / antes) * 1000) / 10 : null,
+    contra: `1–${Number(hasta.slice(8, 10))} ${periodShort(previo).toLowerCase()}`,
+  }
+}
+
+/** Variación porcentual frente al periodo anterior completo (para saldos y meses cerrados) */
 export function variation(ledger: Ledger, periodKey: string, field: 'ingresos' | 'egresos' | 'balance'): number | null {
   const index = ledger.periods.findIndex((p) => p.key === periodKey)
   if (index <= 0) return null

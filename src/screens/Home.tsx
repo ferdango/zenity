@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BusinessSwitcher } from '../components/Business'
 import { Button } from '../components/Button'
@@ -16,7 +16,9 @@ import { businessName } from '../data/businesses'
 import { movementInsights } from '../data/insights'
 import { getPeriod, getTransactions, periodLabel } from '../data/selectors'
 import { TOUR_STEPS } from '../data/tour'
+import type { GananciaHoy } from '../domain/resultados'
 import { FEATURES } from '../lib/features'
+import { MONTHS } from '../lib/format'
 import { GREETING, getDayPart } from '../lib/greeting'
 import { ease, fadeUp, staggerContainer } from '../lib/motion'
 import { useMediaQuery } from '../lib/useMediaQuery'
@@ -26,7 +28,7 @@ import { useAvisos } from '../state/useAvisos'
 import { saldoReal } from '../state/useConexiones'
 import { totalCobranzas } from '../domain/collections'
 import { useCobranzas, useGananciaHoy, useProgreso, useZen } from '../state/useZen'
-import { fmtFecha } from '../domain/util'
+import { fmtFecha, fmtSolesCorto } from '../domain/util'
 import { ChatPanel } from './Chat'
 import styles from './Home.module.css'
 
@@ -40,6 +42,57 @@ const ACCIONES = [
   { to: '/rentabilidad', icon: 'emoji_events', label: 'Dónde gano', tone: 'qVerde' },
   { to: '/cobrar', icon: 'payments', label: 'Cobrar', tone: 'qChampan' },
 ] as const
+
+const HOY_MES = MONTHS[Number(HOY.slice(5, 7)) - 1].toLowerCase()
+
+/**
+ * El día en una mirada: cuánto vendió y cuánto le falta para cubrir lo que cuesta abrir. Cuando lo cubre,
+ * la cifra pasa a ser lo que gana de verdad. Así nunca dice «estás ganando» antes de tiempo.
+ */
+function DiaDeHoy({ g, ojo }: { g: GananciaHoy; ojo: ReactNode }) {
+  const [abierto, setAbierto] = useState(false)
+  const { hideBalances } = useApp()
+  // Lo estimado va en soles redondos; lo que ya se cobró, exacto
+  const aprox = (n: number) => (hideBalances ? 'S/ ••••' : fmtSolesCorto(Math.round(n)))
+  const gana = g.neto !== null && g.neto >= 0 && g.vendido > 0
+  const falta = g.meta === null ? 0 : Math.max(0, Math.ceil(g.meta - g.vendido))
+  const costos = [g.incluye.sueldos && 'sueldos', g.incluye.fijos && 'alquiler, servicios', 'impuestos'].filter(Boolean).join(', ').replace(/, impuestos$/, ' e impuestos')
+  return (
+    <>
+      <span className={styles.bandLabel}>
+        {gana ? 'Hoy ya estás ganando' : 'Hoy vendiste'}
+        {ojo}
+      </span>
+      <Money animated value={gana ? g.neto! : g.vendido} className={styles.bandAmount} />
+      {g.meta !== null && g.quedaPor100 !== null && (
+        <div className={styles.dia}>
+          {!gana && <ProgressBar value={g.meta > 0 ? g.vendido / g.meta : 1} label="Cuánto cubriste de los gastos de hoy" />}
+          <p className={styles.diaFrase}>
+            {gana ? (
+              <>
+                Vendiste <Money value={g.vendido} /> y ya cubriste los gastos de tu día.
+              </>
+            ) : (
+              <>
+                Vende <strong>{aprox(falta)}</strong> más y empiezas a ganar hoy.
+              </>
+            )}
+          </p>
+          <button type="button" className={styles.diaBoton} onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
+            {abierto ? 'Ocultar' : '¿Cómo lo sé?'}
+            <Icon name={abierto ? 'expand_less' : 'expand_more'} size={18} />
+          </button>
+          {abierto && (
+            <p className={styles.diaDetalle}>
+              Tu día cuesta {aprox(g.costoDia)}: {costos}. De cada S/ 100 que cobras te quedan S/ {Math.round(g.quedaPor100)}, ya sin IGV ni mercadería. Por eso empiezas a ganar cuando vendes {aprox(g.meta)}. Es un estimado con tus datos de{' '}
+              {MONTHS[Number(g.mesMargen!.slice(5, 7)) - 1].toLowerCase()}.
+            </p>
+          )}
+        </div>
+      )}
+    </>
+  )
+}
 
 function useScrolled() {
   const [scrolled, setScrolled] = useState(false)
@@ -109,16 +162,11 @@ export function Home() {
   const name = businessName(business)
   // Saldo real: solo las cuentas (los canales de venta ya se abonaron en ellas)
   const saldoConexiones = saldoReal(connections)
-  // Primera cifra: lo que va ganando hoy; si hoy aún no hay ventas, lo que lleva ganado en el mes
+  // El día (cuánto vendió y desde cuándo gana) y lo que lleva ganado en el mes
   const ganancia = useGananciaHoy()
   // Las tres cifras del dueño: cuánto tiene en caja, cuánto gana y cuánto le deben (si le deben)
   const porCobrar = totalCobranzas(useCobranzas())
   const camino = useProgreso()
-  const vendioHoy = !!ganancia && ganancia.ventas > 0 && ganancia.ganancia !== null
-  const gananciaMonto = ganancia ? (vendioHoy ? ganancia.ganancia! : ganancia.mes.utilidadBruta) : 0
-  const gananciaTitulo = vendioHoy
-    ? gananciaMonto >= 0 ? 'Hoy estás ganando' : 'Hoy estás perdiendo'
-    : gananciaMonto >= 0 ? `En ${month.toLowerCase()} llevas ganando` : `En ${month.toLowerCase()} vas perdiendo`
   // Insights del negocio: los del Figma para el negocio base; para el resto, generados de sus datos
   const insights =
     ledger.insights ??
@@ -184,14 +232,7 @@ export function Home() {
                 {greeting.text}, {profile.firstName}
               </h1>
               {ganancia ? (
-                <>
-                  {/* Lo que el banco no te dice: cuánto estás ganando (ventas menos lo que te costó lo vendido) */}
-                  <span className={styles.bandLabel}>
-                    {gananciaTitulo}
-                    {ojo}
-                  </span>
-                  <Money animated value={Math.abs(gananciaMonto)} className={styles.bandAmount} />
-                </>
+                <DiaDeHoy g={ganancia} ojo={ojo} />
               ) : (
                 <>
                   <span className={styles.bandLabel}>
@@ -203,6 +244,15 @@ export function Home() {
               )}
               {ganancia ? (
                 <div className={styles.cifras}>
+                  <Link to="/resultados" className={`${styles.cifra} ${styles.cifraMes}`} data-ripple="">
+                    <span className={styles.cifraLabel}>
+                      En {HOY_MES} {ganancia.mes.utilidadNeta >= 0 ? 'llevas ganando' : 'vas perdiendo'}
+                    </span>
+                    <span className={styles.cifraFin}>
+                      <Money value={Math.abs(ganancia.mes.utilidadNeta)} className={styles.cifraValor} />
+                      <Icon name="chevron_right" size={18} />
+                    </span>
+                  </Link>
                   <Link to="/caja" className={styles.cifra} data-ripple="">
                     <span className={styles.cifraLabel}>
                       <Icon name="account_balance_wallet" size={16} />

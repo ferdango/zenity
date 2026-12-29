@@ -14,6 +14,7 @@ import { CATEGORIAS } from '../config/categories.ts'
 import { TAX_2026 } from '../config/taxParams2026.ts'
 import { COSTO_MENSUAL_ESPERA } from './decision.ts'
 import { type Analysis, tipoCambio } from './engine.ts'
+import type { EstadoResultados } from './resultados.ts'
 import type { BankMovement, CategoriaId, Comprobante } from './types.ts'
 import { addDays, diffDays, round2 } from './util.ts'
 
@@ -68,6 +69,8 @@ export interface Rentabilidad {
   dias: number
   desde: string
   hasta: string
+  /** Régimen con el que se calculó */
+  regimen: Analysis['business']['regimenTributario']
   ventas: number
   /** Margen bruto del periodo con el que se calcula la mercadería */
   margen: number | null
@@ -106,6 +109,65 @@ function operacionPorCanal(m: BankMovement | undefined): OperacionId {
     default:
       return 'efectivo'
   }
+}
+
+/**
+ * Dónde gana y dónde pierde en los días que van del mes. Los gastos son los de «Mi mes» (`e`): los sueldos
+ * y el alquiler por día, no solo lo que ya se pagó.
+ */
+export function rentabilidadDelMes(a: Analysis, hoy: string, e: EstadoResultados): Rentabilidad {
+  const r = rentabilidad(a, hoy, Number(hoy.slice(8, 10)))
+  const por100 = (total: number) => (r.ventas > 0 ? round2((total / r.ventas) * 100) : 0)
+  const gastos = e.gastosOperativos.lineas.map((l): GastoAnalizado => {
+    const id = l.id as CategoriaId
+    const pagado = r.gastos.find((g) => g.id === id)
+    return {
+      id,
+      label: l.label,
+      icon: CATEGORIAS[id].icon,
+      total: l.monto,
+      por100: por100(l.monto),
+      sinFactura: pagado?.sinFactura ?? 0,
+      perdida: pagado?.perdida ?? 0,
+      motivoPerdida: pagado?.motivoPerdida ?? null,
+    }
+  })
+  const comisiones = r.gastos.find((g) => g.id === 'comisiones')
+  if (comisiones) gastos.push(comisiones)
+  gastos.sort((x, y) => y.total - x.total)
+  return { ...r, gastos, gastoQueMasPesa: gastos[0] ?? null }
+}
+
+export interface PasoGanancia {
+  id: 'ventas' | 'gastos' | 'otros' | 'impuesto' | 'espera' | 'reponer' | 'ganancia'
+  label: string
+  /** Con su signo: los pasos suman exactamente la ganancia */
+  monto: number
+}
+
+/**
+ * De lo que te dejan tus ventas a lo que ganas en el mes: el puente entre «¿Qué venta te deja más?» y
+ * «Mi mes». `r` tiene que mirar los mismos días que `e` (los que van del mes).
+ */
+export function deVentasAGanancia(r: Rentabilidad, e: EstadoResultados): PasoGanancia[] {
+  const suma = round2(r.operaciones.reduce((s, o) => s + o.utilidad, 0))
+  const propios = (id: OperacionId) => r.operaciones.find((o) => o.id === id)?.costosPropios ?? 0
+  // La comisión del POS ya está restada en las ventas con tarjeta: no se resta otra vez
+  const gastos = -round2(e.gastosOperativos.total + e.gastosFinancieros - propios('tarjeta'))
+  // Esperar un cobro al crédito cuesta, pero nadie lo paga: se devuelve para llegar a la ganancia del mes
+  const espera = round2(propios('credito'))
+  const pasos: PasoGanancia[] = [
+    { id: 'ventas', label: 'Te dejan tus ventas', monto: suma },
+    { id: 'gastos', label: 'Gastos del negocio', monto: gastos },
+    { id: 'otros', label: 'Otros ingresos', monto: e.otrosIngresos },
+    { id: 'impuesto', label: r.regimen === 'NRUS' ? 'Cuota del Nuevo RUS' : 'Impuesto a la renta', monto: -e.impuestoRenta },
+    { id: 'espera', label: 'Esperar cobros al crédito (no lo pagas)', monto: espera },
+  ]
+  // Si compró más de lo que vendió, esa mercadería de más tampoco cabe en el costo de las ventas
+  const resto = round2(e.utilidadNeta - pasos.reduce((s, p) => s + p.monto, 0))
+  if (Math.abs(resto) >= 1) pasos.push({ id: 'reponer', label: 'Mercadería que compraste de más', monto: resto })
+  else pasos[1].monto = round2(pasos[1].monto + resto)
+  return [...pasos.filter((p) => p.id === 'ventas' || p.monto !== 0), { id: 'ganancia', label: e.utilidadNeta >= 0 ? 'Ganas' : 'Pierdes', monto: e.utilidadNeta }]
 }
 
 /** Tasa de renta con la que se pierde la deducción de un gasto sin comprobante. */
@@ -276,6 +338,7 @@ export function rentabilidad(a: Analysis, hoy: string, dias: number = DIAS): Ren
     dias,
     desde,
     hasta: hoy,
+    regimen,
     ventas: totalVentas,
     margen,
     operaciones,
