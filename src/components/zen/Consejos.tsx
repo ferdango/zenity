@@ -31,7 +31,7 @@ function Cifra({ consejo, grande }: { consejo: Consejo; grande?: boolean }) {
 const sinMontos = (texto: string) => texto.replace(/S\/\s−?[\d.,]*\d/g, 'S/\u00A0••••')
 
 /**
- * Lo más importante ahora, en un bloque del color de su tono: qué pasa, la cifra y qué hacer en una
+ * Lo más importante ahora, en una tarjeta clara con el color de su tono en el ícono: qué pasa, la cifra y qué hacer en una
  * frase. El porqué queda a un toque («¿Por qué?»). Es informativo: no lleva botones de acción.
  */
 export function ConsejoCard({ consejo }: { consejo: Consejo }) {
@@ -108,7 +108,7 @@ export function TusRespuestas() {
         {tareas.map((t) => (
           <Link key={t.id} to={t.opciones[0]?.to ?? '/inicio'} className={styles.tarea} data-ripple="">
             <span className={styles.tareaIcon} aria-hidden>
-              <Icon name={t.icon} size={22} />
+              <Icon name={t.icon} size={20} />
             </span>
             <span className={styles.tareaTexto}>
               <strong>{t.titulo}</strong>
@@ -123,8 +123,8 @@ export function TusRespuestas() {
 }
 
 /**
- * Zenity asesor (Hoy): «Lo que va pasando», ordenado por importancia. Arriba lo más importante en un
- * bloque de color; debajo, el resto en una lista corta. Lo que necesita la respuesta del dueño va aparte, en «Necesito tu respuesta».
+ * Zenity asesor (Hoy): «Lo que va pasando», ordenado por importancia. Arriba lo más importante en su
+ * tarjeta; debajo, el resto en una lista corta. Lo que necesita la respuesta del dueño va aparte, en «Necesito tu respuesta».
  */
 export function Consejero() {
   const todos = useConsejos()

@@ -49,23 +49,35 @@
   --tono: var(--z-chip-green);
 }
 
-/* Lo más importante ahora: bloque sólido del color de su tono */
+/* Lo más importante ahora: tarjeta clara; el color de su tono va solo en el ícono y en qué hacer.
+   En el Inicio el único bloque de color sólido es la cabecera con la ganancia. */
 .destacado {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  padding: 18px 18px 8px;
+  padding: 16px 16px 6px;
   border-radius: var(--z-radius-xl, 20px);
-  background: var(--tono);
-  color: var(--tono-on);
+  background: var(--z-surface);
+  border: 1px solid var(--z-card-border);
+  color: var(--z-on-surface);
 }
 
 .kicker {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
   font-weight: 500;
+  color: var(--z-on-surface-variant);
+}
+
+.kicker > :global(.z-icon) {
+  flex-shrink: 0;
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: var(--z-radius-full);
+  background: var(--tono);
+  color: var(--tono-on);
 }
 
 .titulo {
@@ -460,22 +472,16 @@
   margin: 6px 0 0;
   padding: 12px;
   border-radius: 14px;
-  background: var(--z-surface);
+  background: color-mix(in srgb, var(--tono) 12%, var(--z-surface));
   color: var(--z-on-surface);
   font-size: 16px;
   font-weight: 500;
   line-height: 1.35;
 }
 
-/* En oscuro, un tono más profundo del mismo color: ni hueco negro ni bloque blanco */
+/* En oscuro el tinte necesita más color para verse */
 :global(:root[data-theme='dark']) .indicacion {
-  background: color-mix(in srgb, var(--tono) 72%, #000);
-  color: #fff;
-}
-
-:global(:root[data-theme='dark']) .destacado[data-tono='atencion'] .indicacion {
-  background: rgb(255 255 255 / 0.4);
-  color: var(--tono-on);
+  background: color-mix(in srgb, var(--tono) 26%, var(--z-surface));
 }
 
 .indicacion :global(.z-icon) {
@@ -483,13 +489,13 @@
   margin-top: 1px;
 }
 
-/* «Necesito tu respuesta»: un solo bloque violeta, con una fila por pregunta */
+/* «Necesito tu respuesta»: fondo lavanda suave y el violeta solo en los íconos, con una fila por pregunta */
 .tareas {
   display: grid;
   padding: 16px 6px 6px;
   border-radius: var(--z-radius-xl, 20px);
-  background: var(--z-chip-violet);
-  color: #fff;
+  background: var(--z-primary-container);
+  color: var(--z-on-surface);
 }
 
 .tareasTitulo {
@@ -510,8 +516,8 @@
   height: 26px;
   padding: 0 8px;
   border-radius: 999px;
-  background: var(--z-chip-gold);
-  color: var(--z-on-chip-gold);
+  background: var(--z-chip-violet);
+  color: #fff;
   font-size: 14px;
 }
 
@@ -531,7 +537,7 @@
 }
 
 .tarea + .tarea {
-  border-top: 1px solid rgb(255 255 255 / 0.2);
+  border-top: 1px solid var(--z-divider);
   border-radius: 0 0 14px 14px;
 }
 
@@ -539,6 +545,11 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--z-radius-full);
+  background: var(--z-chip-violet);
+  color: #fff;
 }
 
 .tareaTexto {
@@ -556,4 +567,5 @@
 
 .tareaTexto span {
   font-size: 14px;
+  color: var(--z-on-surface-variant);
 }
