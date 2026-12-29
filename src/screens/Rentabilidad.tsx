@@ -119,7 +119,7 @@ export function Rentabilidad() {
                 <div key={p.id} className={c.paso} data-total={p.id === 'ganancia' || undefined} data-pierde={(p.id === 'ganancia' && p.monto < 0) || undefined}>
                   <dt>{p.id === 'ganancia' ? `${p.label} este mes` : p.label}</dt>
                   <dd>
-                    <Money value={p.id === 'ganancia' ? Math.abs(p.monto) : p.monto} sign={p.id === 'espera' || p.id === 'otros' ? 'always' : 'auto'} />
+                    <Money value={p.id === 'ganancia' ? Math.abs(p.monto) : p.monto} sign={p.id === 'espera' ? 'always' : 'auto'} />
                   </dd>
                 </div>
               ))}
@@ -128,7 +128,7 @@ export function Rentabilidad() {
         ) : (
           <motion.p className={styles.nota} variants={fadeUp}>
             <Icon name="info" size={18} />
-            <span>Es lo que te dejan tus ventas antes de pagar sueldos, alquiler e impuestos.</span>
+            <span>Es lo que te dejan tus ventas antes de pagar alquiler, servicios y otros gastos.</span>
           </motion.p>
         )}
 
@@ -190,7 +190,7 @@ export function Rentabilidad() {
           </summary>
           <p>
             Tomo tus {r.operaciones.reduce((t, o) => t + o.operaciones, 0)} ventas del periodo (<Money value={r.ventas} />). A cada una le resto lo que te costó la mercadería
-            {r.margen !== null ? ` (${100 - Math.round(r.margen * 100)} de cada S/ 100, según tus compras)` : ''}, la comisión del POS y lo que te cuesta esperar los cobros al crédito. {pasos ? 'Los sueldos y gastos fijos se cuentan por los días que van del mes.' : 'Los gastos salen de los pagos de tus cuentas.'}
+            {r.margen !== null ? ` (${100 - Math.round(r.margen * 100)} de cada S/ 100, según tus compras)` : ''}, la comisión del POS y lo que te cuesta esperar los cobros al crédito. {pasos ? 'El alquiler y los servicios se cuentan por los días que van del mes.' : 'Los gastos salen de los pagos de tus cuentas.'} Sueldos e impuestos no entran.
           </p>
         </motion.details>
       </motion.div>

@@ -277,7 +277,7 @@ export function consejos(e: EntradaConsejos): Consejo[] {
       icon: 'emoji_events',
       titulo: delMes ? `Este mes te deja más ${m.frase}` : `En 90 días te dejó más ${m.frase}`,
       indicacion: 'Empuja más este tipo de venta.',
-      dato: `Te dejó ${fmtSolesCorto(Math.round(m.utilidad))} ${periodo}, antes de tus gastos e impuestos. Es el ${pct(m.participacion)} de tus ventas.${comparar}`,
+      dato: `Te dejó ${fmtSolesCorto(Math.round(m.utilidad))} ${periodo}, antes de tus gastos. Es el ${pct(m.participacion)} de tus ventas.${comparar}`,
       cuando: cuandoR,
       cifra: { monto: Math.round(m.utilidad), etiqueta: `te dejó ${periodo}` },
       opciones: [{ label: 'Ver dónde ganas y pierdes', to: verR }],

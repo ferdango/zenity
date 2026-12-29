@@ -4,18 +4,16 @@
  * - Lo que no tiene comprobante cuenta en el mes en que se movió la plata. Una venta sin boleta se
  *   lleva sin IGV (igual se debe a SUNAT); un pago sin factura cuenta completo (su IGV no se recupera).
  * - Un movimiento conciliado con un comprobante no se cuenta dos veces: manda el comprobante.
- * - No son gastos y quedan «fuera del resultado»: los retiros del dueño, las cuotas de préstamo y los
- *   pagos a SUNAT (el IGV no es del negocio; la renta y EsSalud se estiman por periodo).
- * - En el mes en curso, los sueldos y los gastos fijos se cuentan por día (18 de 30 días = 60 %).
+ * - La ganancia es la utilidad operativa: ventas − compras − gastos del negocio. Por ahora no resta
+ *   sueldos, impuestos ni cuotas de préstamo, y tampoco suma otros ingresos: van aparte.
+ * - En el mes en curso, los gastos fijos se cuentan por día (18 de 30 días = 60 %).
  */
 import type { HojaExcel } from './excel.ts'
 import { CATEGORIAS } from '../config/categories.ts'
 import { TAX_2026 } from '../config/taxParams2026.ts'
-import { planillaMensual } from './calendar.ts'
-import { impuestosEstimados } from './cashflow.ts'
 import { type Analysis, tipoCambio } from './engine.ts'
 import type { CategoriaId, Comprobante } from './types.ts'
-import { addMonths, lastDayOfMonth, mismaFechaMesAnterior, monthOf, round2 } from './util.ts'
+import { addMonths, lastDayOfMonth, monthOf, round2 } from './util.ts'
 
 export interface LineaResultado {
   id: string
@@ -23,12 +21,10 @@ export interface LineaResultado {
   monto: number
 }
 
-/** Cómo se contó el mes en curso: qué parte del mes va y cuánto se descontó ya de sueldos y gastos fijos. */
+/** Cómo se contó el mes en curso: qué parte del mes va y cuánto se descontó ya de gastos fijos. */
 export interface Prorrateo {
   dia: number
   dias: number
-  /** Sueldos y EsSalud de los días que van */
-  sueldos: number
   /** Alquiler, servicios y contador de los días que van */
   fijos: number
 }
@@ -44,31 +40,24 @@ export interface EstadoResultados {
   costoVentas: number
   utilidadBruta: number
   gastosOperativos: { total: number; lineas: LineaResultado[] }
+  /** La ganancia que muestra toda la app: antes de sueldos e impuestos */
   utilidadOperativa: number
-  otrosIngresos: number
-  /** Comisiones del banco y del POS */
-  gastosFinancieros: number
-  /** Pago a cuenta de renta (o cuota del Nuevo RUS) del periodo */
-  impuestoRenta: number
-  utilidadNeta: number
   /** Sobre las ventas, de 0 a 1 (null sin ventas) */
   margenBruto: number | null
-  margenNeto: number | null
-  /** Lo que salió de la cuenta pero no es gasto del negocio */
-  fueraDelResultado: { retiros: number; prestamos: number }
+  margenOperativo: number | null
+  /** Lo que se movió en la cuenta y no cuenta en la ganancia */
+  fueraDelResultado: { sueldos: number; retiros: number; prestamos: number; otrosIngresos: number }
 }
 
 /** Categorías que van en el costo de lo vendido. */
 const COSTO: CategoriaId[] = ['insumos']
 /** Categorías que no son ingreso ni gasto del negocio. */
-const FUERA: CategoriaId[] = ['retiro_dueno', 'prestamos', 'impuestos']
+const FUERA: CategoriaId[] = ['planilla', 'retiro_dueno', 'prestamos', 'impuestos']
 
 const enSoles = (c: Comprobante, monto: number) => (c.moneda === 'USD' ? monto * tipoCambio(c.fechaEmision) : monto)
 
 /** Lo que se gasta igual todos los meses: en el mes en curso se cuenta por día, se haya pagado o no. */
 const FIJOS: CategoriaId[] = ['alquiler', 'servicios', 'asesoria']
-/** Pagos de planilla que no son el sueldo del mes: cuentan completos el día en que salen. */
-const PLANILLA_NO_MENSUAL = /\bCTS\b|GRATIFICACI/i
 
 /** Ventas, gastos por categoría y lo que queda fuera, de un mes hasta el día `hasta` (incluido). */
 function movimientoDelMes(a: Analysis, mes: string, hasta: string) {
@@ -81,7 +70,7 @@ function movimientoDelMes(a: Analysis, mes: string, hasta: string) {
   let otrosIngresos = 0
   let retiros = 0
   let prestamos = 0
-  let planillaNoMensual = 0
+  let sueldos = 0
 
   /* Comprobantes del mes, sin IGV */
   for (const c of a.data.comprobantes) {
@@ -118,67 +107,47 @@ function movimientoDelMes(a: Analysis, mes: string, hasta: string) {
       else if (!FUERA.includes(cat)) otrosIngresos += monto
     } else if (cat === 'retiro_dueno') retiros += monto
     else if (cat === 'prestamos') prestamos += monto
-    else if (cat !== 'impuestos') {
-      sumar(cat, monto)
-      if (cat === 'planilla' && PLANILLA_NO_MENSUAL.test(m.glosa)) planillaNoMensual += monto
-    }
+    else if (cat === 'planilla') sueldos += monto
+    else if (cat !== 'impuestos') sumar(cat, monto)
   }
-  return { gastos, sumar, ventasCon, ventasSin, otrosIngresos, retiros, prestamos, planillaNoMensual }
+  return { gastos, ventasCon, ventasSin, otrosIngresos, retiros, prestamos, sueldos }
 }
 
 /**
- * El estado de resultados de un mes. Si `hoy` cae en ese mes, es lo que va hasta ese día: los sueldos,
- * el alquiler y los demás gastos fijos se cuentan por día aunque se paguen a fin de mes. Así la ganancia
- * a mitad de mes no sale inflada ni se desploma el día de pago.
+ * El estado de resultados de un mes. Si `hoy` cae en ese mes, es lo que va hasta ese día: el alquiler y
+ * los demás gastos fijos se cuentan por día aunque se paguen a fin de mes. Así la ganancia a mitad de
+ * mes no sale inflada ni se desploma el día de pago.
  */
 export function estadoResultados(a: Analysis, mes: string, hoy: string): EstadoResultados {
-  const b = a.business
-  const mesActual = monthOf(hoy)
-  const enCurso = mes >= mesActual
-  const { gastos, sumar, ventasCon, ventasSin, otrosIngresos, retiros, prestamos, planillaNoMensual } = movimientoDelMes(a, mes, enCurso ? hoy.slice(0, 10) : `${mes}-31`)
-
-  /* Renta y EsSalud del periodo (los pagos a SUNAT no se cuentan: incluyen el IGV, que no es del negocio) */
-  const imp = impuestosEstimados(b, a.data.comprobantes, mes, mesActual)
-  let renta = imp.renta
+  const enCurso = mes >= monthOf(hoy)
+  const { gastos, ventasCon, ventasSin, otrosIngresos, retiros, prestamos, sueldos } = movimientoDelMes(a, mes, enCurso ? hoy.slice(0, 10) : `${mes}-31`)
   let prorrateo: Prorrateo | null = null
 
   if (enCurso) {
     const dia = Number(hoy.slice(8, 10))
     const dias = Number(lastDayOfMonth(mes).slice(8, 10))
-    const parte = dia / dias
-    // Sueldo del mes: el de la planilla, o lo ya pagado si fue más
-    const sueldoPagado = (gastos.get('planilla') ?? 0) - planillaNoMensual
-    const sueldos = round2((Math.max(planillaMensual(b), sueldoPagado) + imp.essalud) * parte)
-    if (sueldos + planillaNoMensual > 0) gastos.set('planilla', round2(sueldos + planillaNoMensual))
-    // Gastos fijos: lo pagado este mes o, si aún no llega el recibo, lo del mes anterior
+    // Lo pagado este mes o, si aún no llega el recibo, lo del mes anterior
     const anterior = movimientoDelMes(a, addMonths(mes, -1), `${addMonths(mes, -1)}-31`).gastos
     let fijos = 0
     for (const cat of FIJOS) {
       const mensual = Math.max(gastos.get(cat) ?? 0, anterior.get(cat) ?? 0)
       if (mensual <= 0) continue
-      const monto = round2(mensual * parte)
+      const monto = round2((mensual * dia) / dias)
       gastos.set(cat, monto)
       fijos += monto
     }
-    // La renta va con las ventas de hasta hoy; la cuota del Nuevo RUS es fija y va por día
-    renta =
-      b.regimenTributario === 'NRUS'
-        ? imp.renta * parte
-        : impuestosEstimados(b, a.data.comprobantes.filter((c) => c.fechaEmision.slice(0, 10) <= hoy.slice(0, 10)), mes, addMonths(mes, 1)).renta
-    prorrateo = { dia, dias, sueldos, fijos: round2(fijos) }
-  } else if (imp.essalud > 0) sumar('planilla', imp.essalud)
+    prorrateo = { dia, dias, fijos: round2(fijos) }
+  }
 
   const ventas = round2(ventasCon + ventasSin)
   const costoVentas = round2(COSTO.reduce((s, c) => s + (gastos.get(c) ?? 0), 0))
-  const comisiones = gastos.get('comisiones') ?? 0
   const lineas: LineaResultado[] = [...gastos.entries()]
-    .filter(([cat]) => !COSTO.includes(cat) && cat !== 'comisiones')
-    .map(([cat, monto]) => ({ id: cat, label: cat === 'planilla' ? 'Sueldos y EsSalud' : CATEGORIAS[cat].label, monto: round2(monto) }))
+    .filter(([cat, monto]) => !COSTO.includes(cat) && monto > 0)
+    .map(([cat, monto]) => ({ id: cat, label: cat === 'comisiones' ? 'Comisiones del banco y POS' : CATEGORIAS[cat].label, monto: round2(monto) }))
     .sort((x, y) => y.monto - x.monto)
   const totalOperativos = round2(lineas.reduce((s, l) => s + l.monto, 0))
   const utilidadBruta = round2(ventas - costoVentas)
   const utilidadOperativa = round2(utilidadBruta - totalOperativos)
-  const utilidadNeta = round2(utilidadOperativa + round2(otrosIngresos) - round2(comisiones) - round2(renta))
 
   return {
     mes,
@@ -189,21 +158,10 @@ export function estadoResultados(a: Analysis, mes: string, hoy: string): EstadoR
     utilidadBruta,
     gastosOperativos: { total: totalOperativos, lineas },
     utilidadOperativa,
-    otrosIngresos: round2(otrosIngresos),
-    gastosFinancieros: round2(comisiones),
-    impuestoRenta: round2(renta),
-    utilidadNeta,
     margenBruto: ventas > 0 ? utilidadBruta / ventas : null,
-    margenNeto: ventas > 0 ? utilidadNeta / ventas : null,
-    fueraDelResultado: { retiros: round2(retiros), prestamos: round2(prestamos) },
+    margenOperativo: ventas > 0 ? utilidadOperativa / ventas : null,
+    fueraDelResultado: { sueldos: round2(sueldos), retiros: round2(retiros), prestamos: round2(prestamos), otrosIngresos: round2(otrosIngresos) },
   }
-}
-
-/** El mes anterior hasta esta misma fecha: 18 días se comparan con 18 días. null si no hay datos de entonces. */
-export function mismaFechaAntes(a: Analysis, hoy: string): (EstadoResultados & { hasta: string }) | null {
-  const hasta = mismaFechaMesAnterior(hoy)
-  const e = estadoResultados(a, monthOf(hasta), hasta)
-  return e.ventas.total > 0 ? { ...e, hasta } : null
 }
 
 /** Meses con datos (movimientos o comprobantes) hasta el de `hoy`, del más antiguo al más reciente. */
@@ -230,13 +188,11 @@ export function hojaResultados(e: EstadoResultados): HojaExcel {
     ['Utilidad bruta', e.utilidadBruta, 'fuerte'],
     ['Gastos del negocio', -e.gastosOperativos.total],
     ...e.gastosOperativos.lineas.map((l): [string, number] => [`   ${l.label}`, -l.monto]),
-    ['Utilidad operativa', e.utilidadOperativa, 'fuerte'],
-    ['Otros ingresos', e.otrosIngresos],
-    ['Comisiones del banco y POS', -e.gastosFinancieros],
-    ['Impuesto a la renta', -e.impuestoRenta],
-    [e.utilidadNeta >= 0 ? 'Lo que ganaste (utilidad neta)' : 'Lo que perdiste (utilidad neta)', e.utilidadNeta, 'fuerte'],
-    ['No son gastos: lo que sacaste para ti', e.fueraDelResultado.retiros],
-    ['No son gastos: cuotas de préstamo', e.fueraDelResultado.prestamos],
+    [e.utilidadOperativa >= 0 ? 'Lo que ganaste (utilidad operativa)' : 'Lo que perdiste (utilidad operativa)', e.utilidadOperativa, 'fuerte'],
+    ['Aparte: sueldos que pagaste', e.fueraDelResultado.sueldos],
+    ['Aparte: lo que sacaste para ti', e.fueraDelResultado.retiros],
+    ['Aparte: cuotas de préstamo', e.fueraDelResultado.prestamos],
+    ['Aparte: otros ingresos', e.fueraDelResultado.otrosIngresos],
   ]
   return {
     nombre: `Mi mes ${e.mes}`,
@@ -247,15 +203,45 @@ export function hojaResultados(e: EstadoResultados): HojaExcel {
   }
 }
 
+/* ── Cómo iba el mes un día cualquiera ────────────────────────────────────── */
+
+/** Lo que se llevaba ganado del 1 al `dia` de un mes. El día se ajusta al fin de mes y a hoy. */
+export function resultadoAlDia(a: Analysis, mes: string, dia: number, hoy: string): EstadoResultados & { fecha: string } {
+  const pedida = `${mes}-${String(Math.max(1, dia)).padStart(2, '0')}`
+  const fecha = [pedida, lastDayOfMonth(mes), hoy.slice(0, 10)].sort()[0]
+  // Un mes ya cerrado completo es el estado del mes; si no, se mira como si ese día fuera hoy
+  const completo = fecha === lastDayOfMonth(mes) && mes < monthOf(hoy)
+  return { ...estadoResultados(a, mes, completo ? hoy : fecha), fecha }
+}
+
+export interface MismaFecha {
+  actual: EstadoResultados & { fecha: string }
+  anterior: EstadoResultados & { fecha: string }
+  /** Cuánto más (o menos) lleva ganado que a la misma fecha del mes anterior */
+  diferencia: number
+}
+
+/**
+ * «¿Voy mejor que el mes pasado?»: los mismos días de los dos meses, porque medio mes contra uno
+ * completo siempre sale perdiendo. null si el mes anterior no tiene datos.
+ */
+export function compararMismaFecha(a: Analysis, mes: string, dia: number, hoy: string): MismaFecha | null {
+  const previo = addMonths(mes, -1)
+  if (!mesesConDatos(a, hoy).includes(previo)) return null
+  const actual = resultadoAlDia(a, mes, dia, hoy)
+  // El último día de un mes corto se compara con el mes anterior completo
+  const completo = actual.fecha === lastDayOfMonth(mes)
+  const anterior = resultadoAlDia(a, previo, completo ? 31 : Number(actual.fecha.slice(8, 10)), hoy)
+  return { actual, anterior, diferencia: round2(actual.utilidadOperativa - anterior.utilidadOperativa) }
+}
+
 /* ── El día: cuánto vendió y desde cuándo gana (la primera cifra del Inicio) ── */
 
 export interface GananciaHoy {
   /** Lo que cobró por sus ventas de hoy, con IGV: el monto que el dueño reconoce */
   vendido: number
-  /** Lo que cuesta un día del negocio: sueldos, gastos fijos e impuesto del mes, por día */
+  /** Lo que cuesta un día del negocio: alquiler, servicios y contador del mes, por día */
   costoDia: number
-  /** Qué hay en ese costo, para explicarlo */
-  incluye: { sueldos: boolean; fijos: boolean }
   /** De cada S/ 100 que cobra, lo que le queda después del IGV y la mercadería */
   quedaPor100: number | null
   /** Cuánto tiene que vender (con IGV) para cubrir el día; null si no hay margen con qué calcularlo */
@@ -273,7 +259,7 @@ export interface GananciaHoy {
   /** Ganancia bruta de un día promedio de ese mes, para comparar */
   promedioDia: number | null
   /** Lo que va del mes en curso (real, del estado de resultados): ventas y utilidad bruta y neta */
-  mes: { ventas: number; utilidadBruta: number; utilidadNeta: number; margen: number | null }
+  mes: { ventas: number; utilidadBruta: number; utilidadOperativa: number; margen: number | null }
 }
 
 /**
@@ -305,19 +291,17 @@ export function gananciaDeHoy(a: Analysis, hoy: string): GananciaHoy {
 
   const mesActual = monthOf(hoy)
   const enCurso = estadoResultados(a, mesActual, hoy)
-  const mes = { ventas: enCurso.ventas.total, utilidadBruta: enCurso.utilidadBruta, utilidadNeta: enCurso.utilidadNeta, margen: enCurso.margenBruto }
+  const mes = { ventas: enCurso.ventas.total, utilidadBruta: enCurso.utilidadBruta, utilidadOperativa: enCurso.utilidadOperativa, margen: enCurso.margenBruto }
   const p = enCurso.prorrateo
-  const costoDia = p ? round2((p.sueldos + p.fijos + enCurso.impuestoRenta) / p.dia) : 0
-  const incluye = { sueldos: !!p?.sueldos, fijos: !!p?.fijos }
+  const costoDia = p ? round2(p.fijos / p.dia) : 0
   const cerrado = historicoResultados(a, hoy).filter((e) => e.mes < mesActual && e.ventas.total > 0 && e.margenBruto !== null).at(-1)
-  if (!cerrado || cerrado.margenBruto === null) return { vendido, costoDia, incluye, quedaPor100: null, meta: null, neto: null, ventas, margen: null, mesMargen: null, ganancia: null, promedioDia: null, mes }
+  if (!cerrado || cerrado.margenBruto === null) return { vendido, costoDia, quedaPor100: null, meta: null, neto: null, ventas, margen: null, mesMargen: null, ganancia: null, promedioDia: null, mes }
   const diasMes = Number(lastDayOfMonth(cerrado.mes).slice(8, 10))
   const ganancia = round2(ventas * cerrado.margenBruto)
   const conMargen = cerrado.margenBruto > 0
   return {
     vendido,
     costoDia,
-    incluye,
     quedaPor100: conMargen ? round2((cerrado.margenBruto / factorIgv) * 100) : null,
     meta: conMargen ? Math.ceil((costoDia / cerrado.margenBruto) * factorIgv) : null,
     neto: conMargen ? round2(ganancia - costoDia) : null,

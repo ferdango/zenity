@@ -12,7 +12,7 @@ import { DondeGanasResumen } from '../components/zen/Consejos'
 import { SunatMes } from '../components/zen/SunatMes'
 import styles from '../components/zen/zen.module.css'
 import { businessName } from '../data/businesses'
-import { comparacion, getPeriod, periodLabel } from '../data/selectors'
+import { getPeriod, periodLabel, periodoComparado, variation } from '../data/selectors'
 import { totalCobranzas } from '../domain/collections'
 import { semanasDeCaja } from '../domain/cashflow'
 import { fmtDiaTexto } from '../domain/util'
@@ -81,12 +81,10 @@ export function Negocio() {
   const resultados = useResultados()
   const period = getPeriod(ledger, periodKey)
   const month = periodLabel(period).toLowerCase()
+  const comparado = `vs. ${periodoComparado(ledger, periodKey) ?? 'mes anterior'}`
   // La ganancia de lo que va del mes en curso (la misma que abre «Mi mes»)
   const actual = resultados.at(-1) ?? null
   const mesActual = actual ? MONTHS[Number(actual.mes.slice(5, 7)) - 1].toLowerCase() : month
-  // El mes en curso se compara hasta la misma fecha del anterior
-  const entro = comparacion(ledger, periodKey, 'ingresos')
-  const salio = comparacion(ledger, periodKey, 'egresos')
   const vencidas = cobranzas.filter((c) => c.diasVencidos > 0)
   // Lo mismo que dice el semáforo de Caja: la primera semana en que queda justa
   const justa = caja ? semanasDeCaja(caja.serie).find((s) => s.minimo.base < caja.colchon) : undefined
@@ -119,11 +117,11 @@ export function Negocio() {
             )}
             {actual && (
               <Ficha
-                color={actual.utilidadNeta >= 0 ? 'verde' : 'rojo'}
+                color={actual.utilidadOperativa >= 0 ? 'verde' : 'rojo'}
                 to="/resultados"
-                titulo={actual.utilidadNeta >= 0 ? `Gano en ${mesActual}` : `Pierdo en ${mesActual}`}
-                monto={Math.abs(actual.utilidadNeta)}
-                nota={!actual.enCurso ? 'Después de pagar todo' : actual.prorrateo?.sueldos ? 'Después de sueldos' : 'Hasta hoy'}
+                titulo={actual.utilidadOperativa >= 0 ? `Gano en ${mesActual}` : `Pierdo en ${mesActual}`}
+                monto={Math.abs(actual.utilidadOperativa)}
+                nota="Antes de sueldos"
               />
             )}
             {a && (
@@ -150,8 +148,8 @@ export function Negocio() {
               }
             />
             <div className={home.tiles} data-tour="summary" role="group" aria-label={`Lo que entró y salió en ${month}`}>
-              <SummaryTile kind="income" label="Entró" value={period.ingresos} caption={entro ? `vs. ${entro.contra}` : 'Este mes'} to="/movimientos/ingresos" delta={entro?.delta} />
-              <SummaryTile kind="expense" label="Salió" value={period.egresos} caption={salio ? `vs. ${salio.contra}` : 'Este mes'} to="/movimientos/egresos" delta={salio?.delta} />
+              <SummaryTile kind="income" label="Entró" value={period.ingresos} caption={comparado} to="/movimientos/ingresos" delta={variation(ledger, periodKey, 'ingresos')} />
+              <SummaryTile kind="expense" label="Salió" value={period.egresos} caption={comparado} to="/movimientos/egresos" delta={variation(ledger, periodKey, 'egresos')} />
             </div>
           </motion.section>
         )}

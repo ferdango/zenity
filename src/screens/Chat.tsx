@@ -16,8 +16,7 @@ import { track } from '../lib/analytics'
 import { useSire } from '../lib/useSire'
 import { HOY } from '../config/demo'
 import { resumenSunat } from '../domain/sunat'
-import { mismaFechaAntes } from '../domain/resultados'
-import { useGananciaHoy, useRentabilidad, useResultados, useZen } from '../state/useZen'
+import { useZen } from '../state/useZen'
 import { useApp } from '../state/context'
 import styles from './Chat.module.css'
 
@@ -223,14 +222,9 @@ function ChatView({ variant }: { variant: 'page' | 'panel' }) {
   const sire = useSire()
   const { a } = useZen()
   const sunat = useMemo(() => (a ? { ...resumenSunat(a, HOY), nrus: a.business.regimenTributario === 'NRUS' } : null), [a])
-  // Las mismas cifras de «Hoy», «Mi mes» y «Dónde gano»
-  const hoy = useGananciaHoy()
-  const meses = useResultados()
-  const canales = useRentabilidad()
-  const ganancia = useMemo(() => (a && hoy && canales ? { hoy, meses, canales, antes: mismaFechaAntes(a, HOY) } : null), [a, hoy, meses, canales])
   const context = useMemo(
-    () => ({ connections, periodKey, ledger, business: name, ruc: business.ruc, sire, sunat, ganancia }),
-    [connections, periodKey, ledger, name, business.ruc, sire, sunat, ganancia],
+    () => ({ connections, periodKey, ledger, business: name, ruc: business.ruc, sire, sunat, a }),
+    [connections, periodKey, ledger, name, business.ruc, sire, sunat, a],
   )
   const [params, setParams] = useSearchParams()
   const [messages, setMessages] = useState<Message[]>([])

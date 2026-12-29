@@ -89,6 +89,114 @@
   color: #fff;
 }
 
+/* ── ¿Cuánto llevabas otro día? ─────────────────────────────────── */
+.otroDia {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--z-radius-xl);
+  background: var(--z-surface);
+  border: 1px solid var(--z-card-border);
+  box-shadow: var(--z-card-shadow);
+}
+
+.otroDiaTitulo {
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 500;
+}
+
+.otroDiaRespuesta {
+  display: grid;
+  gap: 2px;
+  font-size: 0.9375rem;
+  color: var(--z-on-surface-variant);
+}
+
+.otroDiaRespuesta strong {
+  font-size: 1.625rem;
+  line-height: 2rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--z-positive);
+}
+
+.otroDiaRespuesta strong[data-negativo] {
+  color: var(--z-negative);
+}
+
+.otroDiaControl {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+}
+
+.otroDiaControl button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--z-radius-full);
+  background: var(--z-surface-high);
+  color: var(--z-on-surface);
+}
+
+.otroDiaControl button:disabled {
+  opacity: 0.4;
+}
+
+.otroDiaControl input {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.otroDiaControl input:active {
+  cursor: grabbing;
+}
+
+.otroDiaControl input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--z-radius-full);
+  background: linear-gradient(to right, var(--z-primary) var(--avance), var(--z-surface-high) var(--avance));
+}
+
+.otroDiaControl input::-moz-range-track {
+  height: 8px;
+  border-radius: var(--z-radius-full);
+  background: linear-gradient(to right, var(--z-primary) var(--avance), var(--z-surface-high) var(--avance));
+}
+
+.otroDiaControl input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border: 3px solid var(--z-surface);
+  border-radius: 50%;
+  background: var(--z-primary);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+
+.otroDiaControl input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--z-surface);
+  border-radius: 50%;
+  background: var(--z-primary);
+}
+
+.otroDiaNota {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--z-on-surface-low);
+}
+
 /* ── La cascada ─────────────────────────────────────────────────── */
 .card {
   display: grid;

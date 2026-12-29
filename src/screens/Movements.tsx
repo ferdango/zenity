@@ -358,7 +358,7 @@ export function Movements() {
                 </div>
                 {t.ingresos > 0 ? (
                   <>
-                    <QuickInsights items={rapidos(incomeQuickInsights(txs, connections, ledger, periodKey))} />
+                    <QuickInsights items={rapidos(incomeQuickInsights(txs, connections, ledger, periodKey, accountId))} />
                   </>
                 ) : (
                   <p className={styles.vacio}>No entró dinero en este periodo.</p>
@@ -376,7 +376,7 @@ export function Movements() {
                 </div>
                 {t.egresos > 0 ? (
                   <>
-                    <QuickInsights items={rapidos(expenseQuickInsights(txs, connections, ledger, periodKey))} />
+                    <QuickInsights items={rapidos(expenseQuickInsights(txs, connections, ledger, periodKey, accountId))} />
                   </>
                 ) : (
                   <p className={styles.vacio}>No salió dinero en este periodo.</p>

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Chip } from '../components/Chip'
 import { Icon } from '../components/Icon'
@@ -8,9 +8,10 @@ import { TopBar } from '../components/TopBar'
 import { Money, NoDemoData, SectionHead } from '../components/zen'
 import { businessName } from '../data/businesses'
 import { crearExcel, paraArchivo } from '../domain/excel'
-import { type EstadoResultados, hojaResultados, mismaFechaAntes } from '../domain/resultados'
+import type { Analysis } from '../domain/engine'
+import { compararMismaFecha, type EstadoResultados, hojaResultados, resultadoAlDia } from '../domain/resultados'
 import { HOY } from '../config/demo'
-import { fmtDiaTexto, fmtSolesCorto } from '../domain/util'
+import { fmtDiaTexto, fmtSolesCorto, lastDayOfMonth } from '../domain/util'
 import { descargarExcel } from '../lib/descargar'
 import { haptic } from '../lib/haptics'
 import { MONTHS, MONTHS_SHORT } from '../lib/format'
@@ -67,10 +68,9 @@ export function Resultados() {
   const i = historico.findIndex((e) => e.mes === elegido)
   const e = historico[i]
   // El mes en curso se compara con el anterior hasta esta misma fecha; uno cerrado, con el mes completo
-  const mismaFecha = e.enCurso ? mismaFechaAntes(a, HOY) : null
+  const mismaFecha = e.enCurso ? (compararMismaFecha(a, e.mes, Number(HOY.slice(8, 10)), HOY)?.anterior ?? null) : null
   const anterior = e.enCurso ? mismaFecha : i > 0 ? historico[i - 1] : null
-  const contra = mismaFecha ? `al ${fmtDiaTexto(mismaFecha.hasta)}` : anterior ? `en ${nombreMes(anterior.mes)}` : ''
-  const nrus = a.business.regimenTributario === 'NRUS'
+  const contra = mismaFecha ? `al ${fmtDiaTexto(mismaFecha.fecha)}` : anterior ? `en ${nombreMes(anterior.mes)}` : ''
   const elegir = (m: string) => {
     haptic('select')
     setMes(m)
@@ -98,7 +98,8 @@ export function Resultados() {
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
           >
             <Resumen e={e} anterior={anterior} contra={contra} />
-            <Cascada e={e} nrus={nrus} />
+            <OtroDia a={a} e={e} />
+            <Cascada e={e} />
             <FueraDelResultado e={e} />
           </motion.div>
         </AnimatePresence>
@@ -123,31 +124,23 @@ export function Resultados() {
   )
 }
 
-/** Qué se descontó ya en el mes en curso, aunque se pague a fin de mes. */
-function yaDescontado(p: NonNullable<EstadoResultados['prorrateo']>): string {
-  if (p.sueldos > 0) return `Ya descontamos ${redondo(p.sueldos)} de sueldos por los ${p.dia} días que van.`
-  if (p.fijos > 0) return `Ya descontamos ${redondo(p.fijos)} de gastos fijos por los ${p.dia} días que van.`
-  return ''
-}
-
 /** La respuesta en una frase: cuánto ganó y cuánto le queda de cada S/ 100 vendidos. */
 function Resumen({ e, anterior, contra }: { e: EstadoResultados; anterior: EstadoResultados | null; contra: string }) {
-  const gano = e.utilidadNeta >= 0
-  const diferencia = anterior ? e.utilidadNeta - anterior.utilidadNeta : null
+  const gano = e.utilidadOperativa >= 0
+  const diferencia = anterior ? e.utilidadOperativa - anterior.utilidadOperativa : null
   return (
     <section className={styles.hero} data-color={gano ? 'verde' : 'rojo'} aria-live="polite">
       <span className={styles.heroLabel}>
-        {e.utilidadNeta >= 0 ? 'Lo que ganaste' : 'Lo que perdiste'} en {nombreMes(e.mes)}
+        {e.utilidadOperativa >= 0 ? 'Lo que ganaste' : 'Lo que perdiste'} en {nombreMes(e.mes)}
         {e.enCurso ? ' (hasta hoy)' : ''}
       </span>
-      <Money animated value={e.utilidadNeta} className={styles.heroAmount} />
+      <Money animated value={e.utilidadOperativa} className={styles.heroAmount} />
       <p className={styles.heroFrase}>
         {e.ventas.total <= 0
           ? 'Este mes no hay ventas registradas.'
           : gano
-            ? `Vendiste ${redondo(e.ventas.total)} ${e.enCurso ? 'y te quedan' : 'y, después de pagar todo, te quedaron'} S/ ${Math.round((e.margenNeto ?? 0) * 100)} de cada S/ 100.`
-            : `Vendiste ${redondo(e.ventas.total)} sin IGV, pero tus costos y gastos fueron ${redondo(-e.utilidadNeta)} más.`}
-        {e.prorrateo && ` ${yaDescontado(e.prorrateo)}`}
+            ? `Vendiste ${redondo(e.ventas.total)} y te ${e.enCurso ? 'quedan' : 'quedaron'} S/ ${Math.round((e.margenOperativo ?? 0) * 100)} de cada S/ 100, antes de sueldos e impuestos.`
+            : `Vendiste ${redondo(e.ventas.total)} sin IGV, pero tus costos y gastos fueron ${redondo(-e.utilidadOperativa)} más.`}
       </p>
       {diferencia !== null && anterior && (
         <span className={styles.heroPill} data-sube={diferencia >= 0 || undefined}>
@@ -159,10 +152,53 @@ function Resumen({ e, anterior, contra }: { e: EstadoResultados; anterior: Estad
   )
 }
 
+/** «¿Cuánto llevabas otro día?»: se arrastra el día y sale lo ganado hasta esa fecha. */
+function OtroDia({ a, e }: { a: Analysis; e: EstadoResultados }) {
+  const enCurso = e.mes === HOY.slice(0, 7)
+  const ultimo = Number((enCurso ? HOY : lastDayOfMonth(e.mes)).slice(8, 10))
+  const [dia, setDia] = useState(() => Math.min(10, ultimo))
+  const r = useMemo(() => resultadoAlDia(a, e.mes, dia, HOY), [a, e.mes, dia])
+  const mover = (n: number) => {
+    haptic('select')
+    setDia(Math.min(ultimo, Math.max(1, n)))
+  }
+  if (ultimo < 2) return null
+  const gano = r.utilidadOperativa >= 0
+  return (
+    <section className={styles.otroDia} aria-label="Cuánto llevabas otro día">
+      <h2 className={styles.otroDiaTitulo}>¿Cuánto llevabas otro día?</h2>
+      <p className={styles.otroDiaRespuesta} aria-live="polite">
+        <span>
+          Al {dia} de {nombreMes(e.mes)} {gano ? 'llevabas ganado' : 'ibas perdiendo'}
+        </span>
+        <strong data-negativo={!gano || undefined}>{redondo(Math.abs(r.utilidadOperativa))}</strong>
+      </p>
+      <div className={styles.otroDiaControl}>
+        <button type="button" onClick={() => mover(dia - 1)} disabled={dia <= 1} aria-label="Un día antes">
+          <Icon name="remove" size={22} />
+        </button>
+        <input
+          type="range"
+          min={1}
+          max={ultimo}
+          value={dia}
+          onChange={(ev) => setDia(Number(ev.target.value))}
+          aria-label="Día del mes"
+          aria-valuetext={`${dia} de ${nombreMes(e.mes)}`}
+          style={{ '--avance': `${((dia - 1) / (ultimo - 1)) * 100}%` } as CSSProperties}
+        />
+        <button type="button" onClick={() => mover(dia + 1)} disabled={dia >= ultimo} aria-label="Un día después">
+          <Icon name="add" size={22} />
+        </button>
+      </div>
+    </section>
+  )
+}
+
 type Fila = { signo: '' | '−' | '+' | '='; label: string; monto: number; nota?: string; tipo: 'base' | 'resta' | 'suma' | 'subtotal' | 'total' }
 
-/** La cascada: de las ventas a la utilidad neta, con una barra del tamaño de cada línea. */
-function Cascada({ e, nrus }: { e: EstadoResultados; nrus: boolean }) {
+/** La cascada: de las ventas a la ganancia, con una barra del tamaño de cada línea. */
+function Cascada({ e }: { e: EstadoResultados }) {
   const [verGastos, setVerGastos] = useState(false)
   const ventas = Math.max(1, e.ventas.total)
   const filas: (Fila | 'gastos')[] = [
@@ -176,11 +212,7 @@ function Cascada({ e, nrus }: { e: EstadoResultados; nrus: boolean }) {
     { signo: '−', label: 'Lo que te costó', monto: e.costoVentas, tipo: 'resta', nota: 'Mercadería e insumos' },
     { signo: '=', label: 'Te queda de vender (utilidad bruta)', monto: e.utilidadBruta, tipo: 'subtotal', nota: `S/ ${Math.round((e.margenBruto ?? 0) * 100)} de cada S/ 100` },
     'gastos',
-    { signo: '=', label: 'Después de tus gastos (utilidad operativa)', monto: e.utilidadOperativa, tipo: 'subtotal' },
-    ...(e.otrosIngresos > 0 ? [{ signo: '+', label: 'Otros ingresos', monto: e.otrosIngresos, tipo: 'suma' } as Fila] : []),
-    ...(e.gastosFinancieros > 0 ? [{ signo: '−', label: 'Comisiones del banco y POS', monto: e.gastosFinancieros, tipo: 'resta' } as Fila] : []),
-    { signo: '−', label: nrus ? 'Cuota del Nuevo RUS' : 'Impuesto a la renta (pago a cuenta)', monto: e.impuestoRenta, tipo: 'resta' },
-    { signo: '=', label: e.utilidadNeta >= 0 ? 'Lo que ganaste (utilidad neta)' : 'Lo que perdiste (utilidad neta)', monto: e.utilidadNeta, tipo: 'total', nota: `S/ ${Math.round((e.margenNeto ?? 0) * 100)} de cada S/ 100` },
+    { signo: '=', label: e.utilidadOperativa >= 0 ? 'Lo que ganaste (utilidad operativa)' : 'Lo que perdiste (utilidad operativa)', monto: e.utilidadOperativa, tipo: 'total', nota: `S/ ${Math.round((e.margenOperativo ?? 0) * 100)} de cada S/ 100` },
   ]
 
   const fila = (f: Fila) => (
@@ -214,7 +246,7 @@ function Cascada({ e, nrus }: { e: EstadoResultados; nrus: boolean }) {
                   <Icon name={verGastos ? 'expand_less' : 'expand_more'} size={18} />
                 </span>
                 <span className={styles.filaNota}>
-                  {e.gastosOperativos.lineas.length ? `${e.prorrateo?.sueldos || e.prorrateo?.fijos ? `${e.prorrateo.dia} de ${e.prorrateo.dias} días` : `${e.gastosOperativos.lineas.length} ${e.gastosOperativos.lineas.length === 1 ? 'rubro' : 'rubros'}`} · toca para ver el detalle` : 'Sin gastos registrados'}
+                  {e.gastosOperativos.lineas.length ? `${e.prorrateo?.fijos ? `${e.prorrateo.dia} de ${e.prorrateo.dias} días` : `${e.gastosOperativos.lineas.length} ${e.gastosOperativos.lineas.length === 1 ? 'rubro' : 'rubros'}`} · toca para ver el detalle` : 'Sin gastos registrados'}
                 </span>
               </span>
               <span className={styles.filaMonto}>−{redondo(e.gastosOperativos.total)}</span>
@@ -248,26 +280,26 @@ function Cascada({ e, nrus }: { e: EstadoResultados; nrus: boolean }) {
   )
 }
 
-/** Lo que salió de la caja pero no es gasto: así el dueño separa lo suyo del negocio. */
+/** Lo que se movió en la caja y no entra en la ganancia. */
 function FueraDelResultado({ e }: { e: EstadoResultados }) {
-  const { retiros, prestamos } = e.fueraDelResultado
-  if (retiros <= 0 && prestamos <= 0) return null
+  const { sueldos, retiros, prestamos, otrosIngresos } = e.fueraDelResultado
+  const filas = [
+    ['Sueldos que pagaste', sueldos],
+    ['Lo que sacaste para ti', retiros],
+    ['Cuotas de préstamo', prestamos],
+    ['Otros ingresos', otrosIngresos],
+  ].filter((f): f is [string, number] => Number(f[1]) > 0)
+  if (!filas.length) return null
   return (
     <section className={styles.fuera}>
-      <strong>No son gastos del negocio</strong>
-      {retiros > 0 && (
-        <span className={styles.fueraFila}>
-          <span>Lo que sacaste para ti</span>
-          <span>{redondo(retiros)}</span>
+      <strong>No entra en tu ganancia</strong>
+      {filas.map(([label, monto]) => (
+        <span key={label} className={styles.fueraFila}>
+          <span>{label}</span>
+          <span>{redondo(monto)}</span>
         </span>
-      )}
-      {prestamos > 0 && (
-        <span className={styles.fueraFila}>
-          <span>Cuotas de préstamo</span>
-          <span>{redondo(prestamos)}</span>
-        </span>
-      )}
-      <p>Salen de tu caja, pero no restan de tu utilidad: se pagan con ella.</p>
+      ))}
+      <p>Se mueve en tu caja, pero tu ganancia se calcula antes de esto.</p>
     </section>
   )
 }
@@ -289,7 +321,10 @@ function ComoSeCalcula() {
           <strong>Lo que no tiene comprobante:</strong> en el mes en que se movió la plata. Una compra sin factura cuenta completa porque su IGV no lo recuperas.
         </li>
         <li>
-          <strong>El mes en curso:</strong> los sueldos, el alquiler, los servicios y el contador se cuentan por día, aunque los pagues a fin de mes. Así tu ganancia no sale inflada.
+          <strong>El mes en curso:</strong> el alquiler, los servicios y el contador se cuentan por día, aunque los pagues a fin de mes. Así tu ganancia no sale inflada.
+        </li>
+        <li>
+          <strong>Tu ganancia es la utilidad operativa:</strong> ventas menos compras y gastos del negocio. No resta sueldos, impuestos ni préstamos.
         </li>
         <li>
           <strong>Que entre plata no es ganar:</strong> tu flujo del mes (entró menos salió) puede ser positivo y tu utilidad negativa, o al revés.
@@ -303,11 +338,11 @@ function ComoSeCalcula() {
   )
 }
 
-/** Mes a mes: la frase, las barras de la utilidad neta y la tabla. Un toque elige el mes. */
+/** Mes a mes: la frase, las barras de la ganancia y la tabla. Un toque elige el mes. */
 function Historico({ historico, elegido, onElegir, negocio }: { historico: EstadoResultados[]; elegido: string; onElegir: (mes: string) => void; negocio: string }) {
   const completos = historico.filter((e) => !e.enCurso)
-  const mejor = completos.reduce<EstadoResultados | null>((m, e) => (!m || e.utilidadNeta > m.utilidadNeta ? e : m), null)
-  const perdidas = completos.filter((e) => e.utilidadNeta < 0)
+  const mejor = completos.reduce<EstadoResultados | null>((m, e) => (!m || e.utilidadOperativa > m.utilidadOperativa ? e : m), null)
+  const perdidas = completos.filter((e) => e.utilidadOperativa < 0)
 
   const actual = historico.find((e) => e.mes === elegido)
 
@@ -316,7 +351,7 @@ function Historico({ historico, elegido, onElegir, negocio }: { historico: Estad
       <SectionHead title="Mes a mes" hint={`${historico.length} meses`} />
       {mejor && (
         <p className={styles.historicoFrase}>
-          Tu mejor mes fue <strong>{nombreMes(mejor.mes)}</strong>: ganaste <strong>{redondo(mejor.utilidadNeta)}</strong>.
+          Tu mejor mes fue <strong>{nombreMes(mejor.mes)}</strong>: ganaste <strong>{redondo(mejor.utilidadOperativa)}</strong>.
           {perdidas.length > 0 && (
             <>
               {' '}
@@ -328,7 +363,7 @@ function Historico({ historico, elegido, onElegir, negocio }: { historico: Estad
       <BarrasUtilidad historico={historico} elegido={elegido} onElegir={onElegir} />
       <TablaMeses
         columnas={['Ventas', 'Compras', 'Ganaste']}
-        filas={[...historico].reverse().map((e) => ({ mes: e.mes, enCurso: e.enCurso, valores: [e.ventas.total, e.costoVentas, e.utilidadNeta] }))}
+        filas={[...historico].reverse().map((e) => ({ mes: e.mes, enCurso: e.enCurso, valores: [e.ventas.total, e.costoVentas, e.utilidadOperativa] }))}
         elegido={elegido}
         onElegir={onElegir}
         onDescargar={() => actual && descargarExcel(`mi-mes-${paraArchivo(negocio)}-${actual.mes}`, crearExcel(hojaResultados(actual)))}
@@ -338,7 +373,7 @@ function Historico({ historico, elegido, onElegir, negocio }: { historico: Estad
   )
 }
 
-/** Barras de la utilidad neta por mes: verdes si ganó, coral si perdió; el mes en curso, tenue. */
+/** Barras de la ganancia por mes: verdes si ganó, coral si perdió; el mes en curso, tenue. */
 function BarrasUtilidad({ historico, elegido, onElegir }: { historico: EstadoResultados[]; elegido: string; onElegir: (mes: string) => void }) {
   // El ancho real: las barras y sus esquinas no se deforman
   const ref = useRef<HTMLElement>(null)
@@ -354,7 +389,7 @@ function BarrasUtilidad({ historico, elegido, onElegir }: { historico: EstadoRes
   }, [])
   const H = 150
   const PAD = { top: 10, bottom: 10 }
-  const valores = historico.map((e) => e.utilidadNeta)
+  const valores = historico.map((e) => e.utilidadOperativa)
   const max = Math.max(0, ...valores)
   const min = Math.min(0, ...valores)
   const y = (v: number) => PAD.top + ((max - v) / (max - min || 1)) * (H - PAD.top - PAD.bottom)
@@ -366,7 +401,7 @@ function BarrasUtilidad({ historico, elegido, onElegir }: { historico: EstadoRes
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
         <line x1="0" x2={W} y1={y(0)} y2={y(0)} stroke="var(--z-outline-variant)" />
         {historico.map((e, i) => {
-          const v = e.utilidadNeta
+          const v = e.utilidadOperativa
           const top = Math.min(y(v), y(0))
           const alto = Math.max(2, Math.abs(y(v) - y(0)))
           const sel = e.mes === elegido
@@ -393,7 +428,7 @@ function BarrasUtilidad({ historico, elegido, onElegir }: { historico: EstadoRes
       <div className={styles.barrasEtiquetas} style={{ gridTemplateColumns: `repeat(${historico.length}, minmax(0, 1fr))` }}>
         {historico.map((e) => (
           <span key={e.mes} data-elegido={e.mes === elegido || undefined}>
-            <strong data-negativo={e.utilidadNeta < 0 || undefined}>{redondo(e.utilidadNeta)}</strong>
+            <strong data-negativo={e.utilidadOperativa < 0 || undefined}>{redondo(e.utilidadOperativa)}</strong>
             {mesCorto(e.mes)}
             {e.enCurso ? '*' : ''}
           </span>

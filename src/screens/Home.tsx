@@ -56,7 +56,6 @@ function DiaDeHoy({ g, ojo }: { g: GananciaHoy; ojo: ReactNode }) {
   const aprox = (n: number) => (hideBalances ? 'S/ ••••' : fmtSolesCorto(Math.round(n)))
   const gana = g.neto !== null && g.neto >= 0 && g.vendido > 0
   const falta = g.meta === null ? 0 : Math.max(0, Math.ceil(g.meta - g.vendido))
-  const costos = [g.incluye.sueldos && 'sueldos', g.incluye.fijos && 'alquiler, servicios', 'impuestos'].filter(Boolean).join(', ').replace(/, impuestos$/, ' e impuestos')
   return (
     <>
       <span className={styles.bandLabel}>
@@ -64,13 +63,14 @@ function DiaDeHoy({ g, ojo }: { g: GananciaHoy; ojo: ReactNode }) {
         {ojo}
       </span>
       <Money animated value={gana ? g.neto! : g.vendido} className={styles.bandAmount} />
-      {g.meta !== null && g.quedaPor100 !== null && (
+      {g.meta !== null && g.quedaPor100 !== null && (gana || g.meta > 0) && (
         <div className={styles.dia}>
-          {!gana && <ProgressBar value={g.meta > 0 ? g.vendido / g.meta : 1} label="Cuánto cubriste de los gastos de hoy" />}
+          {!gana && <ProgressBar value={g.vendido / g.meta} label="Cuánto cubriste de los gastos de hoy" />}
           <p className={styles.diaFrase}>
             {gana ? (
               <>
-                Vendiste <Money value={g.vendido} /> y ya cubriste los gastos de tu día.
+                Vendiste <Money value={g.vendido} />
+                {g.costoDia > 0 ? ' y ya cubriste los gastos de tu día.' : '.'}
               </>
             ) : (
               <>
@@ -84,7 +84,8 @@ function DiaDeHoy({ g, ojo }: { g: GananciaHoy; ojo: ReactNode }) {
           </button>
           {abierto && (
             <p className={styles.diaDetalle}>
-              Tu día cuesta {aprox(g.costoDia)}: {costos}. De cada S/ 100 que cobras te quedan S/ {Math.round(g.quedaPor100)}, ya sin IGV ni mercadería. Por eso empiezas a ganar cuando vendes {aprox(g.meta)}. Es un estimado con tus datos de{' '}
+              De cada S/ 100 que cobras te quedan S/ {Math.round(g.quedaPor100)}, ya sin IGV ni mercadería.
+              {g.costoDia > 0 && ` Tu día cuesta ${aprox(g.costoDia)} en alquiler, servicios y contador: empiezas a ganar cuando vendes ${aprox(g.meta)}.`} No cuenta sueldos ni impuestos. Es un estimado con tus datos de{' '}
               {MONTHS[Number(g.mesMargen!.slice(5, 7)) - 1].toLowerCase()}.
             </p>
           )}
@@ -246,10 +247,10 @@ export function Home() {
                 <div className={styles.cifras}>
                   <Link to="/resultados" className={`${styles.cifra} ${styles.cifraMes}`} data-ripple="">
                     <span className={styles.cifraLabel}>
-                      En {HOY_MES} {ganancia.mes.utilidadNeta >= 0 ? 'llevas ganando' : 'vas perdiendo'}
+                      En {HOY_MES} {ganancia.mes.utilidadOperativa >= 0 ? 'llevas ganando' : 'vas perdiendo'}
                     </span>
                     <span className={styles.cifraFin}>
-                      <Money value={Math.abs(ganancia.mes.utilidadNeta)} className={styles.cifraValor} />
+                      <Money value={Math.abs(ganancia.mes.utilidadOperativa)} className={styles.cifraValor} />
                       <Icon name="chevron_right" size={18} />
                     </span>
                   </Link>

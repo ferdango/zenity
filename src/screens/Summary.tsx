@@ -11,7 +11,7 @@ import { SegmentedTabs } from '../components/SegmentedTabs'
 import { TopBar } from '../components/TopBar'
 import { businessName } from '../data/businesses'
 import { balanceInsights } from '../data/insights'
-import { getPeriod, periodLabel, periodShort, comparacion, variation } from '../data/selectors'
+import { getPeriod, periodLabel, periodoComparado, periodShort, variation } from '../data/selectors'
 import { formatCompactMoney } from '../lib/format'
 import { fadeUp, staggerContainer } from '../lib/motion'
 import { useApp } from '../state/context'
@@ -27,9 +27,7 @@ export function Summary() {
   const periods = ledger.periods
   const period = getPeriod(ledger, periodKey)
   const selected = Math.max(0, periods.findIndex((p) => p.key === periodKey))
-  // El saldo se compara con el cierre del mes anterior; lo que entra y sale, hasta la misma fecha
-  const flujo = series === 'balance' ? null : comparacion(ledger, periodKey, series)
-  const delta = series === 'balance' ? variation(ledger, periodKey, 'balance') : (flujo?.delta ?? null)
+  const delta = variation(ledger, periodKey, series)
   const month = periodLabel(period)
   const good = series === 'egresos' ? (delta ?? 0) <= 0 : (delta ?? 0) >= 0
 
@@ -58,7 +56,7 @@ export function Summary() {
             {delta !== null && (
               <span className={styles.delta} data-negative={!good}>
                 <Icon name={delta >= 0 ? 'arrow_upward' : 'arrow_downward'} size={14} weight={600} />
-                {Math.abs(delta)}% vs. {flujo?.contra ?? periodShort(periods[selected - 1] ?? period)}
+                {Math.abs(delta)}% vs. {series === 'balance' ? periodShort(periods[selected - 1] ?? period) : periodoComparado(ledger, periodKey)}
               </span>
             )}
           </span>

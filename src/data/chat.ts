@@ -1,15 +1,22 @@
+import { HOY } from '../config/demo'
+import type { Analysis } from '../domain/engine'
+import { respuestaGanancia } from '../domain/respuestaGanancia'
 import { saldoEnCuentas, tipoConexion } from '../domain/conexiones'
 import type { ResumenSunat } from '../domain/sunat'
 import { formatMoney, MONTHS } from '../lib/format'
-import type { ChatBlock, ChatText } from './chatBloques'
-import { type GananciaNegocio, respuestaGanancia } from './chatGanancia'
 import { getSource } from './sources'
 import type { Ledger } from './ledger'
-import type { Connection } from './mock'
-import { accountTotals, categoryTotals, comparacion, getPeriod, getTransactions, periodLabel, totals } from './selectors'
+import type { Connection, RichText } from './mock'
+import { accountTotals, categoryTotals, getPeriod, getTransactions, periodLabel, periodoComparado, totals, variation } from './selectors'
 import { formatDue, rateLabel, REGIMENES, renta, type Sire, sirePeriod, vencimiento } from './sire'
 
-export type { ChatBlock, ChatText }
+export type ChatText = RichText | string
+
+export type ChatBlock =
+  | { type: 'p'; text: ChatText }
+  | { type: 'list'; items: ChatText[] }
+  | { type: 'table'; head: string[]; rows: string[][]; foot?: string[] }
+  | { type: 'actions'; items: Array<{ label: string; to: string; icon: string }> }
 
 /** Las preguntas que todo dueño de negocio necesita responder en segundos. */
 export const SUGGESTIONS = [
@@ -38,16 +45,16 @@ interface Context {
   ruc: string
   /** Comprobantes del SIRE del negocio activo */
   sire: Sire
+  /** Datos del negocio para responder por su ganancia con las cifras de «Mi mes»; null si no tiene */
+  a: Analysis | null
   /** Próximo pago a SUNAT con los comprobantes reales (el mismo de «Mi dinero»); null si el negocio no tiene datos */
   sunat: (ResumenSunat & { nrus: boolean }) | null
-  /** La ganancia de «Hoy», «Mi mes» y «Dónde gano»; null si el negocio no tiene datos */
-  ganancia: GananciaNegocio | null
 }
 
 const signed = (n: number) => `${n > 0 ? '+' : ''}${n}%`
 
 /** Genera una respuesta simulada (demo sin backend) con los datos del negocio activo. */
-export function answer(question: string, { connections, periodKey, ledger, business, ruc, sire, sunat, ganancia }: Context): ChatBlock[] {
+export function answer(question: string, { connections, periodKey, ledger, business, ruc, sire, sunat, a }: Context): ChatBlock[] {
   const q = normalize(question)
   const period = getPeriod(ledger, periodKey)
   const month = periodLabel(period).toLowerCase()
@@ -55,10 +62,9 @@ export function answer(question: string, { connections, periodKey, ledger, busin
   const t = totals(txs)
   const incomeCats = categoryTotals(txs, 'income')
   const expenseCats = categoryTotals(txs, 'expense')
-  const cIn = comparacion(ledger, periodKey, 'ingresos')
-  const cOut = comparacion(ledger, periodKey, 'egresos')
-  const vsIn = cIn?.delta != null ? ` (${signed(cIn.delta)} vs. ${cIn.contra})` : ''
-  const vsOut = cOut?.delta != null ? ` (${signed(cOut.delta)} vs. ${cOut.contra})` : ''
+  const dIn = variation(ledger, periodKey, 'ingresos')
+  const dOut = variation(ledger, periodKey, 'egresos')
+  const comparado = periodoComparado(ledger, periodKey) ?? 'el mes anterior'
   const [topAccount] = accountTotals(txs, connections, 'income')
   const idle = connections.find((c) => c.balance === 0)
 
@@ -175,12 +181,20 @@ export function answer(question: string, { connections, periodKey, ledger, busin
     ]
   }
 
-  // La ganancia (hoy, del mes, por canal, contra el mes anterior): las cifras de las pantallas
-  const deGanancia = ganancia && respuestaGanancia(q, ganancia, business, (n) => m(n))
-  if (deGanancia) return deGanancia
+  // La ganancia: siempre la de «Mi mes», nunca lo que entró menos lo que salió del banco
+  const comoEsta = /\bcomo (esta|va|anda|vamos|voy)\b/.test(q)
+  const g = a && (respuestaGanancia(q, a, HOY) ?? (comoEsta ? respuestaGanancia('cuanto gano este mes', a, HOY) : null))
+  if (g) {
+    return [
+      { type: 'p', text: g.frase },
+      ...(g.tabla ? [{ type: 'table', ...g.tabla } as ChatBlock] : []),
+      ...(g.nota ? [{ type: 'p', text: g.nota } as ChatBlock] : []),
+      { type: 'actions', items: [g.accion] },
+    ]
+  }
 
-  // Sin comprobantes solo se sabe lo que entró y salió de las cuentas
-  if (/\bcomo (esta|va|anda|vamos|voy)\b/.test(q)) {
+  // Ingresos, egresos y utilidad de un vistazo
+  if (comoEsta) {
     return [
       { type: 'p', text: ['Así está ', { b: business }, ' en ', month, ':'] },
       {
@@ -366,7 +380,7 @@ export function answer(question: string, { connections, periodKey, ledger, busin
           { b: business },
           ' gastó ',
           { neg: m(t.egresos) },
-          vsOut,
+          dOut !== null ? ` (${signed(dOut)} vs. ${comparado})` : '',
           '.',
         ],
       },
@@ -394,7 +408,7 @@ export function answer(question: string, { connections, periodKey, ledger, busin
           { b: business },
           ' recibió ',
           { pos: m(t.ingresos) },
-          vsIn,
+          dIn !== null ? ` (${signed(dIn)} vs. ${comparado})` : '',
           '.',
         ],
       },
@@ -423,18 +437,20 @@ export function answer(question: string, { connections, periodKey, ledger, busin
           [
             { b: 'Ingresos: ' },
             { pos: m(t.ingresos) },
-            vsIn,
+            dIn !== null ? ` (${dIn > 0 ? '+' : ''}${dIn}% vs. ${comparado})` : '',
             incomeCats[0] ? `, liderados por ${incomeCats[0].label} (${m(incomeCats[0].total)})` : '',
             '.',
           ],
           [
             { b: 'Egresos: ' },
             { neg: m(t.egresos) },
-            vsOut,
+            dOut !== null ? ` (${dOut > 0 ? '+' : ''}${dOut}%)` : '',
             expenseCats[0] ? `, donde ${expenseCats[0].label} pesa ${expenseCats[0].share}%` : '',
             '.',
           ],
-          [{ b: 'Te quedó en tus cuentas: ' }, t.neto >= 0 ? { pos: m(t.neto, 'always') } : { neg: m(t.neto) }, '.'],
+          a
+            ? [{ b: 'Entró menos salió: ' }, t.neto >= 0 ? { pos: m(t.neto, 'always') } : { neg: m(t.neto) }, '. No es tu ganancia: esa la ves en Mi mes.']
+            : [{ b: 'Te quedó en tus cuentas: ' }, t.neto >= 0 ? { pos: m(t.neto, 'always') } : { neg: m(t.neto) }, '.'],
         ],
       },
       {
@@ -462,12 +478,12 @@ export function answer(question: string, { connections, periodKey, ledger, busin
       type: 'p',
       text: [
         'Puedo decirte en segundos ',
-        { b: 'cuánto vas ganando' },
+        { b: 'cuánto entró' },
         ', ',
-        { b: 'qué venta te deja más' },
+        { b: 'cuánto salió' },
         ' y ',
-        { b: 'cuánto entró o salió' },
-        '. También puedo explicar tu balance o armar un consolidado de tus cuentas.',
+        { b: 'cuánto vas ganando' },
+        ': hoy, en el mes, un día cualquiera o por canal. También puedo explicar tu balance o armar un consolidado de tus cuentas.',
       ],
     },
     { type: 'p', text: 'Prueba con una de las sugerencias o pregúntame algo como «¿cuánto gané por Yape?».' },

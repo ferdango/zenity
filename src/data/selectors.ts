@@ -1,9 +1,9 @@
+import { HOY } from '../config/demo'
 import { MONTHS, MONTHS_SHORT, percent } from '../lib/format'
+import { lastDayOfMonth } from '../domain/util'
 import type { Ledger } from './ledger'
 import { type AvatarKind, CATEGORIES, type CategoryId, type Connection, PERIODS, type Period, type Transaction, type TxType } from './mock'
-import { HOY } from '../config/demo'
 import { enRango, type Rango } from '../domain/rangos'
-import { mismaFechaMesAnterior } from '../domain/util'
 
 /** Mes y año de un periodo (calendario común a todos los negocios). */
 export function calendarPeriod(key: string): Period {
@@ -121,30 +121,35 @@ export function accountTotals(txs: Transaction[], connections: Connection[], typ
     .sort((a, b) => b.total - a.total)
 }
 
-/**
- * Lo que entró o salió frente al mes anterior. El mes en curso se compara hasta la misma fecha (18 días
- * con 18 días); uno cerrado, completo. `contra`: con qué se compara («1–18 oct» o «octubre»).
- */
-export function comparacion(ledger: Ledger, periodKey: string, field: 'ingresos' | 'egresos'): { delta: number | null; contra: string } | null {
+/** El día hasta el que se compara: hoy si el mes está en curso, null si ya cerró (se compara completo). */
+function diaDeCorte(periodKey: string): number | null {
+  return periodKey === HOY.slice(0, 7) && HOY < lastDayOfMonth(periodKey) ? Number(HOY.slice(8, 10)) : null
+}
+
+/** Contra qué se compara lo que entró o salió: «1 al 18 oct» si el mes está en curso, «octubre» si ya cerró. */
+export function periodoComparado(ledger: Ledger, periodKey: string): string | null {
   const index = ledger.periods.findIndex((p) => p.key === periodKey)
   if (index <= 0) return null
   const previo = ledger.periods[index - 1]
-  if (periodKey !== HOY.slice(0, 7)) return { delta: variation(ledger, periodKey, field), contra: periodLabel(previo).toLowerCase() }
-  const hasta = mismaFechaMesAnterior(HOY)
-  const antes = totals(getTransactions(ledger, previo.key).filter((t) => t.date.slice(0, 10) <= hasta))[field]
-  const ahora = ledger.periods[index][field]
-  return {
-    delta: antes ? Math.round(((ahora - antes) / antes) * 1000) / 10 : null,
-    contra: `1–${Number(hasta.slice(8, 10))} ${periodShort(previo).toLowerCase()}`,
-  }
+  const dia = diaDeCorte(periodKey)
+  return dia === null ? periodLabel(previo).toLowerCase() : `1 al ${dia} ${periodShort(previo).toLowerCase()}`
 }
 
-/** Variación porcentual frente al periodo anterior completo (para saldos y meses cerrados) */
-export function variation(ledger: Ledger, periodKey: string, field: 'ingresos' | 'egresos' | 'balance'): number | null {
+/**
+ * Variación porcentual frente al periodo anterior. Con el mes en curso, lo que entró y salió se compara
+ * con los mismos días del mes anterior: medio mes contra uno completo siempre parece una caída.
+ */
+export function variation(ledger: Ledger, periodKey: string, field: 'ingresos' | 'egresos' | 'balance', accountId: string | 'all' = 'all'): number | null {
   const index = ledger.periods.findIndex((p) => p.key === periodKey)
   if (index <= 0) return null
-  const prev = ledger.periods[index - 1][field]
-  const curr = ledger.periods[index][field]
+  const dia = diaDeCorte(periodKey)
+  const valor = (i: number) => {
+    const key = ledger.periods[i].key
+    if (field === 'balance' || (dia === null && accountId === 'all')) return ledger.periods[i][field]
+    return totals(filterByAccount(getTransactions(ledger, key), accountId).filter((t) => dia === null || Number(t.date.slice(8, 10)) <= dia))[field]
+  }
+  const prev = valor(index - 1)
+  const curr = valor(index)
   if (!prev) return null
   return Math.round(((curr - prev) / prev) * 1000) / 10
 }
