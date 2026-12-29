@@ -1,5 +1,6 @@
 import { saldoEnCuentas, tipoConexion } from '../domain/conexiones'
-import { formatMoney } from '../lib/format'
+import type { ResumenSunat } from '../domain/sunat'
+import { formatMoney, MONTHS } from '../lib/format'
 import { getSource } from './sources'
 import type { Ledger } from './ledger'
 import type { Connection, RichText } from './mock'
@@ -41,12 +42,14 @@ interface Context {
   ruc: string
   /** Comprobantes del SIRE del negocio activo */
   sire: Sire
+  /** Próximo pago a SUNAT con los comprobantes reales (el mismo de «Mi dinero»); null si el negocio no tiene datos */
+  sunat: (ResumenSunat & { nrus: boolean }) | null
 }
 
 const signed = (n: number) => `${n > 0 ? '+' : ''}${n}%`
 
 /** Genera una respuesta simulada (demo sin backend) con los datos del negocio activo. */
-export function answer(question: string, { connections, periodKey, ledger, business, ruc, sire }: Context): ChatBlock[] {
+export function answer(question: string, { connections, periodKey, ledger, business, ruc, sire, sunat }: Context): ChatBlock[] {
   const q = normalize(question)
   const period = getPeriod(ledger, periodKey)
   const month = periodLabel(period).toLowerCase()
@@ -60,8 +63,38 @@ export function answer(question: string, { connections, periodKey, ledger, busin
   const [topAccount] = accountTotals(txs, connections, 'income')
   const idle = connections.find((c) => c.balance === 0)
 
-  // El SIRE solo depende del RUC: responde aunque el negocio no tenga cuentas conectadas
   if (/\b(igv|sunat|sire|impuestos?|tributos?|renta|credito fiscal|declarar|declaracion)\b/.test(q)) {
+    // Con datos del negocio: las mismas cifras de «Mi dinero» (IGV e Impuesto a la Renta, sin EsSalud)
+    if (sunat) {
+      const mes = MONTHS[Number(sunat.periodo.slice(5, 7)) - 1].toLowerCase()
+      return [
+        {
+          type: 'p',
+          text: ['Por ', { b: mes }, ', ', { b: business }, sunat.estimado ? ' pagaría a SUNAT, más o menos:' : ' tiene que pagar a SUNAT:'],
+        },
+        {
+          type: 'table',
+          head: ['Concepto', 'Monto'],
+          rows: [
+            ...(sunat.nrus ? [] : [['IGV', m(sunat.igv)]]),
+            [sunat.nrus ? 'Cuota Nuevo RUS' : 'Impuesto a la Renta (IR)', m(sunat.renta)],
+          ],
+          foot: ['Total', m(sunat.igv + sunat.renta)],
+        },
+        {
+          type: 'p',
+          text: [
+            'Vence el ',
+            { b: formatDue(sunat.vence) },
+            ` (RUC terminado en ${ruc.at(-1)}).`,
+            ...(sunat.estimado ? [` Es un estimado: ${mes} todavía no termina, así que uso el promedio de tus 3 últimos meses.`] : []),
+            ...(sunat.ultimoPago ? [' Tu último pago fue de ', { b: m(sunat.ultimoPago.monto) }, ` el ${formatDue(sunat.ultimoPago.fecha)}.`] : []),
+          ],
+        },
+        { type: 'actions', items: [{ label: 'Ver en Mi dinero', to: '/negocio', icon: 'account_balance' }] },
+      ]
+    }
+    // Sin datos: el SIRE solo depende del RUC, responde aunque no haya cuentas conectadas
     const sp = sirePeriod(sire, periodKey)
     const { igv } = sp
     const ir = renta(sp, sire.regimen)
