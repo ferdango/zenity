@@ -13,7 +13,7 @@ import { TAX_2026 } from '../config/taxParams2026.ts'
 import { impuestosEstimados } from './cashflow.ts'
 import { type Analysis, tipoCambio } from './engine.ts'
 import type { CategoriaId, Comprobante } from './types.ts'
-import { monthOf, round2 } from './util.ts'
+import { addMonths, lastDayOfMonth, monthOf, round2 } from './util.ts'
 
 export interface LineaResultado {
   id: string
@@ -50,7 +50,9 @@ const FUERA: CategoriaId[] = ['retiro_dueno', 'prestamos', 'impuestos']
 
 const enSoles = (c: Comprobante, monto: number) => (c.moneda === 'USD' ? monto * tipoCambio(c.fechaEmision) : monto)
 
-export function estadoResultados(a: Analysis, mes: string, hoy: string): EstadoResultados {
+/** `hasta`: cuenta solo lo emitido y movido hasta esa fecha (cómo iba el mes ese día). */
+export function estadoResultados(a: Analysis, mes: string, hoy: string, hasta?: string): EstadoResultados {
+  const despues = (fecha: string) => !!hasta && fecha.slice(0, 10) > hasta
   const b = a.business
   const factorIgv = b.regimenTributario === 'NRUS' ? 1 : 1 + TAX_2026.igv
   const gastos = new Map<CategoriaId, number>()
@@ -63,7 +65,7 @@ export function estadoResultados(a: Analysis, mes: string, hoy: string): EstadoR
 
   /* Comprobantes del mes, sin IGV */
   for (const c of a.data.comprobantes) {
-    if (monthOf(c.fechaEmision) !== mes) continue
+    if (monthOf(c.fechaEmision) !== mes || despues(c.fechaEmision)) continue
     const base = enSoles(c, c.base)
     if (c.direccion === 'VENTA') {
       if (c.tipo === 'FACTURA' || c.tipo === 'BOLETA') ventasCon += base
@@ -79,7 +81,7 @@ export function estadoResultados(a: Analysis, mes: string, hoy: string): EstadoR
 
   /* Movimientos del mes que no tienen comprobante */
   for (const m of a.movements) {
-    if (monthOf(m.fecha) !== mes) continue
+    if (monthOf(m.fecha) !== mes || despues(m.fecha)) continue
     const match = a.matchByMovement.get(m.id)
     if (match && match.comprobanteIds.length > 0) continue
     const cat = a.classifications.get(m.id)?.categoriaId ?? 'otros'
@@ -110,7 +112,7 @@ export function estadoResultados(a: Analysis, mes: string, hoy: string): EstadoR
 
   return {
     mes,
-    enCurso: mes >= monthOf(hoy),
+    enCurso: mes >= monthOf(hoy) || (!!hasta && hasta < lastDayOfMonth(mes)),
     ventas: { total: ventas, conComprobante: round2(ventasCon), sinComprobante: round2(ventasSin) },
     costoVentas,
     utilidadBruta,
@@ -165,6 +167,36 @@ export function hojaResultados(e: EstadoResultados): HojaExcel {
     filas: filas.map(([label, monto]) => [label, monto || 0]),
     destacadas: filas.flatMap((x, i) => (x[2] ? [i] : [])),
   }
+}
+
+/* ── Cómo iba el mes un día cualquiera ────────────────────────────────────── */
+
+/** Lo que se llevaba ganado del 1 al `dia` de un mes. El día se ajusta al fin de mes y a hoy. */
+export function resultadoAlDia(a: Analysis, mes: string, dia: number, hoy: string): EstadoResultados & { fecha: string } {
+  const pedida = `${mes}-${String(Math.max(1, dia)).padStart(2, '0')}`
+  const fecha = [pedida, lastDayOfMonth(mes), hoy.slice(0, 10)].sort()[0]
+  return { ...estadoResultados(a, mes, hoy, fecha), fecha }
+}
+
+export interface MismaFecha {
+  actual: EstadoResultados & { fecha: string }
+  anterior: EstadoResultados & { fecha: string }
+  /** Cuánto más (o menos) lleva ganado que a la misma fecha del mes anterior */
+  diferencia: number
+}
+
+/**
+ * «¿Voy mejor que el mes pasado?»: los mismos días de los dos meses, porque medio mes contra uno
+ * completo siempre sale perdiendo. null si el mes anterior no tiene datos.
+ */
+export function compararMismaFecha(a: Analysis, mes: string, dia: number, hoy: string): MismaFecha | null {
+  const previo = addMonths(mes, -1)
+  if (!mesesConDatos(a, hoy).includes(previo)) return null
+  const actual = resultadoAlDia(a, mes, dia, hoy)
+  // El último día de un mes corto se compara con el mes anterior completo
+  const completo = actual.fecha === lastDayOfMonth(mes)
+  const anterior = resultadoAlDia(a, previo, completo ? 31 : Number(actual.fecha.slice(8, 10)), hoy)
+  return { actual, anterior, diferencia: round2(actual.utilidadNeta - anterior.utilidadNeta) }
 }
 
 /* ── Ganancia de hoy (la primera cifra del Inicio) ────────────────────────── */

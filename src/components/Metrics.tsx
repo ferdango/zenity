@@ -50,7 +50,8 @@ export function SummaryTile({ kind, label, value, caption, to, delta, status, he
         {delta !== undefined && delta !== null && (
           <span className={styles.delta} data-negative={kind === 'expense' ? delta > 0 : delta < 0}>
             <Icon name={delta >= 0 ? 'arrow_upward' : 'arrow_downward'} size={13} weight={600} />
-            {Math.abs(delta)}%<span className="visually-hidden"> vs. mes anterior</span>
+            {Math.abs(delta)}%
+            <span className="visually-hidden">{delta >= 0 ? 'más' : 'menos'}</span>
           </span>
         )}
         {status && (

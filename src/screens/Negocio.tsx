@@ -12,7 +12,7 @@ import { DondeGanasResumen } from '../components/zen/Consejos'
 import { SunatMes } from '../components/zen/SunatMes'
 import styles from '../components/zen/zen.module.css'
 import { businessName } from '../data/businesses'
-import { getPeriod, periodLabel, variation } from '../data/selectors'
+import { getPeriod, periodLabel, periodoComparado, variation } from '../data/selectors'
 import { totalCobranzas } from '../domain/collections'
 import { semanasDeCaja } from '../domain/cashflow'
 import { fmtDiaTexto } from '../domain/util'
@@ -81,6 +81,7 @@ export function Negocio() {
   const resultados = useResultados()
   const period = getPeriod(ledger, periodKey)
   const month = periodLabel(period).toLowerCase()
+  const comparado = `vs. ${periodoComparado(ledger, periodKey) ?? 'mes anterior'}`
   // La ganancia de lo que va del mes en curso (la misma que abre «Mi mes»)
   const actual = resultados.at(-1) ?? null
   const mesActual = actual ? MONTHS[Number(actual.mes.slice(5, 7)) - 1].toLowerCase() : month
@@ -147,8 +148,8 @@ export function Negocio() {
               }
             />
             <div className={home.tiles} data-tour="summary" role="group" aria-label={`Lo que entró y salió en ${month}`}>
-              <SummaryTile kind="income" label="Entró" value={period.ingresos} caption="vs. mes anterior" to="/movimientos/ingresos" delta={variation(ledger, periodKey, 'ingresos')} />
-              <SummaryTile kind="expense" label="Salió" value={period.egresos} caption="vs. mes anterior" to="/movimientos/egresos" delta={variation(ledger, periodKey, 'egresos')} />
+              <SummaryTile kind="income" label="Entró" value={period.ingresos} caption={comparado} to="/movimientos/ingresos" delta={variation(ledger, periodKey, 'ingresos')} />
+              <SummaryTile kind="expense" label="Salió" value={period.egresos} caption={comparado} to="/movimientos/egresos" delta={variation(ledger, periodKey, 'egresos')} />
             </div>
           </motion.section>
         )}

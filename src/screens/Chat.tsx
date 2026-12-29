@@ -223,8 +223,8 @@ function ChatView({ variant }: { variant: 'page' | 'panel' }) {
   const { a } = useZen()
   const sunat = useMemo(() => (a ? { ...resumenSunat(a, HOY), nrus: a.business.regimenTributario === 'NRUS' } : null), [a])
   const context = useMemo(
-    () => ({ connections, periodKey, ledger, business: name, ruc: business.ruc, sire, sunat }),
-    [connections, periodKey, ledger, name, business.ruc, sire, sunat],
+    () => ({ connections, periodKey, ledger, business: name, ruc: business.ruc, sire, sunat, a }),
+    [connections, periodKey, ledger, name, business.ruc, sire, sunat, a],
   )
   const [params, setParams] = useSearchParams()
   const [messages, setMessages] = useState<Message[]>([])

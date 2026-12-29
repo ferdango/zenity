@@ -1,4 +1,6 @@
+import { HOY } from '../config/demo'
 import { MONTHS, MONTHS_SHORT, percent } from '../lib/format'
+import { lastDayOfMonth } from '../domain/util'
 import type { Ledger } from './ledger'
 import { type AvatarKind, CATEGORIES, type CategoryId, type Connection, PERIODS, type Period, type Transaction, type TxType } from './mock'
 import { enRango, type Rango } from '../domain/rangos'
@@ -119,12 +121,35 @@ export function accountTotals(txs: Transaction[], connections: Connection[], typ
     .sort((a, b) => b.total - a.total)
 }
 
-/** Variación porcentual frente al periodo anterior */
-export function variation(ledger: Ledger, periodKey: string, field: 'ingresos' | 'egresos' | 'balance'): number | null {
+/** El día hasta el que se compara: hoy si el mes está en curso, null si ya cerró (se compara completo). */
+function diaDeCorte(periodKey: string): number | null {
+  return periodKey === HOY.slice(0, 7) && HOY < lastDayOfMonth(periodKey) ? Number(HOY.slice(8, 10)) : null
+}
+
+/** Contra qué se compara lo que entró o salió: «1 al 18 oct» si el mes está en curso, «octubre» si ya cerró. */
+export function periodoComparado(ledger: Ledger, periodKey: string): string | null {
   const index = ledger.periods.findIndex((p) => p.key === periodKey)
   if (index <= 0) return null
-  const prev = ledger.periods[index - 1][field]
-  const curr = ledger.periods[index][field]
+  const previo = ledger.periods[index - 1]
+  const dia = diaDeCorte(periodKey)
+  return dia === null ? periodLabel(previo).toLowerCase() : `1 al ${dia} ${periodShort(previo).toLowerCase()}`
+}
+
+/**
+ * Variación porcentual frente al periodo anterior. Con el mes en curso, lo que entró y salió se compara
+ * con los mismos días del mes anterior: medio mes contra uno completo siempre parece una caída.
+ */
+export function variation(ledger: Ledger, periodKey: string, field: 'ingresos' | 'egresos' | 'balance', accountId: string | 'all' = 'all'): number | null {
+  const index = ledger.periods.findIndex((p) => p.key === periodKey)
+  if (index <= 0) return null
+  const dia = diaDeCorte(periodKey)
+  const valor = (i: number) => {
+    const key = ledger.periods[i].key
+    if (field === 'balance' || (dia === null && accountId === 'all')) return ledger.periods[i][field]
+    return totals(filterByAccount(getTransactions(ledger, key), accountId).filter((t) => dia === null || Number(t.date.slice(8, 10)) <= dia))[field]
+  }
+  const prev = valor(index - 1)
+  const curr = valor(index)
   if (!prev) return null
   return Math.round(((curr - prev) / prev) * 1000) / 10
 }
